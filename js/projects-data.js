@@ -4,7 +4,7 @@
 window.MINIBUILD = {
   /* Set to a real GitHub repository URL once the project is published.
      While empty, the GitHub buttons are hidden and the panel explains the local status. */
-  repoUrl: '',
+  repoUrl: 'https://github.com/Prasadboy-ux/mini-build-50',
   projects: [
     {
       num: '01',

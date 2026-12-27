@@ -70,9 +70,9 @@ Each project has its own palette, typography and identity while sharing a baseli
 
 Automated browser QA ran across all ten builds and the showcase at 1440×900, 1024×768, 768×1024, 390×844 and 360×800, checking horizontal overflow, broken images, console/page errors, failed requests and interactive business logic. See [`docs/TESTING.md`](docs/TESTING.md) for the executed test matrix and results.
 
-## Repository status
+## Repository
 
-This workspace is a local delivery; no Git commits, pushes or deployments have been performed. GitHub links appear in the showcase once `repoUrl` is configured in `js/projects-data.js`.
+Published at [https://github.com/Prasadboy-ux/mini-build-50](https://github.com/Prasadboy-ux/mini-build-50) on `main`. The showcase reads `repoUrl` from `js/projects-data.js` to surface the GitHub link. No hosting deployment has been performed.
 
 ## License
 
