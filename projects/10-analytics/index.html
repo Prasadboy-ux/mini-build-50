@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sable & Ember Analytics — simulated café business intelligence dashboard from MiniBuild 50.">
+  <title>Sable & Ember — Café Analytics Dashboard · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#top"><span class="brand__glyph">◈</span> SABLE <em>&</em> EMBER<small>INTELLIGENCE</small></a>
+      <p class="rail__label">REPORTING</p>
+      <nav aria-label="Dashboard sections"><a class="is-active" href="#overview">Overview</a><a href="#trend">Sales Trend</a><a href="#products">Products</a><a href="#categories">Categories</a><a href="#hours">Hourly Traffic</a></nav>
+      <div class="rail__foot"><span class="badge-live">● SIMULATED DATASET</span><p>90 days of deterministic sample café transactions. No real business data is used.</p><a href="index.html">← MiniBuild 50 Showcase</a></div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="top" id="top">
+        <div><p class="mono">FLAGSHIP · PORTLAND · BUSINESS INTELLIGENCE</p><h1>Performance overview</h1></div>
+        <div class="top__controls"><div class="ranges" id="ranges" role="group" aria-label="Date range"><button data-days="7">7 days</button><button data-days="30" class="is-active">30 days</button><button data-days="90">90 days</button></div>
+          <button class="export" id="exportCsv">↓ Export CSV</button></div>
+      </header>
+
+      <section class="kpis" id="overview" aria-label="Key performance indicators">
+        <article class="kpi kpi--ice"><span>TOTAL REVENUE</span><strong class="counter" id="kpiRevenue">$0</strong><small id="kpiRevenueSub">vs previous period</small></article>
+        <article class="kpi kpi--mint"><span>TOTAL ORDERS</span><strong class="counter" id="kpiOrders">0</strong><small id="kpiOrdersSub">completed transactions</small></article>
+        <article class="kpi"><span>AVERAGE ORDER VALUE</span><strong class="counter" id="kpiAov">$0</strong><small id="kpiAovSub">per transaction</small></article>
+        <article class="kpi kpi--coral"><span>REVENUE GROWTH</span><strong class="counter" id="kpiGrowth">0%</strong><small>period over period</small></article>
+      </section>
+
+      <div class="grid-main">
+        <section class="card card--trend" id="trend" aria-labelledby="trendTitle">
+          <div class="card__head"><div><p class="mono">DAILY PERFORMANCE</p><h2 id="trendTitle">Revenue & order trend</h2></div>
+            <div class="legend"><span><i class="swatch swatch--ice"></i>Revenue</span><span><i class="swatch swatch--mint"></i>Orders</span></div>
+          </div>
+          <div class="chart-wrap"><svg id="trendChart" viewBox="0 0 800 300" role="img" aria-label="Line chart of daily revenue and order counts"></svg><div class="tooltip" id="chartTooltip" hidden></div></div>
+          <p class="card__foot" id="trendFoot"></p>
+        </section>
+
+        <section class="card" id="categories" aria-labelledby="catTitle">
+          <div class="card__head"><div><p class="mono">MIX ANALYSIS</p><h2 id="catTitle">Category performance</h2></div></div>
+          <div class="bars" id="categoryBars"></div>
+        </section>
+      </div>
+
+      <div class="grid-main">
+        <section class="card" id="products" aria-labelledby="productsTitle">
+          <div class="card__head"><div><p class="mono">TOP SELLERS</p><h2 id="productsTitle">Best-selling products</h2></div><span class="pill" id="productPeriod"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Product</th><th>Category</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">Share</th></tr></thead><tbody id="productBody"></tbody></table></div>
+        </section>
+
+        <section class="card" id="hours" aria-labelledby="hoursTitle">
+          <div class="card__head"><div><p class="mono">TRAFFIC PATTERN</p><h2 id="hoursTitle">Orders by hour</h2></div></div>
+          <div id="hourBars" class="hour-bars" role="img" aria-label="Bar chart of order volume by hour"></div>
+          <p class="card__foot">Peak service window: 08:00 – 10:00 · Quietest after 16:00</p>
+        </section>
+      </div>
+
+      <section class="card daily" aria-labelledby="dailyTitle">
+        <div class="card__head"><div><p class="mono">LEDGER</p><h2 id="dailyTitle">Daily breakdown</h2></div><span class="pill" id="rowCount"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th class="num">Orders</th><th class="num">Revenue</th><th class="num">Average Order</th><th class="num">Vs daily mean</th></tr></thead><tbody id="dailyBody"></tbody></table></div>
+      </section>
+
+      <footer class="footer"><span>Sable & Ember Analytics · Fictional café dashboard for MiniBuild 50</span><span>All figures are generated sample data.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

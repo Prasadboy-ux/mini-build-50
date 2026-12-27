@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mill & Stock — simulated café inventory management from MiniBuild 50.">
+  <title>Mill & Stock — Inventory Management · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="container header__in">
+      <a class="brand" href="#top"><span class="brand__box">▤</span> MILL <em>&</em> STOCK <small>INVENTORY CONTROL</small></a>
+      <nav aria-label="Primary"><a href="#stock">Stock</a><a href="#alerts">Alerts</a><a href="#suppliers">Suppliers</a><a href="#history">History</a></nav>
+      <div class="header__actions"><button class="btn btn--ghost" id="exportCsv">Export CSV</button><button class="btn btn--accent" id="openMovement">± Stock Movement</button></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="masthead" id="top"><div class="container masthead__in">
+      <div><p class="kicker">BACK OF HOUSE · LIVE SIMULATION</p><h1>Every gram,<br><em>accounted for.</em></h1><p>Track ingredients, record stock movements, catch low levels early and keep supplier records in one place. All figures are simulated sample data saved locally in your browser.</p></div>
+      <div class="masthead__stamp"><span>MILL & STOCK</span><strong>STOCK LEDGER</strong><small>UPDATED <span id="lastUpdated">just now</span></small></div>
+    </div></section>
+
+    <section class="kpis container" aria-label="Inventory key metrics">
+      <div class="kpi"><span>INGREDIENTS</span><strong id="kpiSkus">0</strong><small>Active SKUs</small></div>
+      <div class="kpi kpi--alert"><span>LOW STOCK</span><strong id="kpiLow">0</strong><small>Below par level</small></div>
+      <div class="kpi"><span>STOCK VALUE</span><strong id="kpiValue">$0</strong><small>Estimated on hand</small></div>
+      <div class="kpi"><span>SUPPLIERS</span><strong id="kpiSuppliers">0</strong><small>Approved vendors</small></div>
+    </section>
+
+    <section class="section" id="stock" aria-labelledby="stockTitle">
+      <div class="container"><div class="section-head"><div><p class="kicker">INGREDIENT CATALOGUE</p><h2 id="stockTitle">On the shelves</h2></div>
+        <div class="tools"><label class="search"><span class="sr-only">Search ingredients</span><input type="search" id="stockSearch" placeholder="Search ingredient or supplier…"></label>
+          <select id="catFilter" aria-label="Filter by category"><option value="all">All categories</option><option>Coffee</option><option>Dairy</option><option>Bakery</option><option>Pantry</option><option>Produce</option><option>Packaging</option></select>
+          <select id="statusFilter" aria-label="Filter by stock status"><option value="all">All statuses</option><option value="low">Low stock</option><option value="ok">Healthy</option></select>
+        </div></div>
+        <div class="table-wrap"><table><thead><tr><th>SKU / Ingredient</th><th>Category</th><th>Supplier</th><th class="num">On hand</th><th class="num">Par level</th><th class="num">Unit cost</th><th>Status</th><th></th></tr></thead><tbody id="stockBody"></tbody></table></div>
+        <p class="empty" id="stockEmpty" hidden>No ingredients match your filters.</p>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="alerts" aria-labelledby="alertsTitle">
+      <div class="container"><div class="section-head"><div><p class="kicker">REORDER TRIGGERS</p><h2 id="alertsTitle">Low-stock alerts</h2></div><span class="pill" id="alertCount">0 items</span></div>
+        <div class="alerts" id="alertsList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="suppliers" aria-labelledby="suppliersTitle">
+      <div class="container"><div class="section-head"><div><p class="kicker">VENDOR DIRECTORY</p><h2 id="suppliersTitle">Our suppliers</h2></div></div>
+        <div class="suppliers" id="suppliersGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="history" aria-labelledby="historyTitle">
+      <div class="container"><div class="section-head section-head--split"><div><p class="kicker">MOVEMENT LEDGER</p><h2 id="historyTitle">Inventory history</h2></div><button class="btn btn--ghost" id="resetDemo">Reset demo data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>Ingredient</th><th>Movement</th><th>Reason</th><th class="num">Delta</th><th class="num">New level</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="movementOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="movementTitle">
+      <button class="close" id="closeMovement" aria-label="Close">✕</button>
+      <p class="kicker">STOCK ADJUSTMENT</p><h2 id="movementTitle">Record a movement</h2>
+      <form id="movementForm" novalidate>
+        <div class="field"><label for="mIngredient">Ingredient</label><select id="mIngredient" required></select></div>
+        <div class="field"><label for="mType">Movement type</label><select id="mType"><option value="in">Stock-in (delivery / return)</option><option value="out">Stock-out (usage / waste)</option></select></div>
+        <div class="row"><div class="field"><label for="mQty">Quantity</label><input id="mQty" type="number" min="0.1" step="0.1" required placeholder="e.g. 5"></div><div class="field"><label for="mReason">Reason</label><select id="mReason"><option>Delivery received</option><option>Daily service usage</option><option>Waste / spoilage</option><option>Stocktake correction</option><option>Sample / tasting</option></select></div></div>
+        <p class="form-msg" id="mMsg" role="status" aria-live="polite"></p>
+        <button class="btn btn--accent" type="submit">Save movement</button>
+        <p class="fine">Changes are saved locally for this simulation.</p>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>Mill & Stock · Fictional café operations tool for MiniBuild 50</span><a href="index.html">← Showcase</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Counter OS — simulated café point-of-sale terminal from MiniBuild 50.">
+  <title>Counter OS — Café POS · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#top"><span class="brand__dot">◉</span> COUNTER<small>OS · TERMINAL 01</small></a>
+      <div class="sidebar__status"><span class="pulse"></span> REGISTER OPEN · DEMO MODE</div>
+      <nav class="sidebar__nav" aria-label="Terminal views">
+        <button class="nav-item is-active" data-view="pos">▦ &nbsp; POS Terminal</button>
+        <button class="nav-item" data-view="history">▤ &nbsp; Order History <span id="historyBadge">0</span></button>
+      </nav>
+      <div class="sidebar__meta">
+        <p>SHORTCUTS</p>
+        <div><kbd>/</kbd> Search products</div>
+        <div><kbd>Esc</kbd> Close dialog</div>
+        <div><kbd>Enter</kbd> Add highlighted</div>
+        <p class="sidebar__disclaimer">Simulated till. No real transactions or payments are processed.</p>
+      </div>
+      <a class="sidebar__back" href="index.html">← MiniBuild 50 Showcase</a>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="top"><div><p class="mono">SHIFT 01 · PORTLAND FLAGSHIP</p><h1 id="viewTitle">Point of Sale</h1></div>
+        <div class="top__stats"><div><span>TODAY'S SALES</span><strong id="todaySales">$0.00</strong></div><div><span>ORDERS</span><strong id="todayOrders">0</strong></div></div>
+      </header>
+
+      <section class="view" id="view-pos" aria-label="POS terminal">
+        <div class="pos-grid">
+          <div class="catalog">
+            <div class="catalog__tools">
+              <label class="search"><span class="sr-only">Search products</span><input id="posSearch" type="search" placeholder="Search product or SKU…" autocomplete="off"><kbd>/</kbd></label>
+              <div class="filters" id="posFilters" role="group" aria-label="Product categories"></div>
+            </div>
+            <div class="tiles" id="productTiles"></div>
+          </div>
+
+          <aside class="till" aria-label="Current order">
+            <div class="till__head"><h2>Current Order</h2><button class="ghost-btn" id="clearCart" type="button">Clear</button></div>
+            <div class="till__items" id="tillItems"></div>
+            <div class="till__foot">
+              <div class="discount"><label for="discountCode">Discount code</label><div><input id="discountCode" placeholder="STAFF20 / LOYAL5"><button type="button" id="applyDiscount">Apply</button></div><small id="discountMsg" role="status" aria-live="polite"></small></div>
+              <dl class="calc"><div><dt>Subtotal</dt><dd id="posSubtotal">$0.00</dd></div><div id="posDiscountRow" hidden><dt>Discount</dt><dd id="posDiscount">−$0.00</dd></div><div><dt>Tax (8.5%)</dt><dd id="posTax">$0.00</dd></div><div class="calc__total"><dt>Total Due</dt><dd id="posTotal">$0.00</dd></div></dl>
+              <div class="pay-methods" role="group" aria-label="Payment method">
+                <button type="button" class="pay is-active" data-pay="Card">Card</button>
+                <button type="button" class="pay" data-pay="Cash">Cash</button>
+                <button type="button" class="pay" data-pay="Gift Card">Gift</button>
+              </div>
+              <button class="charge-btn" id="chargeBtn" type="button" disabled>CHARGE <span id="chargeAmount">$0.00</span></button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-history" hidden aria-label="Order history">
+        <div class="history-head"><h2>Completed Orders</h2><button class="ghost-btn" id="resetOrders">Reset demo history</button></div>
+        <div class="history-wrap"><table><thead><tr><th>Receipt</th><th>Time</th><th>Items</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="receiptOverlay" hidden>
+    <div class="receipt" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
+      <div class="receipt__top"><p class="mono">COUNTER OS · PORTLAND</p><h2 id="receiptHeading">Payment Approved</h2><p id="receiptMethod" class="mono"></p></div>
+      <div class="receipt__paper" id="receiptPaper"></div>
+      <div class="receipt__actions"><button class="ghost-btn" id="printReceipt">Print receipt</button><button class="charge-btn" id="newOrder">New Order</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

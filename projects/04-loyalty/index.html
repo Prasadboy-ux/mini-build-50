@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kin & Kettle — simulated café loyalty program with stamps, points, tiers and rewards from MiniBuild 50.">
+  <title>Kin & Kettle — Café Loyalty · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="container nav__in">
+      <a class="logo" href="#top">kin<span>&</span>kettle <small>LOYALTY CLUB</small></a>
+      <nav aria-label="Primary"><a href="#card">My card</a><a href="#rewards">Rewards</a><a href="#tiers">Levels</a><a href="#history">History</a></nav>
+      <button class="reset-btn" id="resetDemo" type="button">Reset demo</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="kicker">MEMBERSHIP, WITH WARMTH</p>
+          <h1>Every cup<br><em>counts for more.</em></h1>
+          <p>Kin & Kettle rewards slow regulars with points, paper-free coffee stamps and seasonal treats. All balances, rewards and transactions shown here are simulated sample data stored locally.</p>
+          <div class="hero__actions"><button class="btn btn--dark" id="earnStampHero" type="button">Simulate a coffee purchase +1 stamp</button><a class="btn btn--light" href="#rewards">Browse rewards</a></div>
+        </div>
+        <div class="hero__art"><img src="../../assets/images/coffee-cup.jpg" alt="Ceramic cup of coffee on a warm table"></div>
+      </div>
+    </section>
+
+    <section class="section" id="card" aria-labelledby="cardTitle">
+      <div class="container">
+        <div class="section-head"><p class="kicker">YOUR DIGITAL CARD</p><h2 id="cardTitle">Carry it in your pocket.</h2></div>
+        <div class="card-layout">
+          <div class="member-card" id="memberCard" aria-label="Digital membership card">
+            <div class="member-card__shine" aria-hidden="true"></div>
+            <div class="member-card__top"><span class="logo logo--card">kin<span>&</span>kettle</span><span class="tier-pill" id="cardTier">SEED</span></div>
+            <div class="member-card__body"><span>MEMBER</span><strong id="cardName">Alex Morgan</strong><small id="cardId">KK-0000 0000 · MEMBER SINCE 2024</small></div>
+            <div class="member-card__bottom"><div><span>POINTS</span><b id="cardPoints">0</b></div><div><span>COFFEE STAMPS</span><b id="cardStamps">0 / 8</b></div></div>
+          </div>
+          <div class="card-side">
+            <div class="panel">
+              <div class="panel__row"><div><p class="label">AVAILABLE POINTS</p><strong class="big" id="pointsBig">0</strong></div><p class="panel__note">Earn 10 points per $1 spent in this simulation.</p></div>
+              <div class="progress"><div class="progress__head"><span id="tierProgressLabel">Progress to next level</span><span id="tierProgressPct">0%</span></div><div class="progress__bar"><i id="tierProgressBar" style="width:0%"></i></div></div>
+              <div class="actions"><button class="btn btn--dark" id="earnPointsBtn" type="button">Simulate $6.50 order (+65 pts)</button></div>
+            </div>
+            <div class="panel stamp-panel">
+              <p class="label">COFFEE STAMP CARD · 8TH CUP ON US</p>
+              <div class="stamps" id="stamps" aria-label="Coffee stamps"></div>
+              <div class="stamp-panel__foot"><span id="stampMessage">Collect 8 stamps for a free house coffee.</span><button class="link" id="redeemStamp" type="button">Redeem full card</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="rewards" aria-labelledby="rewardsTitle">
+      <div class="container"><div class="section-head"><p class="kicker">REWARDS CATALOGUE</p><h2 id="rewardsTitle">Spend your points well.</h2></div>
+        <div class="rewards" id="rewardsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="tiers" aria-labelledby="tiersTitle">
+      <div class="container"><div class="section-head"><p class="kicker">MEMBERSHIP LEVELS</p><h2 id="tiersTitle">The more often, the warmer.</h2></div>
+        <div class="tiers" id="tiersGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="history" aria-labelledby="historyTitle">
+      <div class="container"><div class="section-head section-head--split"><div><p class="kicker">TRANSACTION HISTORY</p><h2 id="historyTitle">Your activity</h2></div><span class="count" id="historyCount"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>Activity</th><th>Points</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="voucherOverlay" hidden>
+    <div class="voucher" role="dialog" aria-modal="true" aria-labelledby="voucherTitle">
+      <button class="close" id="voucherClose" aria-label="Close">✕</button>
+      <p class="kicker">REWARD READY</p><h2 id="voucherTitle"></h2><p id="voucherBody"></p>
+      <div class="voucher__code" id="voucherCode"></div>
+      <p class="fine">Simulated voucher — show this code at the counter in the demo.</p>
+      <button class="btn btn--dark" id="voucherDone">Done</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>Kin & Kettle · Fictional loyalty concept for MiniBuild 50</span><a href="index.html">← Showcase</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

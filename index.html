@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MiniBuild 50 — ten original café business projects built with HTML5, CSS3 and Vanilla JavaScript. Explore live previews, catalogues and source code.">
+  <meta name="theme-color" content="#12100E">
+  <title>MiniBuild 50 — Ten Cafés, One Open Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav__in">
+      <a class="brand" href="#top" aria-label="MiniBuild 50 home">
+        <span class="brand__mark">MB<span>50</span></span>
+        <span class="brand__text">MiniBuild<em>50</em></span>
+      </a>
+      <nav class="nav__links" id="navLinks" aria-label="Primary navigation">
+        <a href="#collection">Collection</a>
+        <a href="#about">About</a>
+        <a href="#repository">Source</a>
+      </nav>
+      <div class="nav__right">
+        <span class="nav__count">10 / 50 BUILDS</span>
+        <button class="nav__toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="hero__scrim" aria-hidden="true"></div>
+      <div class="container hero__in">
+        <p class="eyebrow" data-reveal>THE OPEN-WEB CAFÉ ARCHIVE · VOLUME ONE</p>
+        <h1 id="heroTitle" class="hero__title" data-reveal>Ten cafés.<br><em>One open web.</em></h1>
+        <p class="hero__lead" data-reveal>Ten distinct, original café businesses — from a roaster's editorial storefront to a live POS, stock ledger and analytics desk. Every build is standalone HTML, CSS and Vanilla JavaScript.</p>
+        <div class="hero__actions" data-reveal>
+          <a class="btn btn--accent" href="#collection">Explore all ten <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="#about">How it's built</a>
+        </div>
+        <dl class="hero__stats" data-reveal>
+          <div><dt>STANDALONE BUILDS</dt><dd><span class="counter" data-target="10">0</span></dd></div>
+          <div><dt>FRAMEWORKS USED</dt><dd><span class="counter" data-target="0">0</span></dd></div>
+          <div><dt>UNIQUE IDENTITIES</dt><dd><span class="counter" data-target="10">0</span></dd></div>
+          <div><dt>LOCAL PHOTOGRAPHS</dt><dd><span class="counter" data-target="16">0</span></dd></div>
+        </dl>
+      </div>
+      <div class="container hero__foot"><span>SCROLL TO BROWSE THE COLLECTION</span><span class="hero__foot-line" aria-hidden="true"></span><span>01 — 10</span></div>
+    </section>
+
+    <div class="ticker" aria-label="Featured café identities">
+      <div class="ticker__track" id="tickerTrack"></div>
+    </div>
+
+    <section class="section about" id="about" aria-labelledby="aboutTitle">
+      <div class="container about__grid">
+        <div class="about__intro" data-reveal>
+          <p class="eyebrow">THE PREMISE</p>
+          <h2 id="aboutTitle" class="display">A small city of cafés,<br><em>built by hand.</em></h2>
+          <p>Instead of cloning one template ten times, each project is its own business with a distinct name, palette, typography, photography and operational problem to solve. Every interaction is real, local and reversible.</p>
+          <p class="about__note">All brands, addresses, prices, reservations, loyalty balances, stock levels and analytics figures are fictional simulations. Nothing sends email, charges a card or contacts a server.</p>
+        </div>
+        <div class="pillars" data-reveal>
+          <article class="pillar"><span class="pillar__num">01</span><h3>Pure open web</h3><p>HTML5, CSS3 and ES6+ JavaScript. No frameworks, build tools, component libraries or CSS utility kits.</p></article>
+          <article class="pillar"><span class="pillar__num">02</span><h3>Original direction</h3><p>Ten independent visual identities with editorial photography stored locally in <code>assets/images/</code>.</p></article>
+          <article class="pillar"><span class="pillar__num">03</span><h3>Working software</h3><p>Validated forms, real cart and tax math, seat capacity, CSV exports and <code>localStorage</code> persistence.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section collection" id="collection" aria-labelledby="collectionTitle">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div><p class="eyebrow">THE COLLECTION</p><h2 id="collectionTitle" class="display">Ten builds, one index.</h2></div>
+          <p class="section-head__note">Filter by discipline, search by brand or feature, then open a live preview or inspect the source files.</p>
+        </div>
+
+        <div class="toolbar" role="search" aria-label="Filter projects">
+          <div class="chips" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+          <div class="toolbar__right">
+            <label class="search"><span class="sr-only">Search projects</span><input type="search" id="projectSearch" placeholder="Search brand, feature, keyword…" autocomplete="off"><kbd>/</kbd></label>
+            <span class="result-count" id="resultCount" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="project-grid" id="projectGrid"></div>
+        <p class="empty-state" id="emptyState" hidden>No projects match that search. Try a different keyword or reset the filters.</p>
+      </div>
+    </section>
+
+    <section class="detail" id="detail" hidden aria-labelledby="detailTitle">
+      <div class="container">
+        <a class="back-link" href="#collection" id="detailBack">← &nbsp; Back to collection</a>
+        <div class="detail__hero">
+          <div class="detail__copy">
+            <p class="eyebrow" id="detailEyebrow"></p>
+            <h2 class="display" id="detailTitle"></h2>
+            <p class="detail__tagline" id="detailTagline"></p>
+            <p class="detail__summary" id="detailSummary"></p>
+            <div class="detail__actions" id="detailActions"></div>
+            <ul class="detail__highlights" id="detailHighlights"></ul>
+          </div>
+          <div class="detail__media"><img id="detailImg" src="assets/images/hero-espresso.jpg" alt=""></div>
+        </div>
+
+        <div class="detail__specs">
+          <div class="spec-card"><h3>What's inside</h3><ul id="detailFeatures"></ul></div>
+          <div class="spec-card"><h3>Files in this build</h3><ul id="detailFiles"></ul></div>
+          <div class="spec-card"><h3>Technical notes</h3><p>Each project runs directly from its own <code>index.html</code> with relative references to <code>../../assets/images/</code>. State is simulated and saved in the browser with <code>localStorage</code>. Reduced-motion preferences are respected throughout.</p></div>
+        </div>
+
+        <div class="preview">
+          <div class="preview__bar">
+            <div><span class="preview__dot" aria-hidden="true"></span><strong>LIVE PREVIEW</strong><span id="previewUrl"></span></div>
+            <a class="preview__open" id="previewOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+          </div>
+          <iframe id="previewFrame" title="Live project preview" loading="lazy"></iframe>
+        </div>
+
+        <nav class="detail__nav" aria-label="Project navigation">
+          <a class="detail__nav-link" id="prevProject" href="#collection">← Previous</a>
+          <a class="detail__nav-link detail__nav-link--next" id="nextProject" href="#collection">Next →</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section repository" id="repository" aria-labelledby="repoTitle">
+      <div class="container repository__grid">
+        <div data-reveal>
+          <p class="eyebrow">SOURCE &amp; COLLABORATION</p>
+          <h2 id="repoTitle" class="display">Open files,<br><em>no black boxes.</em></h2>
+          <p>Every build ships with its complete source and a project-specific README. Browse local files directly from the cards above, or read the top-level guides for the design system, catalogue and QA results.</p>
+          <div class="repo__links" id="repoLinks"></div>
+          <div class="repo__status" id="repoStatus"></div>
+        </div>
+        <div class="filetree" data-reveal aria-label="Repository structure">
+          <p class="filetree__title">DIRECTORY MAP</p>
+          <pre><code>mini-build-50/
+├── index.html              Showcase homepage
+├── css/
+│   ├── style.css
+│   └── responsive.css
+├── js/
+│   ├── projects-data.js    Catalog metadata
+│   └── main.js             Filters &amp; routing
+├── projects/
+│   ├── 01-cafe-brand/      index · style · script · README
+│   ├── 02-digital-menu/
+│   ├── 03-reservations/
+│   ├── 04-loyalty/
+│   ├── 05-pos/
+│   ├── 06-inventory/
+│   ├── 07-subscription/
+│   ├── 08-events/
+│   ├── 09-catering/
+│   └── 10-analytics/
+├── assets/images/          16 local photographs
+├── assets/screenshots/     QA captures
+├── docs/                   Catalog, design, testing
+├── README.md
+├── CONTRIBUTING.md
+└── LICENSE</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__in">
+      <div><span class="brand__mark">MB<span>50</span></span><p>Ten original café businesses built with HTML5, CSS3 and Vanilla JavaScript.</p></div>
+      <div class="footer__meta"><span>All businesses and data are fictional simulations.</span><span>Volume 01 · Projects 01–10</span></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/projects-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

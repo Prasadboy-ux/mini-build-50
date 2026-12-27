@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Grand Table Catering — simulated café catering and quotation platform from MiniBuild 50.">
+  <title>Grand Table — Café Catering · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="container nav__in">
+      <a class="logo" href="#top">GRAND <em>TABLE</em><small>CAFÉ CATERING</small></a>
+      <nav aria-label="Primary"><a href="#packages">Packages</a><a href="#builder">Build a Quote</a><a href="#requests">Requests</a></nav>
+      <a class="btn btn--sm" href="#builder">Request a quote</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero__in"><p class="eyebrow">CAFÉ HOSPITALITY, ANYWHERE</p><h1>Bring the<br><em>good table</em> to you.</h1>
+        <p>Considered coffee service, morning pastries and generous shared plates for meetings, launches and celebrations. All packages, quotes and request statuses on this site are simulated sample data.</p>
+        <div class="hero__actions"><a class="btn btn--gold" href="#builder">Build a quotation</a><a class="btn btn--ghost" href="#packages">See the packages</a></div>
+      </div>
+    </section>
+
+    <section class="section" id="packages" aria-labelledby="packagesTitle">
+      <div class="container"><div class="section-head"><p class="eyebrow">CURATED PACKAGES</p><h2 id="packagesTitle">Four ways to gather</h2></div>
+        <div class="packages" id="packagesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="builder" aria-labelledby="builderTitle">
+      <div class="container"><div class="section-head"><p class="eyebrow">CUSTOM QUOTATION BUILDER</p><h2 id="builderTitle">Shape your event</h2></div>
+        <div class="builder">
+          <form class="builder__form" id="quoteForm" novalidate>
+            <div class="field"><label for="qPackage">Choose a package</label><select id="qPackage" required></select><small id="qPackageDesc" class="hint"></small></div>
+            <div class="row">
+              <div class="field"><label for="qGuests">Guest count <strong id="guestValue">30</strong></label><input type="range" id="qGuests" min="10" max="200" step="5" value="30"></div>
+              <div class="field"><label for="qDate">Event date</label><input type="date" id="qDate" required><small class="err" id="qDateErr"></small></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="qType">Event type</label><select id="qType"><option>Office morning</option><option>Product launch</option><option>Private celebration</option><option>Conference / all-day</option><option>Wedding morning</option></select></div>
+              <div class="field"><label for="qService">Service style</label><select id="qService"><option>Buffet table</option><option>Plated at the table</option><option>Coffee station only</option></select></div>
+            </div>
+            <fieldset class="addons"><legend>FOOD & BEVERAGE ADD-ONS</legend><div class="addon-grid" id="addonGrid"></div></fieldset>
+            <div class="row">
+              <div class="field"><label for="qName">Your name</label><input id="qName" required placeholder="Alex Morgan"><small class="err" id="qNameErr"></small></div>
+              <div class="field"><label for="qEmail">Email</label><input id="qEmail" type="email" required placeholder="alex@example.com"><small class="err" id="qEmailErr"></small></div>
+            </div>
+            <div class="field"><label for="qNotes">Venue, timing & dietary notes</label><textarea id="qNotes" rows="3" placeholder="e.g. Downtown studio, 9am setup, 4 vegan guests…"></textarea></div>
+            <p class="form-msg" id="quoteMsg" role="status" aria-live="polite"></p>
+            <button class="btn" type="submit">Submit quotation request</button>
+            <p class="fine">No real quote is emailed. Requests are simulated and stored locally for status tracking.</p>
+          </form>
+          <aside class="quote" aria-label="Live quotation estimate">
+            <span class="quote__tag">LIVE ESTIMATE</span><h3>Your quotation</h3>
+            <p class="quote__meta" id="quoteMeta">—</p>
+            <dl class="quote__lines" id="quoteLines"></dl>
+            <div class="quote__total"><span>Estimated total</span><strong id="quoteTotal">$0.00</strong></div>
+            <small class="quote__per" id="quotePer"></small>
+            <div class="quote__note">Indicative pricing only. Delivery and service are calculated on guest count; final quotes are simulated.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="requests" aria-labelledby="requestsTitle">
+      <div class="container"><div class="section-head section-head--split"><div><p class="eyebrow">REQUEST TRACKING</p><h2 id="requestsTitle">Quotation requests</h2></div><button class="link-btn" id="resetDemo" hidden>Reset demo</button></div>
+        <div class="requests" id="requestsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="successOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><button class="close" id="successClose" aria-label="Close">✕</button>
+      <div class="success__mark">✓</div><p class="eyebrow">REQUEST RECEIVED</p><h2 id="successTitle">Your quote is in the works.</h2><p id="successBody"></p><button class="btn" id="successDone">Track request</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>Grand Table Catering · Fictional concept for MiniBuild 50</span><a href="index.html">← Showcase</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

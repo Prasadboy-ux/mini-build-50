@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verde Kitchen & Coffee — simulated digital menu and online ordering experience from MiniBuild 50.">
+  <title>Verde — Digital Menu & Ordering · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="container topbar__in">
+      <a class="logo" href="#top"><span class="logo__leaf" aria-hidden="true">✿</span> VERDE<small>KITCHEN & COFFEE</small></a>
+      <nav class="topbar__nav" aria-label="Primary"><a href="#menu">Menu</a><a href="#how">How it works</a><a href="../03-reservations/index.html">Book a table</a></nav>
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart" aria-haspopup="dialog"><span>Cart</span><span class="cart-btn__count" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero__copy container">
+        <p class="kicker">ORDER AHEAD · PICK UP AT THE BAR</p>
+        <h1>Good things,<br><em>made to order.</em></h1>
+        <p>Browse our seasonal menu, tailor every cup and plate, and skip the queue. All items, prices and orders on this page are simulated sample data.</p>
+        <a class="btn" href="#menu">Browse the menu <span>↓</span></a>
+      </div>
+      <div class="hero__photo"><img src="../../assets/images/brunch-table.jpg" alt="Sunlit café brunch table with coffee and fresh plates"></div>
+    </section>
+
+    <section class="menu-section" id="menu" aria-labelledby="menuTitle">
+      <div class="container">
+        <div class="menu-head">
+          <div><p class="kicker">THE MENU</p><h2 id="menuTitle">Today at Verde</h2></div>
+          <div class="menu-tools">
+            <label class="search"><span class="sr-only">Search menu</span><input type="search" id="menuSearch" placeholder="Search coffee, pastry, brunch…" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="tabs" id="categoryTabs" role="tablist" aria-label="Menu categories">
+          <button class="tab is-active" role="tab" aria-selected="true" data-category="all">All <span id="countAll"></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-category="coffee">Coffee</button>
+          <button class="tab" role="tab" aria-selected="false" data-category="tea">Tea & Cold</button>
+          <button class="tab" role="tab" aria-selected="false" data-category="pastry">Pastry</button>
+          <button class="tab" role="tab" aria-selected="false" data-category="kitchen">Kitchen</button>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        <p class="empty" id="emptyState" hidden>No items match your search. Try another term.</p>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="container how__grid">
+        <div><p class="kicker kicker--light">SIMPLER MORNINGS</p><h2>Three steps from craving to cup.</h2></div>
+        <ol class="steps"><li><span>01</span><h3>Choose</h3><p>Pick a drink or dish and tailor size, milk and extras.</p></li><li><span>02</span><h3>Review</h3><p>Adjust quantities, apply a demo promo code, set pickup time.</p></li><li><span>03</span><h3>Collect</h3><p>Get a confirmation number and collect at the pickup bar.</p></li></ol>
+      </div>
+    </section>
+
+    <section class="orders" id="orders" hidden>
+      <div class="container"><p class="kicker">YOUR SIMULATED ORDERS</p><h2>Recent orders</h2><div class="orders__list" id="ordersList"></div></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container footer__in"><span>VERDE · Fictional café concept for MiniBuild 50</span><a href="index.html">← MiniBuild 50 Showcase</a></div></footer>
+
+  <!-- Product customization modal -->
+  <div class="overlay" id="productModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="productTitle">
+      <button class="icon-btn modal__close" data-close="productModal" aria-label="Close">✕</button>
+      <div class="modal__head"><img id="productImg" src="../../assets/images/espresso-bar.jpg" alt=""><div><p class="kicker" id="productCategory"></p><h2 id="productTitle"></h2><p id="productDesc"></p><p class="modal__base" id="productBase"></p></div></div>
+      <form id="customizeForm" class="customize">
+        <fieldset><legend>Size</legend><div class="choice-row" id="sizeChoices"></div></fieldset>
+        <fieldset><legend>Milk / Base</legend><div class="choice-row" id="milkChoices"></div></fieldset>
+        <fieldset><legend>Extras</legend><div class="check-row" id="extraChoices"></div></fieldset>
+        <div class="field"><label for="productNote">Notes for the barista</label><input id="productNote" maxlength="120" placeholder="e.g. extra hot, no foam"></div>
+        <div class="customize__foot"><div class="qty"><button type="button" id="modalQtyMinus" aria-label="Decrease quantity">−</button><span id="modalQty">1</span><button type="button" id="modalQtyPlus" aria-label="Increase quantity">+</button></div><button class="btn" type="submit">Add to cart · <span id="modalPrice">$0.00</span></button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart drawer -->
+  <div class="overlay overlay--drawer" id="cartOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="drawer__head"><h2 id="cartTitle">Your order</h2><button class="icon-btn" data-close="cartOverlay" aria-label="Close cart">✕</button></div>
+      <div class="drawer__body" id="cartItems"></div>
+      <div class="drawer__foot">
+        <div class="promo"><label class="sr-only" for="promoCode">Promo code</label><input id="promoCode" placeholder="Promo code (try VERDE10)"><button type="button" id="applyPromo">Apply</button></div>
+        <p class="promo__msg" id="promoMsg" role="status" aria-live="polite"></p>
+        <dl class="totals"><div><dt>Subtotal</dt><dd id="subtotal">$0.00</dd></div><div id="discountRow" hidden><dt>Discount</dt><dd id="discount">−$0.00</dd></div><div><dt>Tax (8.5%)</dt><dd id="tax">$0.00</dd></div><div class="totals__grand"><dt>Total</dt><dd id="grand">$0.00</dd></div></dl>
+        <button class="btn btn--full" id="checkoutBtn" disabled>Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Checkout & confirmation -->
+  <div class="overlay" id="checkoutModal" hidden>
+    <div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="icon-btn modal__close" data-close="checkoutModal" aria-label="Close">✕</button>
+      <p class="kicker">CHECKOUT SIMULATION</p><h2 id="checkoutTitle">Almost there</h2>
+      <form id="checkoutForm" class="checkout">
+        <div class="field"><label for="coName">Name for the order</label><input id="coName" required placeholder="Alex Morgan"></div>
+        <div class="field"><label for="coTime">Pickup time</label><select id="coTime"><option>As soon as possible (~12 min)</option><option>In 30 minutes</option><option>In 1 hour</option><option>Tomorrow morning</option></select></div>
+        <div class="field"><label for="coPay">Payment method (simulated)</label><select id="coPay"><option>Card on file •••• 4242</option><option>Pay at pickup</option><option>Gift card</option></select></div>
+        <p class="fine">No real payment is processed. This is a local demonstration.</p>
+        <button class="btn btn--full" type="submit">Place order · <span id="coTotal">$0.00</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="overlay" id="confirmModal" hidden>
+    <div class="modal modal--sm confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm__icon" aria-hidden="true">✓</div>
+      <p class="kicker">ORDER CONFIRMED</p><h2 id="confirmTitle">See you at the bar.</h2>
+      <p id="confirmBody"></p><button class="btn" data-close="confirmModal">Done</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

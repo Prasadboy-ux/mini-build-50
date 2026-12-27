@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solstice Roast Club — simulated specialty coffee subscription store from MiniBuild 50.">
+  <title>Solstice Roast Club — Coffee Subscription · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="container nav__in">
+      <a class="logo" href="#top">SOLSTICE<small>ROAST CLUB</small></a>
+      <nav aria-label="Primary"><a href="#coffees">The Coffees</a><a href="#builder">Build a Plan</a><a href="#subscriptions">My Subscriptions</a></nav>
+      <button class="cart-btn" id="cartBtn" type="button">Bag <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">ROASTED TO ORDER · DELIVERED ON YOUR RHYTHM</p>
+          <h1>Fresh coffee,<br><em>on your schedule.</em></h1>
+          <p>Choose your origins, dial in your grind and let the roast calendar do the rest. Pause, skip or change frequency whenever you like. All products and subscriptions here are simulated sample data.</p>
+          <div class="hero__actions"><a class="btn" href="#coffees">Explore the coffees</a><a class="btn btn--outline" href="#builder">Build a subscription</a></div>
+          <div class="hero__facts"><span>✦ Roasted within 48h of dispatch</span><span>✦ Free pausing</span></div>
+        </div>
+        <div class="hero__visual"><img src="../../assets/images/coffee-beans.jpg" alt="Freshly roasted specialty coffee beans"><span class="hero__badge">SMALL-BATCH · 2026 HARVEST</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="coffees" aria-labelledby="coffeesTitle">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">SINGLE ORIGIN & BLENDS</p><h2 id="coffeesTitle">The current lineup</h2></div><span class="hint">Prices shown for 250g whole bean</span></div>
+        <div class="coffees" id="coffeeGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--dark" id="builder" aria-labelledby="builderTitle">
+      <div class="container builder">
+        <div class="builder__copy"><p class="eyebrow">YOUR ROAST RHYTHM</p><h2 id="builderTitle">Build a plan<br><em>that fits your mornings.</em></h2><p>Pick a coffee, a delivery frequency and your grind. The live preview shows the simulated cost per delivery and per month.</p>
+          <div class="plan-card" id="planPreview"><span class="plan-card__tag">YOUR PLAN</span><h3 id="previewName">—</h3><p id="previewMeta">—</p><div class="plan-card__price"><strong id="previewPrice">$0.00</strong><span id="previewPerMonth">per delivery</span></div></div>
+        </div>
+        <form class="builder__form" id="builderForm">
+          <div class="field"><label for="bCoffee">Choose a coffee</label><select id="bCoffee" required></select></div>
+          <div class="field"><label for="bFreq">Delivery frequency</label><div class="freq" id="freqChoices"><label><input type="radio" name="freq" value="weekly">Weekly<small>10% off</small></label><label><input type="radio" name="freq" value="biweekly" checked>Bi-weekly<small>5% off</small></label><label><input type="radio" name="freq" value="monthly">Monthly<small>Standard</small></label></div></div>
+          <div class="row"><div class="field"><label for="bBags">Bags per delivery</label><select id="bBags"><option value="1">1 × 250g</option><option value="2">2 × 250g</option><option value="3">3 × 250g</option></select></div>
+          <div class="field"><label for="bGrind">Grind</label><select id="bGrind"><option>Whole bean</option><option>Espresso</option><option>Filter</option><option>French press</option></select></div></div>
+          <div class="field"><label for="bName">Subscriber name</label><input id="bName" required placeholder="Alex Morgan"><small class="err" id="bNameErr"></small></div>
+          <div class="field"><label for="bEmail">Email</label><input id="bEmail" type="email" required placeholder="alex@example.com"><small class="err" id="bEmailErr"></small></div>
+          <p class="form-msg" id="builderMsg" role="status" aria-live="polite"></p>
+          <button class="btn btn--brass" type="submit">Start simulated subscription</button>
+          <p class="fine">No charges or deliveries occur — subscriptions are saved locally for demonstration.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="subscriptions" aria-labelledby="subsTitle">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">SUBSCRIPTION MANAGEMENT</p><h2 id="subsTitle">My active plans</h2></div></div>
+        <div class="subs" id="subsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick bag modal -->
+  <div class="overlay" id="coffeeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="modalClose" aria-label="Close">✕</button>
+      <div class="modal__grid"><img id="modalImg" src="../../assets/images/coffee-beans.jpg" alt=""><div><p class="eyebrow" id="modalOrigin"></p><h2 id="modalTitle"></h2><p id="modalNotes"></p>
+        <dl class="specs" id="modalSpecs"></dl>
+        <form id="bagForm" class="bag-form">
+          <div class="field"><label for="bagSize">Bag size</label><select id="bagSize"><option value="16">250g · $16</option><option value="29">500g · $29</option><option value="52">1kg · $52</option></select></div>
+          <div class="field"><label for="bagGrind">Grind</label><select id="bagGrind"><option>Whole bean</option><option>Espresso</option><option>Filter</option><option>French press</option></select></div>
+          <button class="btn btn--brass" type="submit">Add to bag · <span id="bagPrice">$16.00</span></button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Bag drawer -->
+  <div class="overlay overlay--drawer" id="bagOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <div class="drawer__head"><h2 id="bagTitle">Your bag</h2><button class="close" id="bagClose" aria-label="Close">✕</button></div>
+      <div class="drawer__body" id="bagItems"></div>
+      <div class="drawer__foot"><dl class="calc"><div><dt>Subtotal</dt><dd id="bagSubtotal">$0.00</dd></div><div><dt>Shipping (simulated)</dt><dd id="bagShipping">$0.00</dd></div><div class="grand"><dt>Total</dt><dd id="bagTotal">$0.00</dd></div></dl>
+        <button class="btn btn--brass btn--full" id="bagCheckout" disabled>Simulate Checkout</button></div>
+    </aside>
+  </div>
+  <div class="overlay" id="bagConfirm" hidden><div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="bagConfirmTitle"><button class="close" id="bagConfirmClose" aria-label="Close">✕</button><p class="eyebrow">ORDER PLACED (SIMULATED)</p><h2 id="bagConfirmTitle">On its way to your grinder.</h2><p id="bagConfirmBody"></p><button class="btn btn--brass" id="bagConfirmDone">Done</button></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>Solstice Roast Club · Fictional concept for MiniBuild 50</span><a href="index.html">← Showcase</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Marble Room — simulated fine-café table reservation system from MiniBuild 50.">
+  <title>The Marble Room — Table Reservations · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="container header__in">
+      <a class="mark" href="#top"><span>THE MARBLE ROOM</span><small>RESERVATIONS · PORTLAND</small></a>
+      <nav aria-label="Primary"><a href="#book">Book a table</a><a href="#manage">My reservations</a><a href="index.html">Showcase</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="container hero__in">
+        <p class="eyebrow">A TABLE WAITING FOR YOU</p>
+        <h1>Reserve your <em>moment.</em></h1>
+        <p>Choose a date, a time, and the exact table you would like. Every booking below is simulated and stored only in this browser.</p>
+        <a class="btn" href="#book">Begin a reservation <span>↓</span></a>
+      </div>
+    </section>
+
+    <section class="booking" id="book" aria-labelledby="bookTitle">
+      <div class="container">
+        <div class="booking__head"><p class="eyebrow">THE BOOKING DESK</p><h2 id="bookTitle">Build your visit</h2><p>Open Tuesday – Sunday · 08:00 – 20:00 · Last seating 19:00</p></div>
+        <div class="booking__grid">
+          <div class="wizard">
+            <div class="step" data-reveal>
+              <div class="step__title"><span>01</span><h3>Date & party</h3></div>
+              <div class="chips" id="dateChips"></div>
+              <div class="row">
+                <div class="field"><label for="bookDate">Choose a date</label><input type="date" id="bookDate" required></div>
+                <div class="field"><label for="partySize">Party size</label><select id="partySize"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option></select></div>
+              </div>
+            </div>
+            <div class="step" data-reveal>
+              <div class="step__title"><span>02</span><h3>Seating time</h3></div>
+              <div class="slots" id="timeSlots" role="group" aria-label="Available seating times"></div>
+            </div>
+            <div class="step" data-reveal>
+              <div class="step__title"><span>03</span><h3>Choose your table</h3></div>
+              <p class="hint">Select an available table on the floor plan. Capacity and location are shown on each table.</p>
+              <div class="floor" id="floorPlan" aria-label="Café floor plan"></div>
+              <div class="legend"><span><i class="dot dot--free"></i>Available</span><span><i class="dot dot--sel"></i>Selected</span><span><i class="dot dot--busy"></i>Unavailable</span></div>
+            </div>
+            <div class="step" data-reveal>
+              <div class="step__title"><span>04</span><h3>Your details</h3></div>
+              <form id="bookingForm" novalidate>
+                <div class="row"><div class="field"><label for="gName">Full name</label><input id="gName" required placeholder="Alex Morgan"><small class="err" id="gNameErr"></small></div><div class="field"><label for="gEmail">Email</label><input id="gEmail" type="email" required placeholder="alex@example.com"><small class="err" id="gEmailErr"></small></div></div>
+                <div class="row"><div class="field"><label for="gPhone">Phone</label><input id="gPhone" type="tel" required placeholder="(503) 555-0148"><small class="err" id="gPhoneErr"></small></div><div class="field"><label for="occasion">Occasion</label><select id="occasion"><option>None — just coffee</option><option>Birthday</option><option>Business meeting</option><option>Anniversary</option><option>Workshop morning</option></select></div></div>
+                <div class="field"><label for="gNotes">Special requests (optional)</label><textarea id="gNotes" rows="3" placeholder="Window seat, high chair, quiet corner…"></textarea></div>
+                <p class="form-status" id="bookStatus" role="status" aria-live="polite"></p>
+                <button class="btn" type="submit">Confirm Reservation</button>
+                <p class="fine">Simulated booking — no confirmation email is sent. Stored locally for this demo.</p>
+              </form>
+            </div>
+          </div>
+
+          <aside class="summary" aria-label="Reservation summary">
+            <div class="summary__card">
+              <p class="eyebrow">YOUR SELECTION</p>
+              <h3>Reservation summary</h3>
+              <dl>
+                <div><dt>Date</dt><dd id="sumDate">—</dd></div>
+                <div><dt>Time</dt><dd id="sumTime">—</dd></div>
+                <div><dt>Guests</dt><dd id="sumGuests">2</dd></div>
+                <div><dt>Table</dt><dd id="sumTable">—</dd></div>
+                <div><dt>Zone</dt><dd id="sumZone">—</dd></div>
+              </dl>
+              <div class="summary__note">Tables are held for 15 minutes past the booked time. Large parties may be seated in the Gallery Room.</div>
+            </div>
+            <div class="summary__photo"><img src="../../assets/images/cafe-interior.jpg" alt="The Marble Room interior with soft natural light"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="manage" id="manage" aria-labelledby="manageTitle">
+      <div class="container"><p class="eyebrow">BOOKING MANAGEMENT</p><h2 id="manageTitle">My reservations</h2>
+        <div class="manage__list" id="bookingList"></div>
+        <button class="link-btn" id="clearHistory" hidden>Clear all demo reservations</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="ticketTitle">
+      <button class="close" id="ticketClose" aria-label="Close confirmation">✕</button>
+      <p class="eyebrow">RESERVATION CONFIRMED</p><h2 id="ticketTitle">We look forward to seeing you.</h2>
+      <div class="ticket__code" id="ticketCode"></div>
+      <dl id="ticketDetails"></dl>
+      <p class="fine">Simulated confirmation · Saved in your browser's local storage.</p>
+      <button class="btn" id="ticketDone">Done</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>© 2026 The Marble Room · Fictional concept for MiniBuild 50</span><span>All reservations are simulated sample data.</span></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>

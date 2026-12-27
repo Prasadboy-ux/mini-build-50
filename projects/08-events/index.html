@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Atelier Pour — simulated café events and workshop booking platform from MiniBuild 50.">
+  <title>Atelier Pour — Events & Workshops · MiniBuild 50</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="container nav__in">
+      <a class="logo" href="#top">ATELIER <em>POUR</em><small>WORKSHOPS & EVENTS</small></a>
+      <nav aria-label="Primary"><a href="#schedule">Schedule</a><a href="#tickets">My Tickets</a><a href="index.html">Showcase</a></nav>
+      <a class="nav__cta" href="#schedule">Book a seat</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__copy"><p class="eyebrow">LEARN THE CRAFT · TASTE THE DETAIL</p><h1>Slow down and<br><em>learn the why.</em></h1>
+          <p>Hands-on mornings behind the bar, guided tastings and seasonal baking sessions for curious people. All workshops, schedules and seats shown here are simulated sample data.</p>
+          <div class="hero__actions"><a class="btn" href="#schedule">Explore workshops</a><span class="hero__stat"><strong>6</strong> upcoming sessions</span></div>
+        </div>
+        <div class="hero__visual"><img src="../../assets/images/workshop.jpg" alt="Guided coffee cupping workshop around a long table"></div>
+      </div>
+    </section>
+
+    <section class="section" id="schedule" aria-labelledby="scheduleTitle">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">UPCOMING SESSIONS</p><h2 id="scheduleTitle">The workshop calendar</h2></div>
+        <div class="filters" id="eventFilters" role="group" aria-label="Workshop categories"></div></div>
+        <div class="events" id="eventsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="tickets" aria-labelledby="ticketsTitle">
+      <div class="container"><div class="section-head"><div><p class="eyebrow">BOOKING MANAGEMENT</p><h2 id="ticketsTitle">My tickets</h2></div><button class="link-btn" id="resetDemo" hidden>Reset demo seats</button></div>
+        <div class="tickets" id="ticketsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Details + registration modal -->
+  <div class="overlay" id="eventModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+      <button class="close" id="eventModalClose" aria-label="Close">✕</button>
+      <div class="modal__head"><img id="eventImg" src="../../assets/images/workshop.jpg" alt=""><div><p class="eyebrow" id="eventCat"></p><h2 id="eventModalTitle"></h2><p id="eventDesc"></p><dl class="specs" id="eventSpecs"></dl><p class="included" id="eventIncluded"></p></div></div>
+      <form id="registerForm" class="register" novalidate>
+        <div class="row"><div class="field"><label for="rName">Full name</label><input id="rName" required placeholder="Alex Morgan"><small class="err" id="rNameErr"></small></div><div class="field"><label for="rEmail">Email</label><input id="rEmail" type="email" required placeholder="alex@example.com"><small class="err" id="rEmailErr"></small></div></div>
+        <div class="row"><div class="field"><label for="rSeats">Number of seats</label><select id="rSeats"></select></div><div class="field"><label for="rNotes">Dietary / access notes</label><input id="rNotes" placeholder="Optional"></div></div>
+        <p class="form-msg" id="registerMsg" role="status" aria-live="polite"></p>
+        <button class="btn" type="submit">Reserve seats · <span id="registerTotal">$0</span></button>
+        <p class="fine">Simulated registration — seat counts and tickets persist in this browser only.</p>
+      </form>
+    </div>
+  </div>
+  <div class="overlay" id="confirmModal" hidden>
+    <div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><button class="close" id="confirmClose" aria-label="Close">✕</button>
+      <div class="confirm__mark" aria-hidden="true">✓</div><p class="eyebrow">SEATS RESERVED</p><h2 id="confirmTitle">You're on the list.</h2><p id="confirmBody"></p><button class="btn" id="confirmDone">Done</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="footer"><div class="container"><span>Atelier Pour · Fictional café events concept for MiniBuild 50</span><span>All bookings are simulated.</span></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
