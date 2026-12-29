@@ -67,8 +67,12 @@
   }
   function revealObserved() {
     $$('[data-reveal]', grid).forEach(el => {
-      if (reduceMotion || !io) { el.style.opacity = 1; el.style.transform = 'none'; }
-      else { el.style.opacity = 0; el.style.transform = 'translateY(20px)'; el.style.transition = 'opacity .6s ease, transform .6s ease'; io.observe(el); }
+      if (reduceMotion || !io || el.getBoundingClientRect().top <= window.innerHeight) {
+        el.style.opacity = 1; el.style.transform = 'none';
+      } else {
+        el.style.opacity = 1; el.style.transform = 'translateY(14px)';
+        el.style.transition = 'opacity .5s ease, transform .5s ease'; io.observe(el);
+      }
     });
   }
   renderProducts();

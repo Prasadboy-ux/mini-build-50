@@ -28,6 +28,9 @@
     toTop.classList.toggle('is-visible', y > 700);
     const max = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    $$('[data-reveal]:not(.is-revealed)').forEach(el => {
+      if (el.getBoundingClientRect().top <= window.innerHeight * 0.96) el.classList.add('is-revealed');
+    });
     if (!reduceMotion) {
       if (heroMedia && y < window.innerHeight * 1.3) heroMedia.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
       if (bandMedia) {
@@ -66,6 +69,10 @@
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach(el => el.classList.add('is-revealed'));
   } else {
+    revealEls.forEach(el => {
+      if (el.getBoundingClientRect().top <= window.innerHeight * 0.96) el.classList.add('is-revealed');
+    });
+    document.documentElement.classList.add('js-motion');
     const io = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -73,10 +80,10 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.01, rootMargin: '80px 0px 80px 0px' });
     revealEls.forEach((el, i) => {
       if (el.closest('.hero__content')) el.style.transitionDelay = `${i * 110}ms`;
-      io.observe(el);
+      if (!el.classList.contains('is-revealed')) io.observe(el);
     });
   }
 

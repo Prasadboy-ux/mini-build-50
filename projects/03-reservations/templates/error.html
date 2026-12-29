@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Error {{ code }} — The Marble Room</title>
+</head>
+<body style="margin:0;background:#1A1918;color:#F4F1EA;font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box">
+  <main style="max-width:480px;width:100%;background:#242321;border:1px solid rgba(201,171,124,.32);border-top:4px solid #A9844B;padding:36px">
+    <p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#C9AB7C">THE MARBLE ROOM · ERROR {{ code }}</p>
+    <h1 style="margin:0 0 14px;font-family:'Iowan Old Style',Georgia,serif;font-weight:400;font-size:2.3rem;line-height:1.1">We could not seat that request.</h1>
+    <p style="margin:0 0 24px;color:#CFC9BD;line-height:1.6">{{ message }}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="/" style="display:inline-flex;align-items:center;min-height:42px;padding:10px 20px;background:#A9844B;color:#1A1918;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">Back to Floor Plan</a>
+      <a href="/demo/index.html" style="display:inline-flex;align-items:center;min-height:42px;padding:10px 20px;border:1px solid rgba(244,241,234,.34);color:#F4F1EA;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">Volume One demo</a>
+    </div>
+  </main>
+</body>
+</html>

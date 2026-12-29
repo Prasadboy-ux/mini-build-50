@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Business Analytics · MiniBuild 50</title>
+  <meta name="description" content="Sable & Ember: database-driven café revenue analytics, hand-built SVG charts, stock indicators and CSV export.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to analytics</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-chart" viewBox="0 0 20 20"><path d="M3 16h14M5 14l4-4 3 2.5L16 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Sable and Ember Home">
+        <span class="brand__mark" aria-hidden="true">S&amp;E</span>
+        <span class="brand__text">SABLE &amp; <em>EMBER</em><small>SQL BUSINESS INTELLIGENCE</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Analytics sections">
+        <a href="#overview">Overview</a>
+        <a href="#charts">Trends &amp; Mix</a>
+        <a href="#inventory">Stock Health</a>
+        <a href="#ledgerOps" id="navOps" hidden>Record Sale &amp; Admin</a>
+      </nav>
+
+      <div class="head-auth">
+        <a class="btn btn--ghost btn--sm" id="exportCsvLink" href="/api/analytics/export.csv">Export CSV ↗</a>
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--mint btn--sm" type="button" id="authOpenBtn">Operator Sign In</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell main">
+    <!-- Filter & KPI Header -->
+    <section class="controls-bar" id="overview" aria-labelledby="dashHead">
+      <div>
+        <p class="eyebrow">REAL SQLITE AGGREGATIONS · PERIOD COMPARISON</p>
+        <h1 id="dashHead">Café Group Performance</h1>
+      </div>
+      <div class="range-controls">
+        <div class="preset-group" role="group" aria-label="Quick date presets">
+          <button class="chip-btn" type="button" data-days="7">7D</button>
+          <button class="chip-btn is-active" type="button" data-days="30">30D</button>
+          <button class="chip-btn" type="button" data-days="90">90D</button>
+        </div>
+        <form id="rangeForm" class="date-range-form" novalidate>
+          <label class="inline-field">From<input type="date" name="from" id="fromDate"></label>
+          <label class="inline-field">To<input type="date" name="to" id="toDate"></label>
+          <button class="btn btn--mint btn--sm" type="submit">Apply</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="form-status" id="rangeStatus" role="status" aria-live="polite"></p>
+
+    <section class="kpi-grid" id="kpiGrid" aria-live="polite">
+      <article class="kpi-card"><span>REVENUE</span><strong id="kpiRevenue">—</strong><small id="kpiRevenueDelta">vs previous window</small></article>
+      <article class="kpi-card"><span>ORDERS</span><strong id="kpiOrders">—</strong><small id="kpiOrdersDelta">—</small></article>
+      <article class="kpi-card"><span>AVERAGE TICKET</span><strong id="kpiAov">—</strong><small id="kpiAovDelta">—</small></article>
+      <article class="kpi-card"><span>ITEMS SOLD</span><strong id="kpiItems">—</strong><small id="kpiItemsDelta">—</small></article>
+    </section>
+
+    <!-- Hand-Built SVG Charts -->
+    <section class="charts-grid" id="charts" aria-label="Charts and performance">
+      <article class="panel panel--wide">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">DAILY TRAJECTORY</p>
+            <h2>Revenue Trend</h2>
+          </div>
+          <span class="mono" id="chartHoverReadout" style="color:#7ED8C5;font-size:12px">Hover chart points for daily metrics</span>
+        </div>
+        <div class="svg-host" id="trendChartHost"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">REVENUE SHARE</p><h2>Category Mix</h2></div>
+        </div>
+        <div id="categoryMixHost" class="mix-list"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">DAYPART SHAPE</p><h2>Hourly Traffic</h2></div>
+        </div>
+        <div class="svg-host" id="hourlyChartHost"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">TOP SKU PERFORMANCE</p><h2>Best Sellers</h2></div>
+        </div>
+        <div class="table-wrap" id="bestSellersHost"></div>
+      </article>
+
+      <article class="panel" id="inventory">
+        <div class="panel-head">
+          <div><p class="eyebrow">SNAPSHOT WATCHLIST</p><h2>Inventory Alerts</h2></div>
+          <span class="mono" id="invMeta" style="font-size:11px;color:#9BA7B4"></span>
+        </div>
+        <div id="invAlertsHost"></div>
+      </article>
+    </section>
+
+    <!-- Staff / Admin Operations -->
+    <section class="ops-section" id="ledgerOps" aria-labelledby="opsHead" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">OPERATOR CONSOLE</p>
+          <h2 id="opsHead">Record Sale, Ledger &amp; Catalogue</h2>
+        </div>
+      </div>
+      <div class="tab-bar" id="opsTabs" role="tablist">
+        <button class="tab is-active" type="button" data-ops-tab="record">Record Sale</button>
+        <button class="tab" type="button" data-ops-tab="sales">Recent Sales</button>
+        <button class="tab" type="button" data-ops-tab="products" id="tabAdminProds" hidden>Products CRUD</button>
+      </div>
+      <div id="opsPane"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div class="foot-brand">
+        <img src="/media/coffee-flatlay.jpg" alt="Specialty coffee flatlay" width="44" height="44">
+        <div>
+          <strong>Sable &amp; Ember · Project 10 / MiniBuild 50</strong>
+          <small>Simulated 90-day SQLite business dataset. Hand-coded SVG charts, zero charting libraries.</small>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">ANALYTICS CONSOLE</p><h2 id="authTitle">Operator Sign In</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar">
+        <span>Demo roles:</span>
+        <button class="chip-btn" type="button" data-demo="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo="admin">Admin</button>
+      </div>
+      <label class="field">Email<input name="email" type="email" required placeholder="staff@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--mint btn--full" type="submit">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Admin Product Dialog -->
+  <dialog id="productDialog" class="dialog" aria-labelledby="prodModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">SKU MASTER</p><h2 id="prodModalTitle">Product</h2></div>
+      <button class="icon-btn" type="button" data-close="productDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="productForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field">Code<input name="code" type="text" required placeholder="ESP-09"></label>
+        <label class="field">Category<input name="category" type="text" required placeholder="Espresso Bar"></label>
+      </div>
+      <label class="field">Name<input name="name" type="text" required placeholder="Velvet Cortado"></label>
+      <label class="field">Price (cents)<input name="price_cents" type="number" min="1" value="500"></label>
+      <label class="check-field"><input name="is_active" type="checkbox" checked> Active</label>
+      <p class="form-status" id="prodFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--mint btn--full" type="submit">Save Product</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

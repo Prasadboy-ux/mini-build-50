@@ -1,0 +1,26 @@
+# Python & Flask artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+playwright-report/
+test-results/
+
+# Local generated SQLite databases (recreated via flask db upgrade && flask seed)
+instance/
+*.db
+*.db-journal
+*.db-wal
+
+# OS / Editor
+.DS_Store
+Thumbs.db

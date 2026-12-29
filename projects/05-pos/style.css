@@ -58,13 +58,13 @@ kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line);backgrou
 .filter.is-active{background:var(--lime);border-color:var(--lime);color:var(--bg)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
 .tile{background:var(--surface);border:1px solid var(--line);padding:16px;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:8px;min-height:132px;transition:.2s var(--ease)}
-.tile:hover{border-color:var(--lime);transform:translateY(-2px);background:var(--surface-2)}
+.tile:hover,.tile.is-highlighted{border-color:var(--lime);transform:translateY(-2px);background:var(--surface-2)}
 .tile__sku{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted)}
 .tile__name{font-size:14px;font-weight:600;line-height:1.25;flex:1}
 .tile__foot{display:flex;justify-content:space-between;align-items:center}
 .tile__price{font-family:var(--mono);font-size:14px;color:var(--lime);font-weight:600}
 .tile__add{width:24px;height:24px;border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--muted)}
-.tile:hover .tile__add{border-color:var(--lime);color:var(--lime)}
+.tile:hover .tile__add,.tile.is-highlighted .tile__add{border-color:var(--lime);color:var(--lime)}
 
 /* Till */
 .till{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:20px}

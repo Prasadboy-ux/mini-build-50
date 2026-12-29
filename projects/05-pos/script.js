@@ -28,7 +28,7 @@
     { sku:'RET-03', name:'Brew Guide Card', cat:'Retail', price:6.00 }
   ];
   const DISCOUNTS = { STAFF20:0.20, LOYAL5:0.05, MORNING10:0.10 };
-  let cart = [], orders = load(), category = 'All', search = '', payMethod = 'Card', discountCode = null, lastReceipt = null;
+  let cart = [], orders = load(), category = 'All', search = '', payMethod = 'Card', discountCode = null, lastReceipt = null, highlightedSku = null;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch {} }
@@ -41,13 +41,16 @@
   function renderTiles() {
     const q = search.trim().toLowerCase();
     const items = PRODUCTS.filter(p => (category==='All'||p.cat===category) && (!q || (p.name+' '+p.sku).toLowerCase().includes(q)));
-    $('#productTiles').innerHTML = items.map(p => `<button type="button" class="tile" data-sku="${p.sku}"><span class="tile__sku">${p.sku} · ${p.cat.toUpperCase()}</span><span class="tile__name">${p.name}</span><span class="tile__foot"><span class="tile__price">${money(p.price)}</span><span class="tile__add" aria-hidden="true">+</span></span></button>`).join('') || '<p class="till-empty">No matching products.</p>';
+    if (!items.some(p => p.sku === highlightedSku)) highlightedSku = items.length ? items[0].sku : null;
+    $('#productTiles').innerHTML = items.map(p => `<button type="button" class="tile ${p.sku === highlightedSku ? 'is-highlighted' : ''}" data-sku="${p.sku}"><span class="tile__sku">${p.sku} · ${p.cat.toUpperCase()}</span><span class="tile__name">${p.name}</span><span class="tile__foot"><span class="tile__price">${money(p.price)}</span><span class="tile__add" aria-hidden="true">+</span></span></button>`).join('') || '<p class="till-empty">No matching products.</p>';
   }
   function addProduct(sku) {
     const p = PRODUCTS.find(x => x.sku === sku); if (!p) return;
+    highlightedSku = p.sku;
     const line = cart.find(i => i.sku === sku);
     if (line) line.qty++; else cart.push({ sku:p.sku, name:p.name, price:p.price, qty:1 });
     renderTill();
+    renderTiles();
   }
   $('#posFilters').addEventListener('click', e => { const b=e.target.closest('[data-cat]'); if(!b) return; category=b.dataset.cat; renderFilters(); renderTiles(); });
   $('#posSearch').addEventListener('input', e => { search=e.target.value; renderTiles(); });
@@ -143,8 +146,17 @@
 
   /* Keyboard shortcuts */
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#posSearch').focus(); }
-    if (e.key === 'Escape') { closeReceipt(); if (document.activeElement === $('#posSearch')) $('#posSearch').blur(); }
+    const active = document.activeElement;
+    if (e.key === '/' && active.tagName !== 'INPUT') { e.preventDefault(); $('#posSearch').focus(); }
+    if (e.key === 'Escape') { closeReceipt(); if (active === $('#posSearch')) $('#posSearch').blur(); }
+    if (e.key === 'Enter' && $('#receiptOverlay').hidden && !$('#view-pos').hidden && highlightedSku) {
+      if (active === $('#posSearch') || (active.tagName !== 'INPUT' && active.tagName !== 'BUTTON')) {
+        e.preventDefault();
+        const p = PRODUCTS.find(x => x.sku === highlightedSku);
+        addProduct(highlightedSku);
+        if (p) toast('Added ' + p.name);
+      }
+    }
   });
 
   renderFilters(); renderTiles(); renderTill(); renderHistory();

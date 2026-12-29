@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Seasonal Kitchen &amp; Coffee</title>
+  <meta name="description" content="Verde Kitchen &amp; Coffee: plant-forward plates, slow coffee, live digital menu and order tracking.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="shell head-inner">
+      <a class="wordmark" href="#top" aria-label="Verde Kitchen and Coffee, home">
+        <svg class="leaf-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="34.5" height="34.5" fill="none" stroke="currentColor" stroke-width="1"/>
+          <path d="M10 26C12 15 20 9 27 9c0 8-5 16-15 17" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 26c5-6 10-10 17-17" fill="none" stroke="currentColor" stroke-width="1"/>
+        </svg>
+        <span class="wordmark-text">VERDE<small>KITCHEN &amp; COFFEE</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="#menu">Menu</a>
+        <a href="#track">Track order</a>
+        <button class="nav-btn" type="button" id="deskTrigger">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M5 12l5-7 5 7M8 12v4h4v-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span id="deskTriggerText">Kitchen desk</span>
+        </button>
+      </nav>
+      <button class="cart-trigger" type="button" id="cartTrigger" aria-controls="cartDrawer" aria-expanded="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14l-1.2 11H4.2L3 6Z M7 6V4.6a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span>Bag</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="heroHead">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">PLANT-FORWARD · SMALL LOT COFFEE · ORDER AHEAD</p>
+          <h1 id="heroHead">Good food, <em>grown slowly</em> and served warm.</h1>
+          <p class="hero-lead">Seasonal plates from the morning market and coffee brewed with care. Build your order below and pick it up at the counter — no payment needed for this demo.</p>
+          <div class="hero-actions">
+            <a class="btn-solid" href="#menu">Browse the menu</a>
+            <a class="btn-outline" href="#track">Track an order</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>OPEN</dt><dd>07:30 — 16:00</dd></div>
+            <div><dt>TAX</dt><dd>8.5% calculated at checkout</dd></div>
+            <div><dt>PICKUP</dt><dd>18 Alder Lane</dd></div>
+          </dl>
+        </div>
+        <figure class="hero-media">
+          <img src="/media/brunch-table.jpg" alt="Seasonal brunch plates and coffee on a shared table" width="900" height="1100">
+          <figcaption>Morning service · from the Verde kitchen</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="menu-band" id="menu" aria-labelledby="menuHead">
+      <div class="shell">
+        <div class="section-head-row">
+          <div>
+            <p class="eyebrow">TODAY'S MENU</p>
+            <h2 id="menuHead">Made to order.</h2>
+          </div>
+          <p class="section-note" id="menuCount" aria-live="polite">Loading the menu…</p>
+        </div>
+        <div class="menu-toolbar">
+          <div class="filter-row" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+          <label class="menu-search">
+            <span class="sr-only">Search menu items</span>
+            <input type="search" id="menuSearch" placeholder="Search dishes, ingredients…" autocomplete="off">
+            <button type="button" class="menu-search-clear" id="menuSearchClear" aria-label="Clear menu search" hidden>×</button>
+          </label>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <div class="state-panel" role="status"><span class="loader" aria-hidden="true"></span> Loading the menu…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="track-band" id="track" aria-labelledby="trackHead">
+      <div class="shell track-grid">
+        <div class="track-intro">
+          <p class="eyebrow">ORDER STATUS</p>
+          <h2 id="trackHead">Follow your order.</h2>
+          <p class="section-note">Enter the tracking code from your confirmation to see where your food is in the kitchen. Try <code>VER-1001</code> for a seeded example.</p>
+        </div>
+        <div class="track-panel">
+          <form id="trackForm" class="track-form" novalidate>
+            <label class="field">Tracking code
+              <div class="track-input-row">
+                <input name="code" type="text" autocomplete="off" placeholder="VER-1001" maxlength="24" required>
+                <button class="btn-solid" type="submit" id="trackSubmit">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 6v4l3 2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                  Track
+                </button>
+              </div>
+            </label>
+            <p class="form-status" id="trackStatus" role="status" aria-live="polite"></p>
+          </form>
+          <div id="trackResult" class="track-result" aria-live="polite">
+            <p class="empty-note">No order loaded yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-labelledby="workspaceHead" hidden>
+      <div class="shell">
+        <div class="workspace-head">
+          <div>
+            <p class="eyebrow">VERDE · OPERATIONS</p>
+            <h2 id="workspaceHead">Kitchen desk</h2>
+          </div>
+          <div class="workspace-user">
+            <span id="workspaceUserLabel"></span>
+            <button class="btn-outline" type="button" id="logoutBtn">Sign out</button>
+          </div>
+        </div>
+        <div class="tab-row" id="workspaceTabs" role="tablist" aria-label="Kitchen desk sections">
+          <button class="tab is-active" type="button" data-ws-tab="orders" role="tab" aria-selected="true">Orders board <span class="badge" id="orderBadge">0</span></button>
+          <button class="tab" type="button" data-ws-tab="products" role="tab" aria-selected="false">Products</button>
+          <button class="tab" type="button" data-ws-tab="categories" role="tab" aria-selected="false">Categories</button>
+          <button class="tab" type="button" data-ws-tab="modifiers" role="tab" aria-selected="false">Modifiers</button>
+        </div>
+        <p class="form-status" id="workspaceStatus" role="status" aria-live="polite"></p>
+        <div id="workspacePane" class="workspace-pane" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-inner">
+      <p class="foot-brand">VERDE <span>KITCHEN &amp; COFFEE</span></p>
+      <p class="foot-meta">18 Alder Lane · 07:30–16:00 daily · Plant-forward, made in house</p>
+      <p class="foot-links"><a href="/demo/index.html">Volume One static demo</a> · <a href="/health">Service health</a></p>
+    </div>
+  </footer>
+
+  <!-- Persistent cart drawer -->
+  <div id="cartBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="cartDrawer" class="cart-drawer" aria-labelledby="cartTitle" aria-hidden="true" hidden>
+    <div class="drawer-head">
+      <div><p class="eyebrow">YOUR ORDER</p><h2 id="cartTitle">Bag</h2></div>
+      <button class="icon-btn" type="button" id="cartClose" aria-label="Close bag">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cartItems" aria-live="polite"></div>
+    <div class="drawer-foot">
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd id="cartSubtotal">$0.00</dd></div>
+        <div><dt>Tax (8.5%)</dt><dd id="cartTax">$0.00</dd></div>
+        <div class="grand"><dt>Total</dt><dd id="cartTotal">$0.00</dd></div>
+      </dl>
+      <button class="btn-solid full" type="button" id="checkoutTrigger">Continue to checkout</button>
+      <button class="text-btn full" type="button" id="clearCartBtn">Clear bag</button>
+    </div>
+  </aside>
+
+  <!-- Product detail / modifier modal -->
+  <dialog id="productDialog" class="modal product-modal" aria-labelledby="productDialogTitle">
+    <form method="dialog" class="modal-close-bar"><button class="icon-btn" value="cancel" aria-label="Close dish details">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button></form>
+    <div id="productDialogBody" class="product-dialog-body"></div>
+  </dialog>
+
+  <!-- Checkout + confirmation modal -->
+  <dialog id="checkoutDialog" class="modal checkout-modal" aria-labelledby="checkoutTitle">
+    <form method="dialog" class="modal-close-bar"><button class="icon-btn" value="cancel" aria-label="Close checkout">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button></form>
+    <div id="checkoutBody" class="modal-body"></div>
+  </dialog>
+
+  <!-- Auth dialog -->
+  <dialog id="authDialog" class="modal auth-modal" aria-labelledby="authTitle">
+    <form method="dialog" class="modal-close-bar"><button class="icon-btn" value="cancel" aria-label="Close sign-in">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button></form>
+    <div class="modal-body">
+      <p class="eyebrow">KITCHEN DESK ACCESS</p>
+      <h2 id="authTitle">Sign in to Verde</h2>
+      <div class="tab-row" role="tablist" aria-label="Account mode">
+        <button class="tab is-active" type="button" data-auth-tab="login" role="tab" aria-selected="true">Sign in</button>
+        <button class="tab" type="button" data-auth-tab="register" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="authForm" class="editorial-form" novalidate>
+        <label class="field" id="authNameField" hidden>Full name <input name="name" type="text" autocomplete="name" minlength="2" maxlength="120"></label>
+        <label class="field">Email <input name="email" type="email" autocomplete="email" required maxlength="255"></label>
+        <label class="field">Password <input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+        <p class="form-status" id="authStatus" role="alert"></p>
+        <button class="btn-solid full" type="submit" id="authSubmit">Sign in</button>
+      </form>
+      <p class="demo-hint">Demo admin: <code>admin@minibuild.local</code> / <code>AdminPass123!</code><br>Demo staff: <code>staff@minibuild.local</code> / <code>StaffPass123!</code><br>Customer: <code>customer@minibuild.local</code> / <code>CustomerPass123!</code></p>
+    </div>
+  </dialog>
+
+  <div id="liveToast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

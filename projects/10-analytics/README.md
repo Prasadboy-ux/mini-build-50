@@ -37,3 +37,59 @@ A seeded pseudo-random generator creates 90 daily records with weekend lift, gra
 ## Quality checks
 
 Verified at all five QA viewports with zero horizontal overflow, broken images, console errors or failed requests. Range switching, all chart/table renders and CSV export were tested.
+
+## Premium Edition (Flask + SQLite)
+
+**Business Concept:** Executive SQLite analytics dashboard with date-range comparisons, interactive inline SVG visualizations and CSV export.  
+**Technology Stack:** Python 3, Flask 3.1, Flask-SQLAlchemy, Flask-Migrate (Alembic), Flask-WTF (CSRF), SQLite, HTML5, CSS3, Vanilla ES6+ JavaScript, inline SVG.
+
+### Full-Stack Feature Highlights
+- 7/30/90-day SQL aggregations, period comparisons, keyboard/focus-accessible SVG trend & hourly charts, formula-safe CSV export.
+- **Security Controls:** `scrypt` password hashes, `HttpOnly`/`SameSite=Lax` sessions, `Flask-WTF` CSRF tokens, rate limiting, strict CSP (`script-src 'self'`), security response headers, `/health/ready` probe, rotating file logs, and transactional DB rollback guards.
+- **Preserved Static Build:** Original Volume One static demo remains accessible at [`/demo/index.html`](index.html) when served by Flask.
+
+### Installation & Local Execution
+
+```bash
+cd projects/10-analytics
+python -m pip install -r requirements.txt
+cp .env.example .env   # optional overrides
+python -m flask --app app db upgrade
+python -m flask --app app seed
+python app.py          # http://127.0.0.1:5110
+```
+
+**Production WSGI (`wsgi.py`):**
+```bash
+export FLASK_ENV=production
+export MINIBUILD_SECRET_KEY="<random-32+-char-secret>"
+export SESSION_COOKIE_SECURE=1
+gunicorn --bind 127.0.0.1:5110 --workers 1 --threads 4 wsgi:application
+```
+
+### Environment Variables (`.env.example`)
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `FLASK_ENV` | `development` | Selects `DevelopmentConfig`, `TestingConfig`, or `ProductionConfig` (`>=32`-char secret required) |
+| `FLASK_DEBUG` | `0` | Keeps debugger disabled unless explicitly enabled locally (`1`) |
+| `MINIBUILD_SECRET_KEY` | Dev fallback | Signing key (enforced `>=32` non-placeholder chars in production) |
+| `DATABASE_URL` | `sqlite:///instance/10-analytics.db` | SQLAlchemy database URI |
+| `SESSION_COOKIE_SECURE` | `0` (`1` in prod) | Requires HTTPS cookies and emits HSTS |
+| `TRUSTED_HOSTS` | Unset | Optional comma-separated Host allowlist |
+
+### Automated Testing (`12` Tests Passing)
+```bash
+cd projects/10-analytics
+python -m pytest -q
+```
+Includes both functional domain unit suites (`tests/test_app.py`) and enterprise security/integrity checks (`tests/test_security_enterprise.py`).
+
+### Screenshots
+| Desktop (`1440×900`) | Mobile (`390×844`) | Workflow Highlight |
+| :---: | :---: | :---: |
+| ![Desktop](../../docs/screenshots/10-analytics/home-1440.png) | ![Mobile](../../docs/screenshots/10-analytics/mobile-390.png) | ![Workflow](../../docs/screenshots/10-analytics/interactive-charts-1440.png) |
+
+### Known Limitations
+- All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
+- Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
+- Payment settlement, invoicing, and e-mail dispatch are simulated locally.

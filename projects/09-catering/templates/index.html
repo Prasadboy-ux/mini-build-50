@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Bespoke Event Catering · MiniBuild 50</title>
+  <meta name="description" content="Grand Table Catering: server-calculated itemized quotes, custom event packages, quotation tracking and staged admin workflow.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to quotation builder</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-quote" viewBox="0 0 20 20"><path d="M4 3h9l3 3v11H4V3zM7 9h6M7 12h6M7 15h3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Grand Table Catering Home">
+        <span class="brand__mark" aria-hidden="true">GT</span>
+        <span class="brand__text">GRAND <em>TABLE</em><small>SPECIALTY EVENT CATERING</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Primary navigation">
+        <a href="#packages">Packages</a>
+        <a href="#builder">Quote Builder</a>
+        <a href="#tracker">Track Quote</a>
+        <a href="#workflowDesk" id="navWorkflow" hidden>Events Desk</a>
+      </nav>
+
+      <div class="head-auth">
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--gold btn--sm" type="button" id="authOpenBtn">Coordinator Sign In</button>
+        <button class="btn btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <p class="eyebrow">BESPOKE COFFEE BARS · AUTHORITATIVE ITEMIZED QUOTES</p>
+          <h1>Bring the <em>good table</em> to you.</h1>
+          <p class="hero-lead">Select a hospitality package, configure guest headcount and add-ons for a live server-calculated breakdown, and follow every quote stage in SQLite.</p>
+          <div class="hero-actions">
+            <a class="btn btn--gold" href="#builder">Build a Quote</a>
+            <a class="btn btn--ghost-light" href="#tracker">Check Quote Status</a>
+          </div>
+        </div>
+        <figure class="hero-media">
+          <img src="/media/catering.jpg" alt="Specialty catering table setup with coffee carafes and pastries" width="900" height="680">
+          <figcaption>Mobile espresso service · 10 to 200 guests</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="packages" aria-labelledby="packagesHead">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">CURATED TIERS</p>
+            <h2 id="packagesHead">Catering Packages</h2>
+          </div>
+          <p class="section-note">Choose a package to load per-guest pricing, headcount limits and setup fees into the quotation sheet.</p>
+        </div>
+        <div class="pkg-grid" id="packageGrid" aria-live="polite">
+          <div class="state-box">Loading catering packages…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--linen" id="builder" aria-labelledby="builderHead">
+      <div class="shell builder-grid">
+        <div>
+          <p class="eyebrow">LIVE SERVER QUOTE</p>
+          <h2 id="builderHead">Configure Your Event</h2>
+          <form id="quoteForm" class="quote-form" novalidate>
+            <div class="form-row">
+              <label class="field">Service Package
+                <select name="package_code" id="pkgSelect" required></select>
+              </label>
+              <label class="field">Event Date
+                <input name="event_date" type="date" required>
+              </label>
+            </div>
+            <label class="field">Guest Count (<span id="guestLabel">40</span> guests)
+              <input name="guests" type="range" min="10" max="200" step="1" value="40">
+            </label>
+            <fieldset class="addons-box">
+              <legend>Optional Add-Ons</legend>
+              <div class="addons-grid" id="addonsGrid"></div>
+            </fieldset>
+            <div class="form-row">
+              <label class="field">Contact Name<input name="customer_name" type="text" required placeholder="Alex Morgan"></label>
+              <label class="field">Email<input name="customer_email" type="email" required placeholder="alex@northline.example"></label>
+            </div>
+            <div class="form-row">
+              <label class="field">Phone<input name="customer_phone" type="text" placeholder="(503) 555-0142"></label>
+              <label class="field">Company<input name="customer_company" type="text" placeholder="Northline Studio"></label>
+            </div>
+            <label class="field">Service Notes<textarea name="notes" rows="2" placeholder="Dietary notes, elevator access, schedule preferences..."></textarea></label>
+            <p class="form-status" id="quoteStatus" role="status" aria-live="polite"></p>
+            <button class="btn btn--olive btn--full" type="submit">Submit Quotation Request</button>
+          </form>
+        </div>
+
+        <aside class="sheet" aria-label="Live itemized quotation sheet">
+          <div class="sheet__head">
+            <p class="eyebrow">ITEMIZED ESTIMATE</p>
+            <h3 id="sheetTitle">Quote Summary</h3>
+          </div>
+          <div class="sheet__lines" id="sheetLines"></div>
+          <dl class="sheet__totals">
+            <div><dt>Subtotal</dt><dd id="sheetSub">$0.00</dd></div>
+            <div><dt>Delivery &amp; Setup</dt><dd id="sheetSetup">$0.00</dd></div>
+            <div class="sheet__grand"><dt>Estimated Total</dt><dd id="sheetTotal">$0.00</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="tracker" aria-labelledby="trackerHead">
+      <div class="shell tracker-grid">
+        <div>
+          <p class="eyebrow">STAGE PIPELINE</p>
+          <h2 id="trackerHead">Track a Quotation</h2>
+          <p class="section-note">Inspect line items and status history for any saved request (try <code>GT-2026-1004</code> from the seeded pipeline).</p>
+          <form id="trackForm" class="track-form" novalidate>
+            <label class="field">Quotation Code
+              <div class="track-row">
+                <input name="code" type="text" required placeholder="GT-2026-1004">
+                <button class="btn btn--olive" type="submit">Track</button>
+              </div>
+            </label>
+            <p class="form-status" id="trackStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div id="trackResult" class="panel" aria-live="polite">
+          <p style="color:#666B5E;margin:0">Enter a quotation code to inspect its stage timeline and itemized pricing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--linen" id="workflowDesk" aria-labelledby="workflowHead" hidden>
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">COORDINATOR WORKSPACE</p>
+            <h2 id="workflowHead">Quotations &amp; Catalogue Studio</h2>
+          </div>
+        </div>
+        <div class="tab-bar" id="deskTabs" role="tablist">
+          <button class="tab is-active" type="button" data-desk-tab="quotes">Quotations Pipeline</button>
+          <button class="tab" type="button" data-desk-tab="customers">Customers</button>
+          <button class="tab" type="button" data-desk-tab="packages" id="tabPackages" hidden>Packages CRUD</button>
+          <button class="tab" type="button" data-desk-tab="addons" id="tabAddons" hidden>Add-Ons CRUD</button>
+        </div>
+        <div id="deskPane"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div>
+        <strong>Grand Table Catering · Project 09 / MiniBuild 50</strong>
+        <p>Simulated hospitality catering quotes and staged SQLite workflow.</p>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Stage Transition Dialog -->
+  <dialog id="stageDialog" class="dialog" aria-labelledby="stageTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow" id="stageQuoteCode">QUOTATION</p><h2 id="stageTitle">Advance Stage</h2></div>
+      <button class="icon-btn" type="button" data-close="stageDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="stageForm" class="form" novalidate>
+      <input type="hidden" name="quote_id">
+      <label class="field">Next Stage<select name="to_stage" id="stageSelect" required></select></label>
+      <label class="field">Coordinator Note<textarea name="note" rows="2" placeholder="Quotation emailed with dietary notes confirmed."></textarea></label>
+      <p class="form-status" id="stageFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--olive btn--full" type="submit">Update Stage</button>
+    </form>
+  </dialog>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">COORDINATOR LOGIN</p><h2 id="authTitle">Sign In</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar">
+        <span>Demo roles:</span>
+        <button class="chip-btn" type="button" data-demo="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo="admin">Admin</button>
+      </div>
+      <label class="field">Email<input name="email" type="email" required placeholder="staff@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--olive btn--full" type="submit">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Package Dialog -->
+  <dialog id="packageDialog" class="dialog" aria-labelledby="pkgModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">CATERING TIER</p><h2 id="pkgModalTitle">Package</h2></div>
+      <button class="icon-btn" type="button" data-close="packageDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="packageForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field">Code<input name="code" type="text" required placeholder="espresso-social"></label>
+        <label class="field">Name<input name="name" type="text" required placeholder="Espresso Social"></label>
+      </div>
+      <label class="field">Description<input name="description" type="text" placeholder="Artisanal afternoon espresso bar"></label>
+      <div class="form-row">
+        <label class="field">Per Guest (cents)<input name="per_guest_cents" type="number" min="1" value="2200"></label>
+        <label class="field">Setup (cents)<input name="setup_cents" type="number" min="0" value="5000"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Min Guests<input name="min_guests" type="number" min="10" max="200" value="15"></label>
+        <label class="field">Max Guests<input name="max_guests" type="number" min="10" max="200" value="150"></label>
+      </div>
+      <p class="form-status" id="pkgFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--olive btn--full" type="submit">Save Package</button>
+    </form>
+  </dialog>
+
+  <!-- Add-on Dialog -->
+  <dialog id="addonDialog" class="dialog" aria-labelledby="addonModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">SERVICE ADD-ON</p><h2 id="addonModalTitle">Add-On</h2></div>
+      <button class="icon-btn" type="button" data-close="addonDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="addonForm" class="form" novalidate>
+      <div class="form-row">
+        <label class="field">Code<input name="code" type="text" required placeholder="matcha-bar"></label>
+        <label class="field">Name<input name="name" type="text" required placeholder="Ceremonial Matcha Bar"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Price (cents)<input name="price_cents" type="number" min="0" value="350"></label>
+        <label class="field">Pricing Mode<select name="pricing_mode"><option value="per_guest">Per guest</option><option value="flat">Flat fee</option></select></label>
+      </div>
+      <p class="form-status" id="addonFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--olive btn--full" type="submit">Create Add-On</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

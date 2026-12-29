@@ -1,63 +1,58 @@
 # Design System — MiniBuild 50
 
-The showcase and the ten projects share a set of principles, while each café keeps a distinct visual identity. Nothing depends on a CSS framework or design-token package.
+MiniBuild 50 pairs a unified dark/light portfolio design system in the showcase (`css/style.css`, `css/responsive.css`) with bespoke domain identities across all ten café web applications. Everything uses pure HTML5, CSS3 custom properties, Vanilla ES6+ JavaScript, and SVG with zero CSS or JavaScript frameworks.
 
-## Principles
+> **Design Tooling Disclosure:** Better Design MCP tools were unavailable for this build due to monthly quota exhaustion (`300` calls exhausted until December 31). Visual hierarchy, spacing, contrast, responsiveness, and interactive states were instead verified directly via headless Chromium Playwright checks and screenshot inspection across five viewports.
 
-1. **Editorial hierarchy:** Large display serif headlines paired with small, wide-tracked uppercase labels and compact monospace metadata.
-2. **Photography first:** Real café photography stored locally in `assets/images/` (16 JPEGs), used as full-bleed heroes, editorial cards and modal imagery. No remote image URLs.
-3. **One identity per business:** Each project defines its own `:root` palette, display treatment and spacing rhythm. No shared component theme is imposed on the projects.
-4. **Motion with restraint:** IntersectionObserver reveals, parallax, counters and modal transitions are progressive enhancements. `prefers-reduced-motion: reduce` disables or shortens them.
-5. **Functional clarity:** Every visible button performs a real action. Demo/simulation labels are explicit; no dead links or placeholder dashboards.
+## Showcase Design Tokens (`css/style.css`)
 
-## Type
+The showcase supports persistent **Obsidian Dark** (`[data-theme="dark"]`, default) and **Warm Parchment Light** (`[data-theme="light"]`) themes toggled from the header and stored in `localStorage`.
 
-- Display: `Instrument Serif` with `Georgia, 'Times New Roman', serif` fallback.
-- Body: `DM Sans` (showcase) or `Outfit` / system sans stacks (projects), all with system fallbacks.
-- Metadata: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
-- Google Fonts `<link>` tags are progressive enhancement; offline rendering uses local fonts.
+| Token | Dark Value | Light Value | Role |
+| --- | --- | --- | --- |
+| `--bg` | `#110F0D` | `#F7F3EC` | Primary page canvas |
+| `--bg-2` | `#181512` | `#FFFFFF` | Cards, panels, toolbar, footer |
+| `--bg-3` | `#221D19` | `#EFE8DD` | Image frames and subtle hover surfaces |
+| `--ink` | `#F5EFE6` | `#1C1814` | Primary headings and body copy |
+| `--muted` | `#B8ADA0` | `#554C42` | Secondary copy and metadata |
+| `--faint` | `#8C8175` | `#756B60` | Captions and shortcut hints |
+| `--accent` | `#D68B56` | `#9F5220` | Primary copper/terracotta CTAs and focus rings |
+| `--accent-2` | `#EFC195` | `#7A3B12` | Display italic emphasis and active links |
+| `--line` | `rgba(245,239,230,0.12)` | `rgba(28,24,20,0.12)` | Hairline borders |
+| `--r-sm` / `--r-md` / `--r-lg` | `8px` / `12px` / `18px` | `8px` / `12px` / `18px` | Shared component radius scale |
+| `--ease` | `cubic-bezier(0.22,1,0.36,1)` | `cubic-bezier(0.22,1,0.36,1)` | Motion curve |
 
-## Showcase tokens (`css/style.css`)
+Global guarantees enforced across showcase and Premium applications:
+- `[hidden] { display: none !important; }` prevents flex/grid/block rules from leaking hidden views, auth controls, or inactive sections.
+- `.sr-only` visually hides screen-reader-only labels without layout collision.
+- `@media (prefers-reduced-motion: reduce)` disables transitions, smooth scrolling, ticker marquee loops, and 3D card tilt.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--bg` | `#12100E` | Page background |
-| `--bg-2` | `#191613` | Cards, panels, footer |
-| `--ink` | `#F4EEE4` | Primary text |
-| `--muted` | `#A89D90` | Secondary text |
-| `--accent` | `#D08A55` | Copper CTA and highlight |
-| `--accent-2` | `#E8B98A` | Italic display accents |
-| `--line` | `rgba(244,238,228,.13)` | Hairline borders |
-| `--ease` | `cubic-bezier(.22,1,.36,1)` | Shared transition curve |
+## Typography
 
-Cards read their own palette from inline custom properties `--card-accent` and `--card-surface` in `js/projects-data.js`.
+- **Display:** `'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif`
+- **Body:** `'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif` (or domain stacks per app)
+- **Monospace:** `ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`
+- Zero external CDN fonts (`fonts.googleapis.com` links removed from all HTML entry points so offline rendering has zero console/network errors).
 
-## Per-project palettes
+## Showcase Breakpoints (`css/responsive.css`)
 
-| # | Brand | Ground | Accent | Mood |
+- `<= 1180px`: 3-column category overview, 2-column project grid, stacked architecture split
+- `<= 980px`: Single-column hero, mobile hamburger navigation drawer (`nav__toggle`), single-column detail hero
+- `<= 768px`: 2-column categories, vertical list cards, 2×2 hero stats
+- `<= 640px`: Single-column categories, project cards, specs, and screenshot pairs
+- `<= 420px`: Compact header controls (`38px+` touch targets), full-width hero/detail CTAs
+
+## Per-Project Domain Identities (`01`–`10`)
+
+| # | Brand | Palette Ground | Accent | Key Pattern |
 | --- | --- | --- | --- | --- |
-| 01 | Aurelia Coffee House | Obsidian `#141210` / ivory | Copper `#C98B5B` | Warm editorial luxury |
-| 02 | Verde Kitchen & Coffee | Forest `#1B2A20` | Sage `#6E8B5B` | Botanical, sunlit |
-| 03 | The Marble Room | Navy `#152238` | Champagne `#C9A76A` | Formal dining room |
-| 04 | Kin & Kettle | Terracotta `#3A241C` | Amber `#D98E55` | Neighbourhood warmth |
-| 05 | Counter OS | Charcoal `#171A17` | Lime `#C6E04E` | High-contrast terminal |
-| 06 | Mill & Stock | Steel blue `#1C2B36` | Orange `#E08A3C` | Industrial ledger |
-| 07 | Solstice Roast Club | Plum `#2A1928` | Brass `#C99A54` | Roastery atelier |
-| 08 | Atelier Pour | Umber `#2B211B` | Clay `#A9623F` | Craft workshop |
-| 09 | Grand Table Catering | Olive `#23291E` | Gold `#C4A157` | Hospitality |
-| 10 | Sable & Ember | Obsidian `#10151A` | Mint `#7ED8C5` | Analytical clarity |
-
-## Layout & responsiveness
-
-- Fluid gutters via `clamp(20px,5vw,72px)`; content max-width 1400px (showcase) or 1280px (projects).
-- CSS Grid with `minmax(0,1fr)` / `min-width:0` on grid children to prevent long form selects from forcing horizontal overflow.
-- Showcase breakpoints in `css/responsive.css`: 1120px (2-up cards, stacked splits), 900px (mobile menu, single-column detail), 680px (single-column grids), 420px (compact buttons and padding).
-- Each project has its own media queries inside `style.css`.
-
-## Accessibility baseline
-
-- Skip link, `<main>`, `<header>`, `<footer>`, `<nav>` and labelled sections.
-- Visible `:focus-visible` outlines; `aria-expanded` on toggles; `aria-live` on status/toast regions.
-- Form errors rendered in text next to fields, not colour alone.
-- Overlay dialogs support backdrop click and Escape dismissal.
-- `prefers-reduced-motion` removes smooth scrolling, marquee/counter motion and reveal offsets.
+| 01 | Aurelia Coffee House | Parchment `#F6F1E8` | Copper `#A4552E` | Editorial chapters, gallery lightbox dialog |
+| 02 | Verde Kitchen & Coffee | Forest `#17362C` / Cream `#F8F5EE` | Terracotta `#C15B3B` | Menu search bar, category filters, modifier drawer |
+| 03 | The Marble Room | Charcoal `#1A1918` / Bone `#F4F1EA` | Brass `#A9844B` | Quick date chips, zoned 8-table floor plan |
+| 04 | Kin & Kettle | Oat `#F7F2E9` / Indigo `#232B47` | Clay `#B95C42` | 3D tactile stamp card, tier ladder, ledger |
+| 05 | Counter OS | Obsidian `#0E110E` | Electric Lime `#C6E04E` | Keyboard POS register, clickable promo chips |
+| 06 | Mill & Stock | Steel `#1E3344` / Bone `#F4F1EB` | Orange `#D85E2B` | Stock ledger with color-coded par meters |
+| 07 | Solstice Roast Club | Deep Plum `#2A1928` | Roasted Gold `#C99A54` | 3D roast cards, cadence billing configurator |
+| 08 | Atelier Pour | Linen `#F6F0E6` | Clay `#A9623F` | Live workshop search, capacity meters, roster |
+| 09 | Grand Table Catering | Olive `#23291E` / Linen `#F6F3EB` | Gold `#C4A157` | Custom range builder, 5-stage visual quote rail |
+| 10 | Sable & Ember | Ink Navy `#0D1217` | Mint `#7ED8C5` | Keyboard/focus-accessible interactive SVG charts |

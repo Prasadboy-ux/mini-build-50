@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Workshops &amp; Events · MiniBuild 50</title>
+  <meta name="description" content="Atelier Pour: seasonal coffee workshops, capacity-controlled seat reservations, ticket lookup and studio check-in.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to schedule</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v3a1.5 1.5 0 0 0 0 3v3H3v-3a1.5 1.5 0 0 0 0-3V6z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Atelier Pour Home">
+        <span class="brand__mark" aria-hidden="true">AP</span>
+        <span class="brand__text">ATELIER <em>POUR</em><small>WORKSHOPS &amp; TASTINGS</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Primary navigation">
+        <a href="#schedule">Schedule</a>
+        <a href="#lookup">My Tickets</a>
+        <a href="#studio" id="navStudio" hidden>Studio Roster</a>
+      </nav>
+
+      <div class="head-auth">
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--clay btn--sm" type="button" id="authOpenBtn">Host Sign In</button>
+        <button class="btn btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <p class="eyebrow">HANDS-ON EDUCATION · LIVE SEAT LOCKING</p>
+          <h1>Slow down and <em>learn the why.</em></h1>
+          <p class="hero-lead">Intimate cupping flights, dual-boiler calibration and morning bakery workshops backed by serialized SQLite seat reservations.</p>
+          <div class="hero-actions">
+            <a class="btn btn--clay" href="#schedule">Browse Schedule</a>
+            <a class="btn" href="#lookup">Find / Cancel Ticket</a>
+            <span class="hero-stat"><strong id="upcomingCount">—</strong> open workshops</span>
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <img src="/media/workshop.jpg" alt="Coffee education table and tasting cups at Atelier Pour" width="900" height="680">
+          <figcaption>Workshop studio · seats release automatically upon cancellation</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="schedule" aria-labelledby="scheduleHead">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">UPCOMING SESSIONS</p>
+            <h2 id="scheduleHead">Workshop Calendar</h2>
+          </div>
+          <div class="schedule-tools">
+            <label class="search-inline">
+              <span class="sr-only">Search workshops</span>
+              <input type="search" id="workshopSearch" placeholder="Search workshops…" autocomplete="off">
+            </label>
+            <div class="chips" id="catFilters" role="group" aria-label="Workshop categories"></div>
+          </div>
+        </div>
+        <div class="events-grid" id="eventsGrid" aria-live="polite">
+          <div class="state-box">Loading upcoming sessions…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--warm" id="lookup" aria-labelledby="lookupHead">
+      <div class="shell lookup-grid">
+        <div>
+          <p class="eyebrow">BOOKING MANAGEMENT</p>
+          <h2 id="lookupHead">Retrieve or Cancel a Ticket</h2>
+          <p class="section-note">Enter your confirmation code and booking email (try seeded booking <code>AP-TK-2002</code> and <code>theo@example.com</code>). Cancelling immediately returns seats to the session.</p>
+        </div>
+        <div class="lookup-box">
+          <form id="lookupForm" class="lookup-form" novalidate>
+            <label class="field">Booking Code<input name="code" type="text" required placeholder="AP-TK-2002"></label>
+            <label class="field">Email<input name="email" type="email" required placeholder="theo@example.com"></label>
+            <p class="form-status" id="lookupStatus" role="status" aria-live="polite"></p>
+            <button class="btn btn--clay btn--full" type="submit">Find Ticket</button>
+          </form>
+          <div id="lookupResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="studio" aria-labelledby="studioHead" hidden>
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">HOST &amp; ADMIN STUDIO</p>
+            <h2 id="studioHead">Workshops &amp; Attendance Roster</h2>
+          </div>
+          <div class="row-actions">
+            <select id="rosterEventFilter" aria-label="Filter roster by workshop"></select>
+            <button class="btn btn--clay btn--sm" type="button" id="newEventBtn" hidden>+ New Workshop</button>
+          </div>
+        </div>
+        <div id="studioEventsWrap" style="margin-bottom:24px" hidden></div>
+        <div class="table-wrap" id="rosterWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div>
+        <strong>Atelier Pour · Project 08 / MiniBuild 50</strong>
+        <p>Simulated workshop booking calendar. Capacity locks and cancellations backed by SQLite.</p>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Register Dialog -->
+  <dialog id="regDialog" class="dialog" aria-labelledby="regTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow" id="regCode">WORKSHOP</p><h2 id="regTitle">Reserve Seats</h2></div>
+      <button class="icon-btn" type="button" data-close="regDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="regForm" class="form" novalidate>
+      <input type="hidden" name="event_id">
+      <div class="session-banner" id="regSummary"></div>
+      <div class="form-row">
+        <label class="field">Your Name<input name="name" type="text" required placeholder="Alex Rivera"></label>
+        <label class="field">Email<input name="email" type="email" required placeholder="alex@example.com"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Seats (1–4)
+          <input name="seats" type="number" min="1" max="4" value="1" required>
+        </label>
+        <label class="field">Phone (optional)<input name="phone" type="text" placeholder="(503) 555-0199"></label>
+      </div>
+      <label class="field">Dietary / Accessibility Notes<input name="dietary_notes" type="text" placeholder="Oat milk only, peanut allergy, etc."></label>
+      <div class="total-bar"><span>Estimated Total</span><strong id="regTotal">$0.00</strong></div>
+      <p class="form-status" id="regStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--clay btn--full" type="submit">Confirm Reservation</button>
+    </form>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirmDialog" class="dialog" aria-labelledby="confirmTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">SEATS LOCKED</p><h2 id="confirmTitle">Booking Confirmed</h2></div>
+      <button class="icon-btn" type="button" data-close="confirmDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="form" id="confirmBody"></div>
+  </dialog>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">STUDIO LOGIN</p><h2 id="authTitle">Host / Admin Sign In</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar">
+        <span>Demo roles:</span>
+        <button class="chip-btn" type="button" data-demo="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo="admin">Admin</button>
+      </div>
+      <label class="field">Email<input name="email" type="email" required placeholder="staff@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--clay btn--full" type="submit">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Admin Event CRUD Dialog -->
+  <dialog id="eventDialog" class="dialog dialog--wide" aria-labelledby="eventModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">CURRICULUM EDITOR</p><h2 id="eventModalTitle">Workshop</h2></div>
+      <button class="icon-btn" type="button" data-close="eventDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="eventForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field">Code<input name="code" type="text" required placeholder="AP-108"></label>
+        <label class="field">Category<input name="category" type="text" required placeholder="Brewing"></label>
+      </div>
+      <label class="field">Title<input name="title" type="text" required placeholder="Water Chemistry Clinic"></label>
+      <label class="field">Description<textarea name="description" rows="2" required placeholder="Explore mineral buffers and extraction balance..."></textarea></label>
+      <div class="form-row">
+        <label class="field">Date<input name="event_date" type="date" required></label>
+        <label class="field">Start Time (HH:MM)<input name="start_time" type="text" required placeholder="10:30"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Duration (min)<input name="duration_min" type="number" min="15" max="600" value="120"></label>
+        <label class="field">Capacity<input name="capacity" type="number" min="1" max="100" value="10"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Price (cents)<input name="price_cents" type="number" min="0" max="100000" value="4800"></label>
+        <label class="field">Photo<select name="image">
+          <option value="workshop.jpg">workshop.jpg</option>
+          <option value="pour-over.jpg">pour-over.jpg</option>
+          <option value="latte-art.jpg">latte-art.jpg</option>
+          <option value="espresso-bar.jpg">espresso-bar.jpg</option>
+          <option value="pastry.jpg">pastry.jpg</option>
+          <option value="iced-latte.jpg">iced-latte.jpg</option>
+          <option value="coffee-roast.jpg">coffee-roast.jpg</option>
+        </select></label>
+      </div>
+      <label class="check-field"><input name="is_published" type="checkbox" checked> Published on calendar</label>
+      <p class="form-status" id="eventFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--clay btn--full" type="submit">Save Workshop</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

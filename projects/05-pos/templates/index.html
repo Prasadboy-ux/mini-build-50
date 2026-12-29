@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Point of Sale · MiniBuild 50</title>
+  <meta name="description" content="Counter OS: authoritative Flask and SQLite point of sale, receipts, voids, and daily closing reports.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to terminal</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-pos" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 17h8M8 14v3M12 14v3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 20 20"><path d="M5 3h10v14l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5V3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 7.5h5M7.5 10.5h5M7.5 13.5h3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 20 20"><path d="M3 16h14M6 16v-5M10 16V7M14 16v-8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6.5L10 3l7 3.5v7L10 17l-7-3.5v-7zM3 6.5L10 10l7-3.5M10 10v7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Counter OS Home">
+        <span class="brand__badge" aria-hidden="true">05</span>
+        <span class="brand__text">COUNTER <em>OS</em><small>AUTHORITATIVE POINT OF SALE</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Terminal sections">
+        <button class="tab is-active" type="button" data-view="register" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#i-pos"></use></svg> Register
+        </button>
+        <button class="tab" type="button" data-view="sales" id="navSales">
+          <svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg> Sales <span class="pill" id="salesBadge">0</span>
+        </button>
+        <button class="tab" type="button" data-view="closing" id="navClosing">
+          <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Closing
+        </button>
+        <button class="tab" type="button" data-view="catalogAdmin" id="navAdmin" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> Catalog
+        </button>
+      </nav>
+
+      <div class="head-auth">
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--lime btn--sm" type="button" id="authOpenBtn">Operator Sign In</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell main">
+    <!-- Register View -->
+    <section class="view" id="view-register" aria-labelledby="registerHeading">
+      <div class="terminal-head">
+        <div>
+          <p class="eyebrow">SHIFT REGISTER · SQLITE LEDGER</p>
+          <h1 id="registerHeading">Morning Counter</h1>
+        </div>
+        <div class="register-meta">
+          <div class="kpi-mini"><span>ACTIVE ITEMS</span><strong id="skuCount">0</strong></div>
+          <div class="kpi-mini"><span>TAX RATE</span><strong>8.5%</strong></div>
+          <div class="kpi-mini"><span>SHORTCUTS</span><strong><kbd>/</kbd> Search · <kbd>Enter</kbd> Add</strong></div>
+        </div>
+      </div>
+
+      <div class="auth-banner" id="guestBanner">
+        <p><strong>Operator sign-in required to record live sales.</strong> Browse items below, or sign in as Staff/Admin to persist receipts and run closing reports.</p>
+        <button class="btn btn--lime btn--sm" type="button" id="bannerSignInBtn">Sign in</button>
+      </div>
+
+      <div class="pos-layout">
+        <div class="catalog-pane">
+          <div class="tools">
+            <label class="search-field">
+              <span class="sr-only">Search menu items</span>
+              <input type="search" id="catalogSearch" placeholder="Search product or SKU (press /)" autocomplete="off">
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <div class="filter-chips" id="categoryChips" role="group" aria-label="Product categories"></div>
+          </div>
+          <div class="tile-grid" id="productGrid" aria-live="polite">
+            <div class="state-box">Loading product catalogue…</div>
+          </div>
+        </div>
+
+        <aside class="till-pane" aria-label="Current ticket">
+          <div class="till-head">
+            <div>
+              <p class="eyebrow">CURRENT TICKET</p>
+              <h2>Till Summary</h2>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button" id="clearTillBtn">Clear</button>
+          </div>
+
+          <div class="till-lines" id="tillLines" aria-live="polite"></div>
+
+          <div class="till-foot">
+            <div class="discount-box">
+              <label for="discountInput">Promo / Staff Code</label>
+              <div class="discount-row">
+                <input id="discountInput" type="text" placeholder="e.g. STAFF20, MORNING10" maxlength="40" autocomplete="off">
+                <button class="btn btn--ghost btn--sm" type="button" id="applyDiscountBtn">Apply</button>
+              </div>
+              <div class="promo-chips" id="promoChips" aria-label="Quick promo codes"></div>
+              <p class="hint" id="discountHint"></p>
+            </div>
+
+            <dl class="totals">
+              <div><dt>Subtotal</dt><dd id="estSubtotal">$0.00</dd></div>
+              <div id="estDiscountRow" hidden><dt>Discount (<span id="estDiscountLabel"></span>)</dt><dd id="estDiscount">−$0.00</dd></div>
+              <div><dt>Tax (8.5%)</dt><dd id="estTax">$0.00</dd></div>
+              <div class="totals__grand"><dt>Estimated Total</dt><dd id="estTotal">$0.00</dd></div>
+            </dl>
+
+            <div class="pay-group" role="group" aria-label="Payment method">
+              <button class="pay-btn is-active" type="button" data-pay="card" aria-pressed="true">Card</button>
+              <button class="pay-btn" type="button" data-pay="cash" aria-pressed="false">Cash</button>
+              <button class="pay-btn" type="button" data-pay="mobile" aria-pressed="false">Mobile</button>
+            </div>
+
+            <p class="form-status" id="tillStatus" role="status" aria-live="polite"></p>
+            <button class="btn btn--lime btn--full" type="button" id="chargeBtn" disabled>Charge Ticket · $0.00</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Sales View -->
+    <section class="view" id="view-sales" aria-labelledby="salesHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">PERSISTENT RECEIPT LEDGER</p>
+          <h2 id="salesHeading">Sales History</h2>
+        </div>
+        <div class="toolbar-controls">
+          <label class="inline-field">Date filter
+            <input type="date" id="salesDateFilter">
+          </label>
+          <button class="btn btn--ghost btn--sm" type="button" id="salesClearDate">All dates</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="salesTableWrap"></div>
+    </section>
+
+    <!-- Closing View -->
+    <section class="view" id="view-closing" aria-labelledby="closingHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">DAILY SHIFT SETTLEMENT</p>
+          <h2 id="closingHeading">Closing Report</h2>
+        </div>
+        <div class="toolbar-controls">
+          <label class="inline-field">Shift date
+            <input type="date" id="closingDateInput">
+          </label>
+          <a class="btn btn--lime btn--sm" id="exportCsvLink" href="/api/closing/export.csv">Download CSV ↗</a>
+        </div>
+      </div>
+      <div id="closingBody"></div>
+    </section>
+
+    <!-- Admin Catalog View -->
+    <section class="view" id="view-catalogAdmin" aria-labelledby="adminHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ADMIN STUDIO</p>
+          <h2 id="adminHeading">Catalogue &amp; Discounts</h2>
+        </div>
+        <div class="toolbar-controls">
+          <button class="btn btn--lime btn--sm" type="button" id="newProductBtn">+ New Product</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="newDiscountBtn">+ New Discount</button>
+        </div>
+      </div>
+      <div class="admin-split">
+        <div class="panel">
+          <h3>Products</h3>
+          <div class="table-wrap" id="adminProductsWrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Discount Codes</h3>
+          <div class="table-wrap" id="adminDiscountsWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div class="foot-media">
+        <img src="/media/cafe-bar.jpg" alt="Counter OS café espresso station" width="56" height="56">
+        <div>
+          <strong>Counter OS · Project 05 / MiniBuild 50</strong>
+          <small>Simulated café POS. All totals, discounts and tax are calculated server-side in SQLite.</small>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">TERMINAL ACCESS</p><h2 id="authTitle">Operator Sign In</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close sign in dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar" aria-label="Quick demo credential helpers">
+        <span>Demo accounts:</span>
+        <button class="chip-btn" type="button" data-demo-role="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo-role="admin">Admin</button>
+        <button class="chip-btn" type="button" data-demo-role="customer">Customer (read-only)</button>
+      </div>
+      <label class="field">Email<input name="email" type="email" required autocomplete="email" placeholder="staff@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--lime btn--full" type="submit">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Receipt Dialog -->
+  <dialog id="receiptDialog" class="dialog dialog--receipt" aria-labelledby="receiptTitle">
+    <div class="dialog__head no-print">
+      <div><p class="eyebrow">AUTHORITATIVE RECEIPT</p><h2 id="receiptTitle">Ticket Detail</h2></div>
+      <button class="icon-btn" type="button" data-close="receiptDialog" aria-label="Close receipt dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="receipt-paper" id="receiptPaper"></div>
+    <div class="dialog__foot no-print">
+      <button class="btn btn--ghost" type="button" id="printReceiptBtn">Print Receipt</button>
+      <button class="btn btn--danger" type="button" id="voidReceiptBtn" hidden>Void Sale</button>
+      <button class="btn btn--lime" type="button" data-close="receiptDialog">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Product CRUD Dialog -->
+  <dialog id="productDialog" class="dialog" aria-labelledby="productModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">ADMIN CATALOGUE</p><h2 id="productModalTitle">Product</h2></div>
+      <button class="icon-btn" type="button" data-close="productDialog" aria-label="Close product dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="productForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field">SKU<input name="sku" type="text" required placeholder="ESP-09"></label>
+        <label class="field">Category<input name="category" type="text" required placeholder="Espresso"></label>
+      </div>
+      <label class="field">Product Name<input name="name" type="text" required placeholder="Cortado"></label>
+      <div class="form-row">
+        <label class="field">Price (cents)<input name="price_cents" type="number" min="1" max="100000" required placeholder="475"></label>
+        <label class="field">Sort Order<input name="sort_order" type="number" min="0" max="999" value="10"></label>
+      </div>
+      <label class="check-field"><input name="is_active" type="checkbox" checked> Active on till</label>
+      <p class="form-status" id="productStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--lime btn--full" type="submit">Save Product</button>
+    </form>
+  </dialog>
+
+  <!-- Discount CRUD Dialog -->
+  <dialog id="discountDialog" class="dialog" aria-labelledby="discountModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">PROMO ENGINE</p><h2 id="discountModalTitle">Discount Code</h2></div>
+      <button class="icon-btn" type="button" data-close="discountDialog" aria-label="Close discount dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="discountForm" class="form" novalidate>
+      <div class="form-row">
+        <label class="field">Code<input name="code" type="text" required placeholder="BARISTA15"></label>
+        <label class="field">Percent Off (%)<input name="percent_off" type="number" min="0" max="100" required placeholder="15"></label>
+      </div>
+      <label class="check-field"><input name="is_active" type="checkbox" checked> Active code</label>
+      <p class="form-status" id="discountFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--lime btn--full" type="submit">Create Discount</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

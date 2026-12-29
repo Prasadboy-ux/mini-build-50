@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Inventory &amp; Purchase Orders · MiniBuild 50</title>
+  <meta name="description" content="Mill & Stock: café stock control ledger, low-stock alerts, suppliers, and atomic purchase order receiving.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to inventory</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-stock" viewBox="0 0 20 20"><path d="M3 7l7-4 7 4v6l-7 4-7-4V7zM3 7l7 4 7-4M10 11v6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-move" viewBox="0 0 20 20"><path d="M4 7h12M12 3l4 4-4 4M16 13H4M8 9l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-po" viewBox="0 0 20 20"><path d="M4 3h9l3 3v11H4V3zM7 9h6M7 12h6M7 15h4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Mill and Stock home">
+        <span class="brand__mark" aria-hidden="true">M&amp;S</span>
+        <span class="brand__text">MILL &amp; <em>STOCK</em><small>BACK-OF-HOUSE LEDGER</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Inventory sections">
+        <button class="tab is-active" type="button" data-view="overview">
+          <svg class="icon" aria-hidden="true"><use href="#i-stock"></use></svg> Stock Overview
+        </button>
+        <button class="tab" type="button" data-view="movements" id="navMovements" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-move"></use></svg> Movements
+        </button>
+        <button class="tab" type="button" data-view="purchases" id="navPurchases" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-po"></use></svg> Purchase Orders
+        </button>
+        <button class="tab" type="button" data-view="adminDir" id="navAdmin" hidden>Directory Admin</button>
+      </nav>
+
+      <div class="head-auth">
+        <a class="btn btn--ghost btn--sm" id="csvExportBtn" href="/api/inventory/export.csv" hidden>Export CSV ↗</a>
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--orange btn--sm" type="button" id="authOpenBtn">Staff Sign In</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="masthead">
+    <div class="shell masthead-grid">
+      <div>
+        <p class="eyebrow">PAR TRACKING · ATOMIC MOVEMENTS · PO RECEIVING</p>
+        <h1>Every gram, <em>accounted for.</em></h1>
+        <p class="masthead-lead">Real-time SQLite stock valuation, par-level triage, supplier lead times and zero-floor movement validation for bakery and roastery operations.</p>
+      </div>
+      <div class="kpi-strip" id="kpiStrip" aria-live="polite">
+        <div class="kpi"><span>ACTIVE SKUS</span><strong id="kpiSkus">—</strong></div>
+        <div class="kpi"><span>STOCK VALUATION</span><strong id="kpiValuation">—</strong></div>
+        <div class="kpi"><span>LOW STOCK ALERTS</span><strong id="kpiLow">—</strong></div>
+        <div class="kpi"><span>PENDING POS</span><strong id="kpiPos">—</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="shell main">
+    <div class="auth-banner" id="guestBanner">
+      <p><strong>Viewing live stock snapshot.</strong> Sign in as Staff or Admin to record stock movements, create/receive purchase orders, and export CSV.</p>
+      <button class="btn btn--orange btn--sm" type="button" id="bannerSignInBtn">Sign in</button>
+    </div>
+
+    <!-- Stock Overview -->
+    <section class="view" id="view-overview" aria-labelledby="overviewHeading">
+      <div class="alerts-section" id="alertsSection" hidden>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">REORDER TRIAGE</p>
+            <h2 id="overviewHeading">Low-Stock Alerts</h2>
+          </div>
+        </div>
+        <div class="alert-cards" id="alertCards"></div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CATALOGUE &amp; VALUATION</p>
+          <h2>Ingredient Inventory</h2>
+        </div>
+        <button class="btn btn--orange btn--sm" type="button" id="openMoveBtn" hidden>+ Record Movement</button>
+      </div>
+
+      <div class="tools">
+        <label class="search-field">
+          <span class="sr-only">Search ingredients</span>
+          <input type="search" id="stockSearch" placeholder="Search ingredient, SKU or supplier…">
+        </label>
+        <div class="filter-row">
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="All">All categories</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by stock health">
+            <option value="All">All health statuses</option>
+            <option value="low">Below par (all)</option>
+            <option value="critical">Critical / Out only</option>
+            <option value="ok">Healthy only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="inventoryTableWrap">
+        <div class="state-box">Loading stock catalogue…</div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Recent Ledger Activity</h3>
+          <div id="recentMovementsHost"></div>
+        </div>
+        <div class="panel">
+          <h3>Approved Suppliers</h3>
+          <div id="suppliersHost"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movements View -->
+    <section class="view" id="view-movements" aria-labelledby="movementsHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">AUDIT TRAIL</p>
+          <h2 id="movementsHeading">Stock Movements Ledger</h2>
+        </div>
+        <div class="filter-row">
+          <select id="moveKindFilter" aria-label="Filter movement kind">
+            <option value="">All kinds</option>
+            <option value="in">Stock In</option>
+            <option value="out">Stock Out</option>
+            <option value="adjust">Adjust</option>
+          </select>
+          <button class="btn btn--orange btn--sm" type="button" id="openMoveBtn2">+ Record Movement</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="movementsTableWrap"></div>
+    </section>
+
+    <!-- Purchase Orders View -->
+    <section class="view" id="view-purchases" aria-labelledby="purchasesHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">INBOUND RECEIVING</p>
+          <h2 id="purchasesHeading">Purchase Orders</h2>
+        </div>
+        <button class="btn btn--orange btn--sm" type="button" id="openPoBtn">+ New Purchase Order</button>
+      </div>
+      <div class="po-list" id="purchasesHost"></div>
+    </section>
+
+    <!-- Admin Directory View -->
+    <section class="view" id="view-adminDir" aria-labelledby="adminDirHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ADMIN CONTROLS</p>
+          <h2 id="adminDirHeading">Ingredients &amp; Suppliers</h2>
+        </div>
+        <div class="filter-row">
+          <button class="btn btn--orange btn--sm" type="button" id="newIngBtn">+ New Ingredient</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="newSupBtn">+ New Supplier</button>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel"><h3>Ingredients Master</h3><div class="table-wrap" id="adminIngsWrap"></div></div>
+        <div class="panel"><h3>Suppliers Master</h3><div class="table-wrap" id="adminSupsWrap"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div class="foot-brand">
+        <img src="/media/hero-espresso.jpg" alt="Specialty coffee and back-of-house espresso beans" width="46" height="46">
+        <div>
+          <strong>Mill &amp; Stock · Project 06 / MiniBuild 50</strong>
+          <small>Simulated café inventory operations. Atomic stock adjustments persisted to SQLite.</small>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">OPERATIONS ACCESS</p><h2 id="authTitle">Staff Sign In</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close sign in"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar">
+        <span>Demo accounts:</span>
+        <button class="chip-btn" type="button" data-demo-role="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo-role="admin">Admin</button>
+      </div>
+      <label class="field">Email<input name="email" type="email" required placeholder="staff@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--orange btn--full" type="submit">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Stock Movement Dialog -->
+  <dialog id="moveDialog" class="dialog" aria-labelledby="moveModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">STOCK LEDGER</p><h2 id="moveModalTitle">Record Movement</h2></div>
+      <button class="icon-btn" type="button" data-close="moveDialog" aria-label="Close movement modal"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="moveForm" class="form" novalidate>
+      <label class="field">Ingredient<select name="ingredient_id" id="moveIngredientSelect" required></select></label>
+      <div class="form-row">
+        <label class="field">Movement Kind
+          <select name="kind" required>
+            <option value="in">Stock In (+)</option>
+            <option value="out">Stock Out (−)</option>
+            <option value="adjust">Signed Adjustment (+/−)</option>
+          </select>
+        </label>
+        <label class="field">Quantity<input name="quantity" type="number" step="0.1" required placeholder="10"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Reason<input name="reason" type="text" placeholder="Morning delivery / waste"></label>
+        <label class="field">Reference<input name="reference" type="text" placeholder="PO-2409"></label>
+      </div>
+      <p class="form-status" id="moveStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--orange btn--full" type="submit">Commit Movement</button>
+    </form>
+  </dialog>
+
+  <!-- Purchase Order Dialog -->
+  <dialog id="poDialog" class="dialog dialog--wide" aria-labelledby="poModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">INBOUND ORDER</p><h2 id="poModalTitle">Create Purchase Order</h2></div>
+      <button class="icon-btn" type="button" data-close="poDialog" aria-label="Close purchase order modal"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="poForm" class="form" novalidate>
+      <div class="form-row">
+        <label class="field">PO Number<input name="po_number" type="text" required placeholder="PO-2501"></label>
+        <label class="field">Supplier<select name="supplier_id" id="poSupplierSelect" required></select></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Order Date<input name="ordered_date" type="date"></label>
+        <label class="field">Notes<input name="notes" type="text" placeholder="Weekly replenishment"></label>
+      </div>
+      <div class="po-lines-box">
+        <div class="po-lines-head">
+          <span>Line Items</span>
+          <button class="btn btn--ghost btn--sm" type="button" id="addPoLineBtn">+ Add Line</button>
+        </div>
+        <div id="poLinesHost" class="po-lines-host"></div>
+      </div>
+      <p class="form-status" id="poStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--orange btn--full" type="submit">Create Purchase Order</button>
+    </form>
+  </dialog>
+
+  <!-- Ingredient CRUD Dialog -->
+  <dialog id="ingDialog" class="dialog" aria-labelledby="ingModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">INGREDIENT MASTER</p><h2 id="ingModalTitle">Ingredient</h2></div>
+      <button class="icon-btn" type="button" data-close="ingDialog" aria-label="Close ingredient dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="ingForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field">SKU<input name="sku" type="text" required placeholder="COF-099"></label>
+        <label class="field">Category<input name="category" type="text" required placeholder="Coffee"></label>
+      </div>
+      <label class="field">Name<input name="name" type="text" required placeholder="Ethiopia Washed Lot"></label>
+      <div class="form-row">
+        <label class="field">Unit<input name="unit" type="text" required placeholder="kg"></label>
+        <label class="field">Unit Cost (cents)<input name="unit_cost_cents" type="number" min="0" value="1800"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">On Hand<input name="current_qty" type="number" step="0.1" min="0" value="25"></label>
+        <label class="field">Par Level<input name="par_level" type="number" step="0.1" min="0" value="15"></label>
+      </div>
+      <label class="field">Supplier<select name="supplier_id" id="ingSupplierSelect"></select></label>
+      <p class="form-status" id="ingStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--orange btn--full" type="submit">Save Ingredient</button>
+    </form>
+  </dialog>
+
+  <!-- Supplier CRUD Dialog -->
+  <dialog id="supDialog" class="dialog" aria-labelledby="supModalTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">VENDOR MASTER</p><h2 id="supModalTitle">New Supplier</h2></div>
+      <button class="icon-btn" type="button" data-close="supDialog" aria-label="Close supplier dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="supForm" class="form" novalidate>
+      <label class="field">Name<input name="name" type="text" required placeholder="North Coast Roasters"></label>
+      <div class="form-row">
+        <label class="field">Contact<input name="contact" type="text" placeholder="Maya Lin"></label>
+        <label class="field">Lead Days<input name="lead_days" type="number" min="0" max="365" value="3"></label>
+      </div>
+      <label class="field">Email<input name="email" type="email" placeholder="orders@roaster.example"></label>
+      <p class="form-status" id="supStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--orange btn--full" type="submit">Create Supplier</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

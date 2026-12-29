@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Specialty Coffee Subscription · MiniBuild 50</title>
+  <meta name="description" content="Solstice Roast Club: single-origin coffee subscriptions, live server pricing, invoices, renewals and member controls.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to subscriptions</a>
+
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-bag" viewBox="0 0 20 20"><path d="M5 6h10l1 11H4L5 6zm2.5 0V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 8.5h15M6 12.5h4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="shell head-in">
+      <a class="brand" href="#top" aria-label="Solstice Roast Club Home">
+        <span class="brand__seal" aria-hidden="true">SR</span>
+        <span class="brand__text">SOLSTICE <em>ROAST CLUB</em><small>ROASTED ON YOUR CADENCE</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="headNav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="head-nav" id="headNav" aria-label="Primary navigation">
+        <a href="#roasts">Origins</a>
+        <a href="#builder">Build a Plan</a>
+        <a href="#memberHub" id="navMember">My Plans</a>
+        <a href="#opsDesk" id="navOps" hidden>Billing Desk</a>
+      </nav>
+
+      <div class="head-auth">
+        <span class="user-chip" id="userChip" hidden></span>
+        <button class="btn btn--gold btn--sm" type="button" id="authOpenBtn">Sign In</button>
+        <button class="btn btn--ghost-light btn--sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">MICRO-ROASTERY · AUTHORITATIVE BILLING · SQLITE LEDGER</p>
+          <h1>Fresh coffee, <em>on your schedule.</em></h1>
+          <p class="hero-lead">Pick a single origin or blend, choose your cadence for up to 10% member savings, and pause, resume or track every simulated invoice and roast dispatch.</p>
+          <div class="hero-actions">
+            <a class="btn btn--gold" href="#builder">Configure a Plan</a>
+            <a class="btn btn--ghost-light" href="#roasts">Explore Roasts</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>ROASTS READY</dt><dd id="statRoasts">—</dd></div>
+            <div><dt>WEEKLY SAVING</dt><dd>10%</dd></div>
+            <div><dt>GRINDS</dt><dd>Whole · Espresso · Filter</dd></div>
+          </dl>
+        </div>
+        <figure class="hero-media">
+          <img src="/media/coffee-roast.jpg" alt="Small-batch roasted coffee beans cooling on tray" width="900" height="700">
+          <figcaption>Weekly and biweekly dispatches roasted to order</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="roasts" aria-labelledby="roastsHead">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">CURRENT LOT RELEASES</p>
+            <h2 id="roastsHead">Roast Catalogue</h2>
+          </div>
+          <p class="section-note">Select any coffee below to load it directly into the live plan configurator.</p>
+        </div>
+        <div class="roast-grid" id="roastGrid" aria-live="polite">
+          <div class="state-box">Loading roast catalogue…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--plum" id="builder" aria-labelledby="builderHead">
+      <div class="shell builder-grid">
+        <div>
+          <p class="eyebrow">PLAN CONFIGURATOR</p>
+          <h2 id="builderHead">Build Your Cadence</h2>
+          <p class="builder-note">Pricing and billing dates are computed live via <code>POST /api/pricing</code> on the Flask backend.</p>
+          <form id="builderForm" class="builder-form" novalidate>
+            <label class="field field--dark">Coffee Selection
+              <select name="product_id" id="planProductSelect" required></select>
+            </label>
+            <div class="field field--dark">
+              <span>Delivery Plan</span>
+              <div class="plan-cards" id="planChoices"></div>
+            </div>
+            <div class="form-row">
+              <label class="field field--dark">Grind Profile
+                <select name="grind" required>
+                  <option value="whole">Whole Bean</option>
+                  <option value="espresso">Espresso Fine</option>
+                  <option value="filter">Pour-Over / Filter</option>
+                </select>
+              </label>
+              <label class="field field--dark">Bags per Delivery
+                <input name="quantity" type="number" min="1" max="20" value="1" required>
+              </label>
+            </div>
+            <p class="form-status" id="builderStatus" role="status" aria-live="polite"></p>
+            <button class="btn btn--gold btn--full" type="submit" id="startSubBtn">Start Subscription</button>
+          </form>
+        </div>
+
+        <aside class="quote-card" aria-label="Live server pricing quote">
+          <p class="eyebrow">SERVER QUOTE PREVIEW</p>
+          <h3 id="quoteCoffeeName">Choose a coffee</h3>
+          <p class="quote-sub" id="quotePlanDesc">—</p>
+          <dl class="quote-dl">
+            <div><dt>List subtotal</dt><dd id="quoteListPrice">$0.00</dd></div>
+            <div><dt>Member discount (<span id="quoteDiscPct">0%</span>)</dt><dd id="quoteSavings">−$0.00</dd></div>
+            <div><dt>Next billing cycle</dt><dd id="quoteDates">—</dd></div>
+            <div class="quote-dl__total"><dt>Per Delivery</dt><dd id="quoteTotal">$0.00</dd></div>
+          </dl>
+          <small class="quote-note">Simulated subscription checkout. First invoice marks paid immediately and schedules your roast dispatch.</small>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="memberHub" aria-labelledby="memberHead">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SUBSCRIBER PORTAL</p>
+            <h2 id="memberHead">My Subscriptions &amp; Invoices</h2>
+          </div>
+          <button class="btn btn--sm" type="button" id="refreshSubsBtn" hidden>Refresh</button>
+        </div>
+        <div id="memberContent" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="opsDesk" aria-labelledby="opsHead" hidden>
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">OPERATIONS &amp; ADMIN STUDIO</p>
+            <h2 id="opsHead">Renewals, Invoices &amp; Catalogue</h2>
+          </div>
+        </div>
+        <div class="tab-bar" id="opsTabs" role="tablist">
+          <button class="tab is-active" type="button" data-ops-tab="subs">Subscriptions</button>
+          <button class="tab" type="button" data-ops-tab="invoices">Invoices</button>
+          <button class="tab" type="button" data-ops-tab="coffees" id="opsTabCoffees" hidden>Coffees CRUD</button>
+          <button class="tab" type="button" data-ops-tab="plans" id="opsTabPlans" hidden>Plans CRUD</button>
+        </div>
+        <div id="opsPane"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="shell foot-in">
+      <div>
+        <strong>Solstice Roast Club · Project 07 / MiniBuild 50</strong>
+        <p>Simulated coffee subscriptions, billing schedules, and SQLite renewal ledger.</p>
+      </div>
+      <div class="foot-links">
+        <a href="/demo/index.html">Volume One static demo</a>
+        <a href="/health">Health check</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Dialog -->
+  <dialog id="authDialog" class="dialog" aria-labelledby="authTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">SOLSTICE CLUB ACCESS</p><h2 id="authTitle">Sign In or Join</h2></div>
+      <button class="icon-btn" type="button" data-close="authDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="auth-tabs">
+      <button class="tab is-active" type="button" data-auth-mode="login">Sign In</button>
+      <button class="tab" type="button" data-auth-mode="register">Create Account</button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="demo-bar" id="demoBar">
+        <span>Demo roles:</span>
+        <button class="chip-btn" type="button" data-demo="customer">Customer</button>
+        <button class="chip-btn" type="button" data-demo="staff">Staff</button>
+        <button class="chip-btn" type="button" data-demo="admin">Admin</button>
+      </div>
+      <label class="field" id="nameField" hidden>Full Name<input name="name" type="text" placeholder="Elena Vance"></label>
+      <label class="field">Email<input name="email" type="email" required placeholder="customer@minibuild.local"></label>
+      <label class="field">Password<input name="password" type="password" required placeholder="••••••••"></label>
+      <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--gold btn--full" type="submit" id="authSubmitBtn">Sign In</button>
+    </form>
+  </dialog>
+
+  <!-- Admin Product Dialog -->
+  <dialog id="productDialog" class="dialog" aria-labelledby="productDialogTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">ROAST CATALOGUE</p><h2 id="productDialogTitle">Coffee Lot</h2></div>
+      <button class="icon-btn" type="button" data-close="productDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="productForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <label class="field">Coffee Name<input name="name" type="text" required placeholder="Pacamara Microlot"></label>
+      <label class="field">Origin<input name="origin" type="text" required placeholder="El Salvador · Santa Ana"></label>
+      <label class="field">Tasting Notes<input name="notes" type="text" required placeholder="Blood orange, toasted hazelnut, cocoa"></label>
+      <div class="form-row">
+        <label class="field">Bag Weight (g)<input name="bag_size_g" type="number" min="100" max="5000" value="250"></label>
+        <label class="field">Price (cents)<input name="price_cents" type="number" min="100" max="100000" value="2000"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Photo<select name="image" id="productImageSelect"></select></label>
+        <label class="field">Sort Order<input name="sort_order" type="number" min="0" max="999" value="10"></label>
+      </div>
+      <label class="check-field"><input name="is_active" type="checkbox" checked> Active in storefront</label>
+      <p class="form-status" id="productFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--gold btn--full" type="submit">Save Coffee</button>
+    </form>
+  </dialog>
+
+  <!-- Admin Plan Dialog -->
+  <dialog id="planDialog" class="dialog" aria-labelledby="planDialogTitle">
+    <div class="dialog__head">
+      <div><p class="eyebrow">CADENCE TIER</p><h2 id="planDialogTitle">Subscription Plan</h2></div>
+      <button class="icon-btn" type="button" data-close="planDialog" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="planForm" class="form" novalidate>
+      <input type="hidden" name="id">
+      <label class="field">Plan Name<input name="name" type="text" required placeholder="Every 3 Weeks"></label>
+      <div class="form-row">
+        <label class="field">Cadence (days)<input name="cadence_days" type="number" min="1" max="180" value="21"></label>
+        <label class="field">Discount (%)<input name="discount_percent" type="number" step="0.5" min="0" max="50" value="6"></label>
+      </div>
+      <label class="field">Description<input name="description" type="text" required placeholder="Balanced cadence for home espresso"></label>
+      <div class="form-row">
+        <label class="field">Sort Order<input name="sort_order" type="number" min="0" max="999" value="10"></label>
+        <label class="check-field" style="align-self:end"><input name="is_active" type="checkbox" checked> Active</label>
+      </div>
+      <p class="form-status" id="planFormStatus" role="status" aria-live="polite"></p>
+      <button class="btn btn--gold btn--full" type="submit">Save Plan</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="liveToast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

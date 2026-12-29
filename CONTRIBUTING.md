@@ -4,7 +4,7 @@ Thanks for helping keep this collection sharp, original and framework-free.
 
 ## Ground rules
 
-1. **Strict stack:** HTML5, CSS3 and Vanilla JavaScript (ES6+) only. Do not introduce React, Next.js, Vue, Angular, TypeScript, Tailwind, Bootstrap, jQuery, npm frontend packages or a bundler. Python/Flask is permitted only when a feature genuinely requires a server; none of the first ten builds do.
+1. **Strict stack:** HTML5, CSS3 and Vanilla JavaScript (ES6+) only on the frontend. Do not introduce React, Next.js, Vue, Angular, TypeScript, Tailwind, Bootstrap, jQuery, npm frontend packages or a bundler. Python 3, Flask and SQLite are used when a project implements server-side persistence, auth, or APIs (Volume One static builds remain preserved alongside Premium Edition Flask apps).
 2. **Standalone builds:** Every project in `projects/` must run on its own with `index.html`, `style.css`, `script.js` and `README.md`. Use relative asset paths (`../../assets/images/...`).
 3. **Originality:** Each build gets its own fictional brand, palette, typography and visual direction. Do not copy another project's branding, layout or code wholesale.
 4. **Honest simulation:** Clearly mark fictional businesses and simulated transactions. Never imply that payments, emails, bookings or analytics are real.

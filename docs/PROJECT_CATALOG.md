@@ -1,6 +1,27 @@
-# Project Catalog — MiniBuild 50, Volume One
+# Project Catalog — MiniBuild 50
 
-Ten standalone café business projects. Every brand, address, price, person, reservation, stock level and metric is **fictional simulation data**. All state is browser-local (`localStorage`); there is no backend, payment processor or email delivery.
+## Premium Edition (current)
+
+Ten independent full-stack Flask applications. Every brand, address, price, person, reservation, stock level, loyalty balance and metric is **fictional demonstration data**. Payments, email and external integrations are simulated. Each application has its own SQLite database, Alembic migrations, seed command, role-based auth, REST API, pytest suite and bespoke vanilla frontend. Ports 5101–5110; see [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md) and root `js/projects-data.js` for the authoritative per-app feature summaries, tech badges, screenshot paths and documentation links.
+
+| # | Slug | Brand | Port | Primary persisted domain records |
+| --- | --- | --- | --- | --- |
+| 01 | `01-cafe-brand` | Aurelia Coffee House | 5101 | `PageSection`, `MenuHighlight`, `GalleryItem`, `Inquiry` |
+| 02 | `02-digital-menu` | Verde Kitchen & Coffee | 5102 | categories, products, modifier groups/options, orders & items |
+| 03 | `03-reservations` | The Marble Room | 5103 | dining tables, customers, conflict-safe reservations |
+| 04 | `04-loyalty` | Kin & Kettle | 5104 | loyalty accounts, points ledger, rewards, vouchers |
+| 05 | `05-pos` | Counter OS | 5105 | products, discounts, sales transactions, receipts, closing |
+| 06 | `06-inventory` | Mill & Stock | 5106 | ingredients, stock movements, suppliers, purchases |
+| 07 | `07-subscription` | Solstice Roast Club | 5107 | coffees, plans, subscriptions, invoices, orders |
+| 08 | `08-events` | Atelier Pour | 5108 | events, registrations, participants, attendance |
+| 09 | `09-catering` | Grand Table Catering | 5109 | packages, add-ons, customers, quotes, stage logs |
+| 10 | `10-analytics` | Sable & Ember | 5110 | sales, sale lines, products, inventory snapshots |
+
+---
+
+## Volume One static demo edition (preserved)
+
+Ten standalone café business projects served at `/demo/index.html` inside each Flask app and directly from disk. All state is browser-local (`localStorage`); there is no backend, payment processor or email delivery.
 
 ## Summary table
 
