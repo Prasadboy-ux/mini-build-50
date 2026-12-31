@@ -3,82 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Memory Magic — 3D pastel card-flip memory puzzle with escalating grids, SVG kawaii artwork, streak combos, Magic Peek power-up, and high score persistence. Created & Developed by P. Prasad.">
-  <title>Memory Magic — MiniBuild_50 Volume 6</title>
+  <meta name="description" content="Memory Magic — CSS 3D velvet tabletop salon card-flip memory game with embossed foil backs, sculpted charm medallions, combo chains, Magic Peek & persistent high scores.">
+  <title>57 · Memory Magic — CSS 3D Velvet Salon · MiniBuild_60</title>
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="app-header">
     <div class="header-left">
       <a class="back-pill" href="../../index.html#/project/57-memory-magic">← Showcase</a>
-      <div class="brand-lockup">
-        <span class="project-num">#57</span>
-        <div>
-          <h1>Memory Magic</h1>
-          <p class="subtitle">3D Pastel Spellbook Match · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
-        </div>
-      </div>
+      <span class="project-num">VOL 6 · 57</span>
+      <h1>Memory Magic</h1>
     </div>
     <div class="header-actions">
       <button type="button" class="pill-btn" id="btnPeek">🔮 Peek (<span id="peekCount">2</span>) <kbd>P</kbd></button>
-      <button type="button" class="pill-btn" id="btnStartPause">Start</button>
+      <button type="button" class="pill-btn" id="btnStartPause" aria-pressed="false">Start</button>
       <button type="button" class="pill-btn" id="btnRestart">Restart</button>
-      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX</button>
       <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
     </div>
   </header>
 
   <main class="magic-shell">
-    <section class="hud-strip" aria-label="Memory game telemetry">
+    <section class="hud-strip" aria-label="Memory salon telemetry">
       <div class="hud-card"><span class="hud-label">Stage</span><strong class="hud-val" id="hudLevel">1 / 4</strong></div>
-      <div class="hud-card"><span class="hud-label">Time Left</span><strong class="hud-val" id="hudTimer">55s</strong></div>
+      <div class="hud-card"><span class="hud-label">Timer</span><strong class="hud-val" id="hudTimer">55s</strong></div>
       <div class="hud-card"><span class="hud-label">Moves</span><strong class="hud-val" id="hudMoves">0</strong></div>
-      <div class="hud-card"><span class="hud-label">Combo</span><strong class="hud-val combo-val" id="hudCombo">×1</strong></div>
-      <div class="hud-card"><span class="hud-label">Score / Best</span><strong class="hud-val" id="hudScore">0 / 0</strong></div>
+      <div class="hud-card hud-accent"><span class="hud-label">Combo</span><strong class="hud-val combo-val" id="hudCombo">×1</strong></div>
+      <div class="hud-card hud-gold"><span class="hud-label">Score / Best</span><strong class="hud-val" id="hudScore">0 / 0</strong></div>
     </section>
 
-    <section class="board-wrap" aria-label="Memory card board">
-      <div class="card-grid" id="cardGrid" role="grid" aria-label="Memory cards"></div>
+    <section class="board-wrap" aria-label="Emerald felt card salon">
+      <div class="salon-frame">
+        <div class="table-glow" aria-hidden="true"></div>
+        <div class="card-grid" id="cardGrid" role="grid" aria-label="Memory cards"></div>
+        <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
+      </div>
 
       <div class="overlay-card" id="startOverlay">
-        <div class="overlay-badge">Volume 6 · Game #57</div>
-        <h2>Memory Magic</h2>
-        <p>Flip pastel spellbook cards with smooth 3D transitions! Match adorable kawaii charms across 4 escalating stages before the hourglass runs out.</p>
+        <div class="v6-menu-hero">
+          <div class="v6-menu-kicker">Volume 6 · CSS 3D Velvet Salon</div>
+          <h2>Memory Magic</h2>
+        </div>
+        <p>Turn embossed linen keepsake cards atop an emerald felt salon table. Uncover 12 illustrated enamel medallions across 4 escalating stages before the hourglass empties.</p>
         <ul class="instruction-list">
-          <li><strong>Progression (4 Stages):</strong> Stage 1 (6 pairs) → Stage 2 (8 pairs) → Stage 3 (10 pairs) → Stage 4 (12 pairs) to Win!</li>
-          <li><strong>Magic Peek (<kbd>P</kbd>):</strong> Reveals all face-down cards briefly (2 charges per run). Back-to-back matches build Combo multipliers!</li>
-          <li><strong>Controls:</strong> Tap/click cards or navigate with <kbd>Arrow</kbd> keys + <kbd>Enter</kbd>/<kbd>Space</kbd> flip.</li>
+          <li><strong>4 Escalating Stages:</strong> 6 pairs (55s) → 8 pairs (70s) → 10 pairs (85s) → 12 pairs (100s).</li>
+          <li><strong>Magic Peek (<kbd>P</kbd>):</strong> Reveals every face-down card briefly (2 charges per run). Streaks multiply match scores up to ×6.</li>
+          <li><strong>Controls:</strong> Tap/click cards or move with <kbd>←</kbd>/<kbd>→</kbd> + <kbd>Enter</kbd> flip · <kbd>Space</kbd> Pause.</li>
         </ul>
-        <button type="button" class="cta-btn" id="btnOverlayStart">Begin Enchantment</button>
+        <div class="menu-meta-row">
+          <span class="best-badge" id="menuBestBadge">Best: 0</span>
+        </div>
+        <div class="v6-menu-actions">
+          <button type="button" class="cta-btn" id="btnOverlayStart">Begin Salon Round ✦</button>
+        </div>
+        <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
       </div>
 
       <div class="overlay-card" id="pauseOverlay" hidden>
         <div class="overlay-badge">Paused</div>
-        <h2>Hourglass Paused</h2>
-        <p>Catch your breath before flipping the next pair!</p>
+        <h2>Table Paused</h2>
+        <p>Cards are safely held face-down until you resume play.</p>
         <div class="overlay-actions">
           <button type="button" class="cta-btn" id="btnResume">Resume Match</button>
-          <button type="button" class="pill-btn" id="btnPauseRestart">Restart Game</button>
+          <button type="button" class="pill-btn" id="btnPauseRestart">Restart Run</button>
         </div>
       </div>
 
       <div class="overlay-card" id="endOverlay" hidden>
-        <div class="overlay-badge" id="endBadge">Stage Complete</div>
-        <h2 id="endTitle">Grand Memory Mage!</h2>
-        <p id="endBody">You cleared all 4 enchanted stages!</p>
+        <div class="overlay-badge" id="endBadge">Salon Complete</div>
+        <h2 id="endTitle">Grand Memory Archivist!</h2>
+        <p id="endBody">You cleared every medallion stage before time ran out!</p>
         <div class="end-stats" id="endStats"></div>
         <div class="overlay-actions">
           <button type="button" class="cta-btn" id="btnEndRestart">Play Again</button>
         </div>
+        <div class="menu-credit">Designed, Built &amp; Developed with passion by P. Prasad.</div>
       </div>
     </section>
   </main>
 
   <footer class="app-footer">
-    <span>MiniBuild_50 · Volume 6 · Memory Magic</span>
+    <span>MiniBuild_60 · Volume 6 · Memory Magic</span>
     <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

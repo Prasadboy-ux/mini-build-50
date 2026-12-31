@@ -3,65 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Rhythm Star — 4-lane pastel idol music rhythm game with synthesized Web Audio concert tracks, timing judgment, Fever combos, and persistent per-song high scores. Created & Developed by P. Prasad.">
-  <title>Rhythm Star — MiniBuild_50 Volume 6</title>
+  <meta name="description" content="Rhythm Star — WebGL2 3D perspective concert stage with volumetric spotlight cones, receding 4-lane track, audience glow & synthesized Web Audio songs.">
+  <title>60 · Rhythm Star — WebGL2 3D Concert Stage · MiniBuild_60</title>
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="app-header">
     <div class="header-left">
-      <a class="back-pill" href="../../index.html#/project/60-rhythm-star">← Showcase</a>
-      <div class="brand-lockup">
-        <span class="project-num">#60</span>
-        <div>
-          <h1>Rhythm Star</h1>
-          <p class="subtitle">4-Lane Pastel Concert Game · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
-        </div>
-      </div>
+      <a class="back-pill" href="../../index.html#/project/60-rhythm-star">← Portfolio</a>
+      <span class="project-num">VOL 6 · 60</span>
+      <h1>Rhythm Star</h1>
     </div>
     <div class="header-actions">
       <button type="button" class="pill-btn" id="btnStartPause">Start</button>
       <button type="button" class="pill-btn" id="btnRestart">Restart</button>
-      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX</button>
       <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
     </div>
   </header>
 
   <main class="rhythm-shell">
-    <section class="track-picker" aria-label="Select concert song" id="trackPicker"></section>
+    <section class="track-picker" aria-label="Select concert track" id="trackPicker"></section>
 
-    <section class="hud-strip" aria-label="Concert telemetry">
+    <section class="hud-strip" aria-label="Concert stats">
       <div class="hud-card"><span class="hud-label">Score</span><strong class="hud-val" id="hudScore">0</strong></div>
-      <div class="hud-card"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
+      <div class="hud-card hud-gold"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
       <div class="hud-card"><span class="hud-label">Combo</span><strong class="hud-val combo-val" id="hudCombo">0×</strong></div>
-      <div class="hud-card"><span class="hud-label">Accuracy</span><strong class="hud-val" id="hudAcc">100%</strong></div>
+      <div class="hud-card"><span class="hud-label">Acc</span><strong class="hud-val" id="hudAcc">100%</strong></div>
       <div class="hud-card">
-        <span class="hud-label">Star HP</span>
+        <span class="hud-label">Energy</span>
         <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
       </div>
     </section>
 
-    <section class="concert-stage" aria-label="Rhythm highway stage">
+    <section class="concert-stage" aria-label="WebGL2 3D rhythm concert stage">
       <div class="canvas-box">
-        <canvas id="rhythmCanvas" width="520" height="580" aria-label="4-lane note highway"></canvas>
+        <canvas id="rhythmCanvas" width="520" height="540" aria-label="WebGL2 3D perspective rhythm highway"></canvas>
         <div class="judge-banner" id="judgeBanner" aria-live="polite">READY</div>
 
         <div class="overlay-card" id="startOverlay">
-          <div class="overlay-badge">Volume 6 · Game #60 Finale</div>
-          <h2>Rhythm Star Concert</h2>
-          <p>Tap falling pastel star-notes right on the glowing hit-bar to synthesized Web Audio synth-pop tracks! Build a <strong>12× Combo</strong> to ignite <strong>FEVER 2× Score</strong>.</p>
+          <div class="overlay-badge">Volume 6 · WebGL2 3D Concert</div>
+          <h2>Rhythm Star 3D</h2>
+          <p>Hit descending 3D star gems on the illuminated concert runway! Build a <strong>12× Streak</strong> to trigger <strong>FEVER 2× Spotlights</strong>.</p>
           <ul class="instruction-list">
-            <li><strong>3 Difficulty Tracks:</strong> <em>Sugar Starlight</em> (96 BPM), <em>Pastel Candy Rush</em> (118 BPM), and <em>Galaxy Encore Pop</em> (138 BPM).</li>
-            <li><strong>Controls:</strong> Press <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> (or tap the 4 lane pads below) when stars reach the bottom bar. <kbd>Space</kbd> Pause.</li>
-            <li><strong>Win / Fail:</strong> Finish the song with Star HP remaining to earn S/A/B/C Idol Rank! Dropping to 0 HP triggers Encore Game Over.</li>
+            <li><strong>Controls:</strong> <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> or tap the 4 lane receptors below. <kbd>Space</kbd> Pause · <kbd>R</kbd> Restart.</li>
+            <li><strong>3 Synth Tracks:</strong> Easy 96 BPM · Medium 118 BPM · Hard 138 BPM.</li>
           </ul>
-          <button type="button" class="cta-btn" id="btnOverlayStart">Drop the Beat</button>
+          <button type="button" class="cta-btn" id="btnOverlayStart">Start Concert ★</button>
+          <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
         </div>
 
         <div class="overlay-card" id="pauseOverlay" hidden>
           <div class="overlay-badge">Paused</div>
-          <h2>Backstage Intermission</h2>
-          <p>The crowd is waving their glowsticks for your encore!</p>
+          <h2>Stage Intermission</h2>
+          <p>Audience lights shimmer while you catch your breath.</p>
           <div class="overlay-actions">
             <button type="button" class="cta-btn" id="btnResume">Resume Song</button>
             <button type="button" class="pill-btn" id="btnPauseRestart">Restart Song</button>
@@ -70,8 +66,8 @@
 
         <div class="overlay-card" id="endOverlay" hidden>
           <div class="overlay-badge" id="endBadge">Concert Result</div>
-          <h2 id="endTitle">Idol Encore S-Rank!</h2>
-          <p id="endBody">The whole arena sparkled with pastel starlight!</p>
+          <h2 id="endTitle">Encore S-Rank!</h2>
+          <p id="endBody">The entire arena lit up on beat!</p>
           <div class="end-stats" id="endStats"></div>
           <div class="overlay-actions">
             <button type="button" class="cta-btn" id="btnEndRestart">Replay Track</button>
@@ -89,10 +85,12 @@
   </main>
 
   <footer class="app-footer">
-    <span>MiniBuild_50 · Volume 6 · Rhythm Star</span>
-    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_60 WebGL2 Studio</span>
+    <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
+  <script src="../shared/vol6-webgl.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

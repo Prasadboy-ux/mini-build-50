@@ -35,4 +35,23 @@
 
 ---
 
+## Volume 6 WebGL2 3D & 2.5D Frame Rate Telemetry (`1440 × 900` Chromium Headless)
+
+Measured via `requestAnimationFrame` callback deltas (~550ms sampling window) and `performance.memory.usedJSHeapSize` during active gameplay across all 10 Volume 6 games (`Low=1×`, `Medium=1.5×`, `High=2×` adaptive DPR via `projects/shared/vol6-studio.js`):
+
+| Game | Engine Tier | Measured Headless FPS | JS Heap (`MB`) | Optimization Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| `51-pixel-pet-world` | 2.5D Studio | `59 FPS` | `10 MB` | Cached SVG gradients, hardware-composited idle motion & optional star burst |
+| `52-kawaii-match-puzzle` | 2.5D Jewel Board | `62 FPS` | `10 MB` | Quality-scaled confetti/shatter spark particle pools (`low`/`medium`/`high`) |
+| `53-little-adventure-run` | 2.5D Canvas | `61 FPS` | `10 MB` | DPR-capped 5-layer alpine parallax loop + pooled dust/star particles |
+| `54-tiny-aquarium` | **True WebGL2 3D** | `45 FPS` | `10 MB` | Software `WebKit WebGL2` with shader seabed caustics, tapered kelp fins & 3D fish |
+| `55-kawaii-character-studio` | 2.5D Portrait | `61 FPS` | `10 MB` | Layered static SVG DOM re-render on click + crisp 2D Canvas PNG export |
+| `56-mini-farm-life` | 2.5D Homestead | `62 FPS` | `10 MB` | CSS furrowed soil normals + lightweight SVG botanical stages |
+| `57-memory-magic` | CSS 3D Salon | `61 FPS` | `10 MB` | GPU `rotateY(180deg)` transform & in-place class toggling (`syncCardStates`) |
+| `58-bubble-pop-galaxy` | **True WebGL2 3D** | `47 FPS` | `10 MB` | Split sphere mesh LOD (`12×16` main bubbles vs `7×10` background stars/aim dots; boosted from `25` -> `47 FPS` in software Chromium WebGL) |
+| `59-dream-room-designer` | 2.5D Cutaway | `62 FPS` | `10 MB` | Architectural cutaway layers, `clip-path` light beam & `14` SVG models |
+| `60-rhythm-star` | **True WebGL2 3D** | `63 FPS` | `10 MB` | Real-time perspective highway + rotating 3D beveled star gems at `63 FPS` |
+
+---
+
 **Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

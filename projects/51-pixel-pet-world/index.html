@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>51 · Pixel Pet World — Virtual Pet Simulator · MiniBuild_50</title>
-  <meta name="description" content="Pixel Pet World: cute interactive virtual pet simulator with real-time care loops, star-catch mini-game, evolution levels, Web Audio SFX & localStorage save.">
+  <title>51 · Pixel Pet World — Virtual Pet Sanctuary · MiniBuild_60</title>
+  <meta name="description" content="Pixel Pet World: 2.5D sunlit timber virtual pet sanctuary with volumetric shaded companions, care loops, star-catch mini-game & persistent evolution.">
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#gameStage">Skip to game</a>
+  <a class="skip-link" href="#gameStage">Skip to pet sanctuary</a>
 
   <header class="topbar">
     <div class="shell topbar__in">
@@ -19,28 +20,37 @@
       </div>
       <div class="topbar__actions">
         <button class="pill-btn" id="helpBtn" type="button">How to Play</button>
-        <button class="pill-btn" id="muteBtn" type="button" aria-pressed="false">SFX: On</button>
+        <button class="pill-btn" id="muteBtn" type="button" aria-pressed="false">🔊 SFX</button>
         <button class="pill-btn" id="pauseBtn" type="button">Pause</button>
-        <button class="pill-btn pill-btn--pink" id="restartBtn" type="button">New Pet</button>
+        <button class="pill-btn pill-btn--accent" id="restartBtn" type="button">New Pet</button>
       </div>
     </div>
   </header>
 
   <main id="gameStage" class="shell layout">
-    <section class="console-card" aria-label="Virtual pet stage">
+    <section class="console-card" aria-label="2.5D Virtual pet sanctuary">
       <div class="hud-row">
         <div class="hud-chip"><span>PET</span><strong id="hudName">Mochi</strong></div>
-        <div class="hud-chip"><span>LEVEL</span><strong id="hudLevel">1 · Baby</strong></div>
+        <div class="hud-chip"><span>RANK</span><strong id="hudLevel">1 · Baby</strong></div>
         <div class="hud-chip"><span>COINS</span><strong id="hudCoins">30</strong></div>
         <div class="hud-chip"><span>SCORE</span><strong id="hudScore">0</strong></div>
-        <div class="hud-chip hud-chip--gold"><span>HIGH SCORE</span><strong id="hudBest">0</strong></div>
+        <div class="hud-chip hud-chip--gold"><span>BEST</span><strong id="hudBest">0</strong></div>
       </div>
 
       <div class="pet-viewport" id="petViewport">
-        <div class="sky-clouds" aria-hidden="true">
-          <span class="cloud c1"></span>
-          <span class="cloud c2"></span>
-          <span class="cloud c3"></span>
+        <div class="room-backdrop" aria-hidden="true">
+          <div class="room-wall"></div>
+          <div class="room-window">
+            <span class="win-sky"></span>
+            <span class="win-panes"></span>
+          </div>
+          <div class="sunlight-beam"></div>
+          <div class="room-baseboard"></div>
+          <div class="room-floor"></div>
+          <div class="woven-rug"></div>
+          <span class="dust-mote d1"></span>
+          <span class="dust-mote d2"></span>
+          <span class="dust-mote d3"></span>
         </div>
 
         <div class="mini-game-layer" id="miniGameLayer" hidden>
@@ -52,8 +62,8 @@
           <div class="mini-arena" id="miniArena"></div>
         </div>
 
-        <button class="pet-sprite" id="petSprite" type="button" aria-label="Pet your companion for hearts">
-          <svg id="petSvg" viewBox="0 0 160 160" aria-hidden="true"></svg>
+        <button class="pet-sprite" id="petSprite" type="button" aria-label="Pet your companion for affection">
+          <svg id="petSvg" viewBox="0 0 180 180" aria-hidden="true"></svg>
           <span class="pet-zzz" id="petZzz" hidden>Z z z</span>
         </button>
 
@@ -64,27 +74,30 @@
         </div>
       </div>
 
-      <p class="status-line" id="statusLine" role="status" aria-live="polite">Tap your pet anytime for affection, or pick an activity below!</p>
+      <p class="status-line" id="statusLine" role="status" aria-live="polite">Tap your companion for affection or choose an activity!</p>
     </section>
 
-    <aside class="controls-card" aria-label="Pet care controls and stats">
+    <aside class="controls-card" aria-label="Pet care controls and treats shop">
       <div class="panel-box">
-        <h2>Needs &amp; Growth</h2>
+        <div class="panel-head">
+          <h2>Needs &amp; Growth</h2>
+          <span class="key-hint">Keys 1–4 · Space</span>
+        </div>
         <div class="meters">
           <div class="meter">
-            <div class="meter__head"><span>Hunger</span><strong id="valHunger">80%</strong></div>
+            <div class="meter__head"><span>Hunger</span><strong id="valHunger">82%</strong></div>
             <div class="meter__track"><span class="meter__fill is-pink" id="barHunger"></span></div>
           </div>
           <div class="meter">
-            <div class="meter__head"><span>Happiness</span><strong id="valHappy">80%</strong></div>
+            <div class="meter__head"><span>Happiness</span><strong id="valHappy">82%</strong></div>
             <div class="meter__track"><span class="meter__fill is-sun" id="barHappy"></span></div>
           </div>
           <div class="meter">
-            <div class="meter__head"><span>Energy</span><strong id="valEnergy">85%</strong></div>
+            <div class="meter__head"><span>Energy</span><strong id="valEnergy">88%</strong></div>
             <div class="meter__track"><span class="meter__fill is-mint" id="barEnergy"></span></div>
           </div>
           <div class="meter">
-            <div class="meter__head"><span>Cleanliness</span><strong id="valClean">85%</strong></div>
+            <div class="meter__head"><span>Cleanliness</span><strong id="valClean">88%</strong></div>
             <div class="meter__track"><span class="meter__fill is-sky" id="barClean"></span></div>
           </div>
           <div class="meter">
@@ -95,17 +108,17 @@
       </div>
 
       <div class="panel-box">
-        <h2>Care Actions <small>(Keys 1–5)</small></h2>
+        <div class="panel-head"><h2>Sanctuary Actions</h2></div>
         <div class="action-grid">
-          <button class="act-btn" id="actFeed" type="button"><span class="act-ico">🍓</span><strong>Feed Berry</strong><small>Free · +24 Hunger</small></button>
-          <button class="act-btn" id="actPlay" type="button"><span class="act-ico">⭐</span><strong>Star Catch</strong><small>Mini-game · +Coins</small></button>
-          <button class="act-btn" id="actClean" type="button"><span class="act-ico">🫧</span><strong>Bubble Bath</strong><small>+32 Clean</small></button>
-          <button class="act-btn" id="actSleep" type="button"><span class="act-ico">🌙</span><strong>Nap / Wake</strong><small>Restores Energy</small></button>
+          <button class="act-btn" id="actFeed" type="button"><span class="act-ico">🍓</span><span><strong>Feed Berry</strong><small>Free · +24 Hunger</small></span></button>
+          <button class="act-btn" id="actPlay" type="button"><span class="act-ico">⭐</span><span><strong>Star Catch</strong><small>Mini-game · +Coins</small></span></button>
+          <button class="act-btn" id="actClean" type="button"><span class="act-ico">🫧</span><span><strong>Warm Bath</strong><small>+32 Cleanliness</small></span></button>
+          <button class="act-btn" id="actSleep" type="button"><span class="act-ico">🌙</span><span><strong>Nap / Wake</strong><small>Restores Energy</small></span></button>
         </div>
       </div>
 
       <div class="panel-box">
-        <h2>Boutique Treats</h2>
+        <div class="panel-head"><h2>Artisan Treat Shelf</h2></div>
         <div class="shop-row">
           <button class="shop-btn" type="button" data-buy="cake">🧁 Star Cake <span>15c</span></button>
           <button class="shop-btn" type="button" data-buy="boba">🧋 Boba Tea <span>12c</span></button>
@@ -116,10 +129,11 @@
   </main>
 
   <footer class="foot shell">
-    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_50 Volume 6</span>
+    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_60 Studio</span>
     <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -1,3 +1,8 @@
+/* Bubble Pop Galaxy — Real-Time WebGL2 3D Crystal Orb Shooter (Vanilla ES6+)
+ * Renders 3D Fresnel glass spheres, metallic cannon turret, cosmic asteroids & exploding crystal shards
+ * via Vol6WebGL while preserving hex-grid matching, cascade drops & localStorage best score.
+ * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
+ */
 (() => {
   'use strict';
 
@@ -13,11 +18,11 @@
   const SHOOTER_Y = H - 46;
 
   const COLORS = [
-    { id: 0, fill: '#ff7fb6', hi: '#ffd4e7', name: 'Rose' },
-    { id: 1, fill: '#6fd3ff', hi: '#dcf4ff', name: 'Sky' },
-    { id: 2, fill: '#5ee3b7', hi: '#dbfff2', name: 'Mint' },
-    { id: 3, fill: '#ffd466', hi: '#fff4cf', name: 'Star' },
-    { id: 4, fill: '#b492ff', hi: '#eee4ff', name: 'Nova' }
+    { id: 0, fill: '#f43f5e', rgb: [0.96, 0.28, 0.48], rim: [1.0, 0.78, 0.88] },
+    { id: 1, fill: '#38bdf8', rgb: [0.22, 0.74, 0.98], rim: [0.85, 0.96, 1.0] },
+    { id: 2, fill: '#10b981', rgb: [0.12, 0.82, 0.62], rim: [0.78, 1.0, 0.92] },
+    { id: 3, fill: '#f59e0b', rgb: [0.98, 0.74, 0.20], rim: [1.0, 0.95, 0.75] },
+    { id: 4, fill: '#a855f7', rgb: [0.68, 0.42, 0.98], rim: [0.92, 0.84, 1.0] }
   ];
 
   const els = {
@@ -47,33 +52,63 @@
     btnFire: document.getElementById('btnFire')
   };
 
-  const ctx = els.canvas.getContext('2d');
+  let studio = null;
+  let gl = null;
+  let prog = null;
+  let meshes = null;
+  let uLoc = null;
+
+  function initWebGL() {
+    const G = window.Vol6WebGL;
+    if (!G) return false;
+    gl = els.canvas.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return false;
+    prog = G.createProgram(gl, G.STANDARD_VS, G.STANDARD_FS);
+    meshes = {
+      sphere: G.buildSphereMesh(gl, 12, 16),
+      dotSphere: G.buildSphereMesh(gl, 7, 10),
+      box: G.buildBoxMesh(gl),
+      shard: G.buildGemMesh(gl, 4)
+    };
+    uLoc = {
+      uProj: gl.getUniformLocation(prog, 'uProj'),
+      uView: gl.getUniformLocation(prog, 'uView'),
+      uModel: gl.getUniformLocation(prog, 'uModel'),
+      uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+      uColor: gl.getUniformLocation(prog, 'uColor'),
+      uAccent: gl.getUniformLocation(prog, 'uAccent'),
+      uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+      uFogColor: gl.getUniformLocation(prog, 'uFogColor'),
+      uSpecular: gl.getUniformLocation(prog, 'uSpecular'),
+      uFresnel: gl.getUniformLocation(prog, 'uFresnel'),
+      uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
+      uCaustic: gl.getUniformLocation(prog, 'uCaustic'),
+      uTime: gl.getUniformLocation(prog, 'uTime'),
+      uAlpha: gl.getUniformLocation(prog, 'uAlpha')
+    };
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+
   let audioCtx = null;
   let rafId = null;
   let lastTs = 0;
 
-  const stars = Array.from({ length: 40 }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    r: 1 + Math.random() * 2.2,
-    phase: Math.random() * Math.PI * 2
+  const stars = Array.from({ length: 28 }, () => ({
+    x: (Math.random() - 0.5) * 18,
+    y: (Math.random() - 0.5) * 20,
+    z: -4 - Math.random() * 14,
+    s: 0.04 + Math.random() * 0.06
   }));
 
   const state = {
-    started: false,
-    paused: false,
-    ended: false,
-    muted: false,
-    level: 1,
-    score: 0,
+    started: false, paused: false, ended: false, muted: false,
+    level: 1, score: 0,
     bestScore: Number(localStorage.getItem(BEST_KEY) || 0),
-    aimAngle: -Math.PI / 2,
-    grid: [],
-    currentColor: 0,
-    nextColor: 1,
-    shot: null,
-    particles: [],
-    shotsWithoutPop: 0
+    aimAngle: -Math.PI / 2, grid: [], currentColor: 0, nextColor: 1,
+    shot: null, particles: [], shotsWithoutPop: 0
   };
 
   function getAudio() {
@@ -97,33 +132,21 @@
     if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
     g.gain.setValueAtTime(vol, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(g);
-    g.connect(ac.destination);
-    osc.start(now);
-    osc.stop(now + dur);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(now); osc.stop(now + dur);
   }
 
   function cellPos(r, c) {
     const offset = (r % 2) * R;
-    return {
-      x: 34 + c * (R * 2) + offset,
-      y: 34 + r * ROW_H
-    };
+    return { x: 34 + c * (R * 2) + offset, y: 34 + r * ROW_H };
   }
-
-  function colsInRow(r) {
-    return r % 2 === 1 ? COLS - 1 : COLS;
-  }
-
+  function colsInRow(r) { return r % 2 === 1 ? COLS - 1 : COLS; }
   function activeColors() {
     const present = new Set();
-    state.grid.forEach(row => row.forEach(cell => {
-      if (cell !== null) present.add(cell);
-    }));
+    state.grid.forEach(row => row.forEach(cell => { if (cell !== null) present.add(cell); }));
     const list = Array.from(present);
     return list.length ? list : [0, 1, 2];
   }
-
   function pickColor() {
     const list = activeColors();
     return list[Math.floor(Math.random() * list.length)];
@@ -135,10 +158,7 @@
     const fillRows = 3 + lvl;
     const maxColors = Math.min(COLORS.length, 3 + lvl - 1);
     for (let r = 0; r < fillRows; r++) {
-      const limit = colsInRow(r);
-      for (let c = 0; c < limit; c++) {
-        state.grid[r][c] = Math.floor(Math.random() * maxColors);
-      }
+      for (let c = 0; c < colsInRow(r); c++) state.grid[r][c] = Math.floor(Math.random() * maxColors);
     }
     state.shot = null;
     state.shotsWithoutPop = 0;
@@ -166,23 +186,20 @@
     const dirs = even
       ? [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]]
       : [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]];
-    return dirs
-      .map(([dr, dc]) => [r + dr, c + dc])
-      .filter(([nr, nc]) => nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < colsInRow(nr));
+    return dirs.map(([dr, dc]) => [r + dr, c + dc]).filter(([nr, nc]) => nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < colsInRow(nr));
   }
 
-  function spawnPopBurst(x, y, fill) {
+  function spawnPopBurst(x, y, colObj) {
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI * 2 * i) / 6;
-      state.particles.push({ x, y, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.7, fill });
+      state.particles.push({ x, y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.7, rgb: colObj.rgb, rim: colObj.rim });
     }
   }
 
   function snapShotToGrid(sx, sy, color) {
     let best = { r: 0, c: 0, d: Infinity };
     for (let r = 0; r < MAX_ROWS; r++) {
-      const limit = colsInRow(r);
-      for (let c = 0; c < limit; c++) {
+      for (let c = 0; c < colsInRow(r); c++) {
         if (state.grid[r][c] !== null) continue;
         const p = cellPos(r, c);
         const d = Math.hypot(p.x - sx, p.y - sy);
@@ -191,7 +208,6 @@
     }
     state.grid[best.r][best.c] = color;
 
-    // BFS match of same color
     const visited = new Set([`${best.r},${best.c}`]);
     const queue = [[best.r, best.c]];
     const cluster = [];
@@ -200,10 +216,7 @@
       cluster.push([cr, cc]);
       neighbors(cr, cc).forEach(([nr, nc]) => {
         const key = `${nr},${nc}`;
-        if (!visited.has(key) && state.grid[nr][nc] === color) {
-          visited.add(key);
-          queue.push([nr, nc]);
-        }
+        if (!visited.has(key) && state.grid[nr][nc] === color) { visited.add(key); queue.push([nr, nc]); }
       });
     }
 
@@ -211,28 +224,19 @@
       state.shotsWithoutPop = 0;
       cluster.forEach(([cr, cc]) => {
         const pos = cellPos(cr, cc);
-        spawnPopBurst(pos.x, pos.y, COLORS[color].fill);
+        spawnPopBurst(pos.x, pos.y, COLORS[color]);
         state.grid[cr][cc] = null;
       });
       state.score += cluster.length * 15;
 
-      // Drop disconnected clusters
       const anchored = new Set();
       const q2 = [];
-      for (let c = 0; c < colsInRow(0); c++) {
-        if (state.grid[0][c] !== null) {
-          anchored.add(`0,${c}`);
-          q2.push([0, c]);
-        }
-      }
+      for (let c = 0; c < colsInRow(0); c++) if (state.grid[0][c] !== null) { anchored.add(`0,${c}`); q2.push([0, c]); }
       while (q2.length) {
         const [cr, cc] = q2.shift();
         neighbors(cr, cc).forEach(([nr, nc]) => {
           const key = `${nr},${nc}`;
-          if (!anchored.has(key) && state.grid[nr][nc] !== null) {
-            anchored.add(key);
-            q2.push([nr, nc]);
-          }
+          if (!anchored.has(key) && state.grid[nr][nc] !== null) { anchored.add(key); q2.push([nr, nc]); }
         });
       }
       let dropped = 0;
@@ -240,7 +244,7 @@
         for (let c = 0; c < colsInRow(r); c++) {
           if (state.grid[r][c] !== null && !anchored.has(`${r},${c}`)) {
             const pos = cellPos(r, c);
-            spawnPopBurst(pos.x, pos.y, COLORS[state.grid[r][c]].fill);
+            spawnPopBurst(pos.x, pos.y, COLORS[state.grid[r][c]]);
             state.grid[r][c] = null;
             dropped++;
           }
@@ -251,10 +255,7 @@
     } else {
       state.shotsWithoutPop += 1;
       playTone(340, 0.06, 'sine', 0.05, 290);
-      if (state.shotsWithoutPop >= 6) {
-        state.shotsWithoutPop = 0;
-        addCeilingRow();
-      }
+      if (state.shotsWithoutPop >= 6) { state.shotsWithoutPop = 0; addCeilingRow(); }
     }
 
     if (state.score > state.bestScore) {
@@ -262,27 +263,17 @@
       localStorage.setItem(BEST_KEY, String(state.bestScore));
     }
 
-    // Check loss (bubbles crossed danger line)
     for (let r = 0; r < MAX_ROWS; r++) {
       for (let c = 0; c < colsInRow(r); c++) {
-        if (state.grid[r][c] !== null && cellPos(r, c).y + R >= DANGER_Y) {
-          endGame(false);
-          return;
-        }
+        if (state.grid[r][c] !== null && cellPos(r, c).y + R >= DANGER_Y) { endGame(false); return; }
       }
     }
 
-    // Check stage clear / win
     if (countRemaining() === 0) {
       state.score += 150 * state.level;
-      if (state.score > state.bestScore) {
-        state.bestScore = state.score;
-        localStorage.setItem(BEST_KEY, String(state.bestScore));
-      }
-      if (state.level >= 3) {
-        endGame(true);
-        return;
-      }
+      if (state.score > state.bestScore) { state.bestScore = state.score; localStorage.setItem(BEST_KEY, String(state.bestScore)); }
+      if (state.level >= 3) { endGame(true); return; }
+      if (studio) studio.burstConfetti();
       initLevel(state.level + 1);
     } else {
       const avail = activeColors();
@@ -295,190 +286,154 @@
 
   function addCeilingRow() {
     for (let r = MAX_ROWS - 1; r > 0; r--) {
-      for (let c = 0; c < colsInRow(r); c++) {
-        state.grid[r][c] = c < colsInRow(r - 1) ? state.grid[r - 1][c] : null;
-      }
+      for (let c = 0; c < colsInRow(r); c++) state.grid[r][c] = c < colsInRow(r - 1) ? state.grid[r - 1][c] : null;
     }
     const maxColors = Math.min(COLORS.length, 3 + state.level - 1);
-    for (let c = 0; c < colsInRow(0); c++) {
-      state.grid[0][c] = Math.floor(Math.random() * maxColors);
-    }
+    for (let c = 0; c < colsInRow(0); c++) state.grid[0][c] = Math.floor(Math.random() * maxColors);
   }
 
   function fireBubble() {
     if (!state.started || state.paused || state.ended || state.shot) return;
     const speed = 640;
     state.shot = {
-      x: SHOOTER_X,
-      y: SHOOTER_Y,
-      vx: Math.cos(state.aimAngle) * speed,
-      vy: Math.sin(state.aimAngle) * speed,
-      color: state.currentColor
+      x: SHOOTER_X, y: SHOOTER_Y,
+      vx: Math.cos(state.aimAngle) * speed, vy: Math.sin(state.aimAngle) * speed, color: state.currentColor
     };
     playTone(460, 0.08, 'sine', 0.07, 740);
   }
 
   function endGame(won) {
-    state.ended = true;
-    state.paused = true;
+    state.ended = true; state.paused = true;
     els.endOverlay.hidden = false;
     if (won) {
-      els.endBadge.textContent = 'Galaxy Cleared!';
+      els.endBadge.textContent = '3D Sectors Cleared!';
       els.endTitle.textContent = 'Galaxy Champion!';
-      els.endBody.textContent = 'Every star-bubble constellation across 3 galaxies popped!';
+      els.endBody.textContent = 'Every crystal orb cluster across all 3 sectors shattered cleanly!';
       playTone(587.33, 0.25, 'triangle', 0.1, 1174.66);
+      if (studio) studio.burstConfetti();
     } else {
       els.endBadge.textContent = 'Game Over';
       els.endTitle.textContent = 'Nebula Overflow!';
-      els.endBody.textContent = 'The bubbles drifted past the orbital safety line. Launch another run!';
+      els.endBody.textContent = 'Crystal orbs drifted past the orbital safety barrier.';
       playTone(240, 0.22, 'sawtooth', 0.07, 130);
     }
     els.endStats.innerHTML = `
       <span class="end-chip">Score: ${state.score}</span>
       <span class="end-chip">Best: ${state.bestScore}</span>
-      <span class="end-chip">Galaxy: ${state.level} / 3</span>
-    `;
+      <span class="end-chip">Sector: ${state.level} / 3</span>`;
     updateHud();
   }
 
-  function drawBubble(x, y, colIdx) {
-    const col = COLORS[colIdx] || COLORS[0];
-    ctx.save();
-    ctx.fillStyle = col.fill;
-    ctx.beginPath();
-    ctx.arc(x, y, R - 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = col.hi;
-    ctx.beginPath();
-    ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.28, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Kawaii face dots
-    ctx.fillStyle = 'rgba(34, 24, 58, 0.72)';
-    ctx.beginPath();
-    ctx.arc(x - 5, y + 1, 2, 0, Math.PI * 2);
-    ctx.arc(x + 5, y + 1, 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   function update(dt) {
-    state.particles = state.particles.filter(p => {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= dt;
-      return p.life > 0;
-    });
-
+    state.particles = state.particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; return p.life > 0; });
     if (state.shot) {
       const s = state.shot;
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.x <= R + 4) { s.x = R + 4; s.vx = Math.abs(s.vx); }
       if (s.x >= W - R - 4) { s.x = W - R - 4; s.vx = -Math.abs(s.vx); }
-
       let hit = s.y <= 34;
       if (!hit) {
         outer: for (let r = 0; r < MAX_ROWS; r++) {
           for (let c = 0; c < colsInRow(r); c++) {
             if (state.grid[r][c] === null) continue;
             const pos = cellPos(r, c);
-            if (Math.hypot(pos.x - s.x, pos.y - s.y) <= R * 1.86) {
-              hit = true;
-              break outer;
-            }
+            if (Math.hypot(pos.x - s.x, pos.y - s.y) <= R * 1.86) { hit = true; break outer; }
           }
         }
       }
       if (hit) {
-        const col = s.color;
-        const sx = s.x;
-        const sy = s.y;
+        const col = s.color, sx = s.x, sy = s.y;
         state.shot = null;
         snapShotToGrid(sx, sy, col);
       }
     }
   }
 
-  function draw(nowSec) {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#1f194d');
-    grad.addColorStop(0.6, '#2e2469');
-    grad.addColorStop(1, '#462e78');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+  function wx(x) { return (x - W / 2) / 56; }
+  function wy(y) { return -(y - H / 2) / 56; }
 
-    // Twinkling stars
-    stars.forEach(st => {
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.4 * Math.sin(nowSec * 2 + st.phase)})`;
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-      ctx.fill();
+  function drawMesh(mesh, m, col, acc, spec = 0.85, fres = 0.65, em = 0.08, alpha = 1.0) {
+    gl.uniformMatrix4fv(uLoc.uModel, false, m);
+    gl.uniform3fv(uLoc.uColor, col);
+    gl.uniform3fv(uLoc.uAccent, acc);
+    gl.uniform1f(uLoc.uSpecular, spec);
+    gl.uniform1f(uLoc.uFresnel, fres);
+    gl.uniform1f(uLoc.uEmissive, em);
+    gl.uniform1f(uLoc.uCaustic, 0.0);
+    gl.uniform1f(uLoc.uAlpha, alpha);
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function drawWebGL(nowSec) {
+    const G = window.Vol6WebGL;
+    if (!gl || !G) return;
+    const dpr = studio ? studio.getDpr() : 1.5;
+    const cw = Math.round(els.canvas.clientWidth * dpr) || 520;
+    const ch = Math.round(els.canvas.clientHeight * dpr) || 620;
+    if (els.canvas.width !== cw || els.canvas.height !== ch) { els.canvas.width = cw; els.canvas.height = ch; }
+    gl.viewport(0, 0, cw, ch);
+    gl.clearColor(0.05, 0.06, 0.14, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(prog);
+
+    const proj = G.mat4Perspective((44 * Math.PI) / 180, cw / Math.max(1, ch), 0.1, 80);
+    const view = G.mat4Transform(0, 0, -13.6, 1, 1, 1);
+    gl.uniformMatrix4fv(uLoc.uProj, false, proj);
+    gl.uniformMatrix4fv(uLoc.uView, false, view);
+    gl.uniform3f(uLoc.uCamPos, 0, 0, 13.6);
+    gl.uniform3f(uLoc.uLightDir, 0.45, 0.8, 0.65);
+    gl.uniform3f(uLoc.uFogColor, 0.05, 0.06, 0.14);
+    gl.uniform1f(uLoc.uTime, nowSec);
+
+    // Distant cosmic stars / moons in 3D space
+    stars.forEach((st, i) => {
+      drawMesh(meshes.dotSphere, G.mat4Transform(st.x, st.y, st.z, st.s, st.s, st.s), [0.85, 0.9, 1], [0.6, 0.8, 1], 0.5, 0.8, 0.5 + 0.3 * Math.sin(nowSec * 2 + i));
     });
 
-    // Danger line
-    ctx.save();
-    ctx.setLineDash([7, 7]);
-    ctx.strokeStyle = 'rgba(255, 126, 178, 0.55)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, DANGER_Y);
-    ctx.lineTo(W, DANGER_Y);
-    ctx.stroke();
-    ctx.restore();
+    // Danger barrier laser rail
+    drawMesh(meshes.box, G.mat4Transform(0, wy(DANGER_Y), 0, 4.7, 0.025, 0.04), [0.98, 0.28, 0.48], [1, 0.6, 0.7], 0.8, 0.7, 0.65, 0.75);
 
-    // Grid bubbles
+    // Hex-grid 3D Fresnel glass spheres
+    const rad = R / 57;
     for (let r = 0; r < MAX_ROWS; r++) {
       for (let c = 0; c < colsInRow(r); c++) {
-        if (state.grid[r][c] !== null) {
-          const p = cellPos(r, c);
-          drawBubble(p.x, p.y, state.grid[r][c]);
-        }
+        const val = state.grid[r][c];
+        if (val === null) continue;
+        const p = cellPos(r, c);
+        const col = COLORS[val];
+        drawMesh(meshes.sphere, G.mat4Transform(wx(p.x), wy(p.y), 0, rad, rad, rad), col.rgb, col.rim, 1.0, 0.88, 0.1, 0.96);
       }
     }
 
-    // Dotted trajectory aim guide
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-    ctx.setLineDash([5, 7]);
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    let ax = SHOOTER_X;
-    let ay = SHOOTER_Y;
-    let vx = Math.cos(state.aimAngle);
-    let vy = Math.sin(state.aimAngle);
-    ctx.moveTo(ax, ay);
-    for (let step = 0; step < 36; step++) {
-      ax += vx * 12;
-      ay += vy * 12;
+    // 3D Dotted Trajectory Preview Spheres
+    let ax = SHOOTER_X, ay = SHOOTER_Y, vx = Math.cos(state.aimAngle), vy = Math.sin(state.aimAngle);
+    for (let step = 0; step < 16; step++) {
+      ax += vx * 26; ay += vy * 26;
       if (ax < R + 4) { ax = R + 4; vx = -vx; }
       if (ax > W - R - 4) { ax = W - R - 4; vx = -vx; }
-      ctx.lineTo(ax, ay);
       if (ay < 60) break;
+      drawMesh(meshes.dotSphere, G.mat4Transform(wx(ax), wy(ay), 0.1, 0.055, 0.055, 0.055), [0.9, 0.95, 1], [1, 1, 1], 0.5, 0.6, 0.45, 0.65);
     }
-    ctx.stroke();
-    ctx.restore();
 
-    // Moving shot
-    if (state.shot) drawBubble(state.shot.x, state.shot.y, state.shot.color);
+    // 3D Metallic Aim Cannon + Next + Current Orb
+    const turretAngle = state.aimAngle + Math.PI / 2;
+    drawMesh(meshes.box, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), -0.1, 0.14, 0.52, 0.14, 0, 0, -turretAngle), [0.55, 0.62, 0.78], [0.9, 0.95, 1], 1.0, 0.4, 0.05);
 
-    // Next preview & active shooter bubble
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('NEXT', 40, H - 56);
-    drawBubble(56, H - 30, state.nextColor);
-    drawBubble(SHOOTER_X, SHOOTER_Y, state.currentColor);
+    const curC = COLORS[state.currentColor];
+    drawMesh(meshes.sphere, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), 0.15, rad, rad, rad), curC.rgb, curC.rim, 1.0, 0.9, 0.14, 0.98);
 
-    // Particles
+    const nxtC = COLORS[state.nextColor];
+    drawMesh(meshes.sphere, G.mat4Transform(wx(56), wy(H - 30), 0.1, rad * 0.76, rad * 0.76, rad * 0.76), nxtC.rgb, nxtC.rim, 1.0, 0.9, 0.12, 0.95);
+
+    if (state.shot) {
+      const shC = COLORS[state.shot.color];
+      drawMesh(meshes.sphere, G.mat4Transform(wx(state.shot.x), wy(state.shot.y), 0.15, rad, rad, rad), shC.rgb, shC.rim, 1.0, 0.92, 0.18, 0.98);
+    }
+
+    // 3D Exploding Crystal Shards
     state.particles.forEach(p => {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.fill;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      drawMesh(meshes.shard, G.mat4Transform(wx(p.x), wy(p.y), 0.25, 0.14, 0.14, 0.14, nowSec * 6, nowSec * 4, 0), p.rgb, p.rim, 1.0, 0.9, 0.4, Math.max(0, p.life));
     });
   }
 
@@ -486,10 +441,8 @@
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.04, (ts - lastTs) / 1000);
     lastTs = ts;
-    if (state.started && !state.paused && !state.ended) {
-      update(dt);
-    }
-    draw(ts / 1000);
+    if (state.started && !state.paused && !state.ended) update(dt);
+    drawWebGL(ts / 1000);
     rafId = requestAnimationFrame(frame);
   }
 
@@ -497,39 +450,34 @@
     const rect = els.canvas.getBoundingClientRect();
     const x = ((evt.clientX - rect.left) / rect.width) * W;
     const y = ((evt.clientY - rect.top) / rect.height) * H;
-    const ang = Math.atan2(y - SHOOTER_Y, x - SHOOTER_X);
-    state.aimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, ang));
+    state.aimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, Math.atan2(y - SHOOTER_Y, x - SHOOTER_X)));
   }
 
   function startGame() {
-    state.started = true;
-    state.paused = false;
-    state.ended = false;
-    els.startOverlay.hidden = true;
-    els.pauseOverlay.hidden = true;
-    els.endOverlay.hidden = true;
+    state.started = true; state.paused = false; state.ended = false;
+    els.startOverlay.hidden = true; els.pauseOverlay.hidden = true; els.endOverlay.hidden = true;
     updateHud();
   }
 
   function restartGame() {
-    state.score = 0;
-    initLevel(1);
-    startGame();
+    state.score = 0; initLevel(1); startGame();
   }
 
-  els.canvas.addEventListener('pointermove', aimAtClient);
-  els.canvas.addEventListener('pointerdown', evt => {
-    aimAtClient(evt);
-    fireBubble();
-  });
+  studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
+    num: 58, slug: '58-bubble-pop-galaxy', title: 'Bubble Pop Galaxy 3D',
+    backendLabel: 'WebGL2 3D',
+    controlsHint: 'Aim Pointer or ←/→ · Space/Tap Shoot · Q Swap Next · P Pause · M Mute'
+  }) : null;
 
+  initWebGL();
+
+  els.canvas.addEventListener('pointermove', aimAtClient);
+  els.canvas.addEventListener('pointerdown', evt => { aimAtClient(evt); fireBubble(); });
   els.btnOverlayStart.addEventListener('click', startGame);
   els.btnStartPause.addEventListener('click', () => {
     if (!state.started) return startGame();
     if (state.ended) return;
-    state.paused = !state.paused;
-    els.pauseOverlay.hidden = !state.paused;
-    updateHud();
+    state.paused = !state.paused; els.pauseOverlay.hidden = !state.paused; updateHud();
   });
   els.btnResume.addEventListener('click', startGame);
   els.btnRestart.addEventListener('click', restartGame);
@@ -539,20 +487,15 @@
     [state.currentColor, state.nextColor] = [state.nextColor, state.currentColor];
     playTone(620, 0.05, 'sine', 0.05, 760);
   });
-
   els.btnAimLeft.addEventListener('click', () => { state.aimAngle = Math.max(-Math.PI + 0.18, state.aimAngle - 0.12); });
   els.btnAimRight.addEventListener('click', () => { state.aimAngle = Math.min(-0.18, state.aimAngle + 0.12); });
   els.btnFire.addEventListener('click', fireBubble);
-
   els.btnMute.addEventListener('click', () => {
     state.muted = !state.muted;
-    els.btnMute.textContent = state.muted ? '🔇 Muted' : '🔊 SFX On';
+    els.btnMute.textContent = state.muted ? '🔇 Muted' : '🔊 SFX';
     els.btnMute.setAttribute('aria-pressed', String(state.muted));
   });
-  els.btnHelp.addEventListener('click', () => {
-    state.paused = true;
-    els.startOverlay.hidden = false;
-  });
+  els.btnHelp.addEventListener('click', () => { state.paused = true; els.startOverlay.hidden = false; });
 
   window.addEventListener('keydown', evt => {
     if (evt.target.tagName === 'INPUT') return;

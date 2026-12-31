@@ -21,6 +21,22 @@ All notable upgrades, security remediations, functional enhancements, and Volume
 - **UI CSV/Print & Developer Attribution:** Added Print/PDF report buttons (`window.print()` with `@media print` stylesheets), CSV download buttons, and **P. Prasad** developer attribution across `projects/01`–`10` templates and `README.md` documentation.
 - **Lint & Hygiene Fixes:** Resolved Python 3.14 Ruff diagnostics across `backend_core/`, `tools/setup_core.py`, and `projects/01`–`10/`, added `.ruff_cache/` to `.gitignore`, and removed stray root `debug.log`.
 
+### Volume 6 Real-World 3D & 2.5D Graphics + UI/UX Overhaul (`projects/shared/` & `projects/51`–`60`)
+- **Shared Volume 6 Studio Architecture (`projects/shared/`):** Added TypeScript interface definitions (`vol6-types.d.ts`), unified dark-studio responsive UI/modal/confetti module (`vol6-studio.css`, `vol6-studio.js`), and zero-dependency GLSL ES 3.00 3D engine (`vol6-webgl.js`) supporting `Low` / `Medium` / `High` Graphics Quality DPR scaling and `Reduced Motion`.
+- **True Real-Time WebGL2 3D Upgrades:**
+  - **`54-tiny-aquarium`:** Perspective 3D reef chamber, animated shader floor caustics, articulated 3D lit fish with dorsal & tail fins, swaying tapered kelp fronds, and rising 3D Fresnel bubbles.
+  - **`58-bubble-pop-galaxy`:** Real-time WebGL2 3D Fresnel glass spheres, metallic cannon barrel, 3D trajectory dots, and exploding 3D crystal shards (optimized mesh LOD lifting software Chromium FPS from `25` -> `47 FPS`).
+  - **`60-rhythm-star`:** Receding 3D perspective concert highway, chrome rails, pulsing audience glowstick orbs, illuminated chromatic 3D receptor pads, and spinning beveled 3D star gems at `63 FPS`.
+- **Physical 2.5D Material / CSS 3D Upgrades:**
+  - **`51-pixel-pet-world`:** Sunlit timber pet room, window light shaft, fur-shaded SVG pets, Continue saved pet state, and Evolution confetti.
+  - **`52-kawaii-match-puzzle`:** Midnight velvet & antique brass board, recessed jewel wells, faceted crystal charms, and shatter sparks.
+  - **`53-little-adventure-run`:** 5-layer alpine wilderness depth parallax, volumetric light shafts, grounded altitude shadow, and shaded hare sprite.
+  - **`55-kawaii-character-studio`:** Dark rim-lit photography cyclorama, multi-stop skin/hair/garment shading, and studio PNG portrait export.
+  - **`56-mini-farm-life`:** Pasture horizon skyline above sculpted wet/dry furrow loam beds and shaded 4-stage SVG crops.
+  - **`57-memory-magic`:** Emerald baize felt card salon, walnut-gold trim, embossed foil backs, 12 enamel-medallion SVGs, and CSS 3D elevation flips.
+  - **`59-dream-room-designer`:** Architectural room cutaway with oak plank flooring, molding/baseboard, projected window sunbeam (`Daylight` / `Golden Hour` / `Fairy Night`), 14 shaded SVG furniture models, and Continue Saved Slot flow.
+- **Visual Audit & QA Evidence:** Preserved 30 BEFORE baselines (`docs/screenshots/volume6-before/`), 30 AFTER captures (`docs/screenshots/volume6-after/`), and updated [`docs/VOLUME6_VISUAL_AUDIT.md`](VOLUME6_VISUAL_AUDIT.md).
+
 ### Volume 6 Expansion — Gaming & Cute Animation Studio (`projects/51`–`60`)
 - Added 10 completely self-contained HTML5 + CSS3 + Vanilla ES6+ JavaScript pastel/kawaii interactive games under `projects/51`–`60`:
   - **51. Pixel Pet World** — Virtual pet simulator with Canvas sprite companion, Hunger/Hygiene/Energy/Happiness bars, mini-game, evolution stages, and `localStorage` state.

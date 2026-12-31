@@ -1,5 +1,6 @@
-/* Kawaii Match Puzzle — 8x8 Match-Three Game (Vanilla ES6+)
- * Created & Developed by P. Prasad · MiniBuild_50 Volume 6
+/* Kawaii Match Puzzle — 2.5D Velvet Crystal Gem Match-Three (Vanilla ES6+)
+ * Preserves scoring, levels, power tiles, keyboard & swipe controls, and localStorage high score.
+ * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
 (() => {
   'use strict';
@@ -9,13 +10,56 @@
   const TYPES = ['berry', 'star', 'boba', 'moon', 'frog', 'cloud'];
   const BEST_KEY = 'mb50_kawaii_match3_best_v1';
 
+  const GEM_COLORS = {
+    berry: '#fb7185',
+    star: '#fbbf24',
+    boba: '#c084fc',
+    moon: '#38bdf8',
+    frog: '#34d399',
+    cloud: '#e2e8f0'
+  };
+
+  /** 2.5D faceted jewel SVG artwork with specular reflection highlights and rim depth */
   const CHARM_SVG = {
-    berry: '<circle cx="24" cy="26" r="14" fill="#FF76B4"/><path d="M16 14 L24 8 L32 14 L26 16 L24 12 L22 16 Z" fill="#5ED3A2"/><circle cx="19" cy="25" r="2" fill="#382B47"/><circle cx="29" cy="25" r="2" fill="#382B47"/><path d="M21 29 Q24 32 27 29" fill="none" stroke="#382B47" stroke-width="2" stroke-linecap="round"/>',
-    star: '<polygon points="24,6 29,17 41,19 32,27 34,39 24,33 14,39 16,27 7,19 19,17" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/><circle cx="20" cy="23" r="1.8" fill="#382B47"/><circle cx="28" cy="23" r="1.8" fill="#382B47"/>',
-    boba: '<rect x="14" y="15" width="20" height="24" rx="5" fill="#E9D5FF" stroke="#7E22CE" stroke-width="1.5"/><rect x="14" y="15" width="20" height="6" rx="2" fill="#C084FC"/><rect x="22" y="6" width="4" height="10" fill="#FF76B4"/><circle cx="20" cy="34" r="2.2" fill="#382B47"/><circle cx="28" cy="34" r="2.2" fill="#382B47"/><circle cx="24" cy="31" r="2.2" fill="#382B47"/>',
-    moon: '<path d="M30 10 A14 14 0 1 0 36 33 A11 11 0 1 1 30 10 Z" fill="#6CC5FF" stroke="#0284C7" stroke-width="1.5"/><circle cx="19" cy="23" r="1.8" fill="#382B47"/><circle cx="23" cy="28" r="1.5" fill="#FF76B4"/>',
-    frog: '<circle cx="16" cy="17" r="5" fill="#6EE7B7"/><circle cx="32" cy="17" r="5" fill="#6EE7B7"/><ellipse cx="24" cy="27" rx="14" ry="11" fill="#6EE7B7" stroke="#059669" stroke-width="1.5"/><circle cx="16" cy="17" r="2" fill="#382B47"/><circle cx="32" cy="17" r="2" fill="#382B47"/><path d="M19 29 Q24 33 29 29" fill="none" stroke="#382B47" stroke-width="2" stroke-linecap="round"/>',
-    cloud: '<path d="M14 33 H35 A7 7 0 0 0 36 20 A9 9 0 0 0 19 16 A8 8 0 0 0 14 33 Z" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/><circle cx="21" cy="26" r="1.7" fill="#382B47"/><circle cx="28" cy="26" r="1.7" fill="#382B47"/>'
+    berry: `
+      <defs><radialGradient id="gBerry" cx="32%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffd1dc"/><stop offset="45%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></radialGradient></defs>
+      <circle cx="24" cy="26" r="14.5" fill="url(#gBerry)" stroke="#ffe4e6" stroke-opacity="0.45" stroke-width="1.2"/>
+      <polygon points="16,13 24,7 32,13 27,16 24,11 21,16" fill="#34d399"/>
+      <ellipse cx="19" cy="19" rx="4.5" ry="2.2" transform="rotate(-25 19 19)" fill="rgba(255,255,255,0.68)"/>
+      <circle cx="20" cy="26" r="1.8" fill="#2a0a18"/><circle cx="28" cy="26" r="1.8" fill="#2a0a18"/>
+      <path d="M21 30 Q24 33 27 30" fill="none" stroke="#2a0a18" stroke-width="1.7" stroke-linecap="round"/>
+    `,
+    star: `
+      <defs><linearGradient id="gStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+      <polygon points="24,5 29.5,16.5 42,18.5 33,27 35,40 24,33.5 13,40 15,27 6,18.5 18.5,16.5" fill="url(#gStar)" stroke="#fef9c3" stroke-opacity="0.7" stroke-width="1.2"/>
+      <polygon points="24,9 27,17 24,25 21,17" fill="rgba(255,255,255,0.42)"/>
+      <circle cx="20.5" cy="24" r="1.6" fill="#451a03"/><circle cx="27.5" cy="24" r="1.6" fill="#451a03"/>
+    `,
+    boba: `
+      <defs><linearGradient id="gBoba" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3e8ff"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#581c87"/></linearGradient></defs>
+      <rect x="13" y="14" width="22" height="25" rx="6" fill="url(#gBoba)" stroke="#e9d5ff" stroke-opacity="0.6" stroke-width="1.2"/>
+      <rect x="13" y="14" width="22" height="6" rx="2.5" fill="#d8b4fe"/>
+      <rect x="22" y="5" width="4" height="10" rx="1.5" fill="#f472b6"/>
+      <line x1="17" y1="22" x2="17" y2="35" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="34" r="2.2" fill="#2e1065"/><circle cx="28" cy="34" r="2.2" fill="#2e1065"/><circle cx="24" cy="30.5" r="2.2" fill="#2e1065"/>
+    `,
+    moon: `
+      <defs><radialGradient id="gMoon" cx="30%" cy="30%" r="72%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#075985"/></radialGradient></defs>
+      <path d="M31 9 A15 15 0 1 0 37 34 A11.5 11.5 0 1 1 31 9 Z" fill="url(#gMoon)" stroke="#bae6fd" stroke-opacity="0.7" stroke-width="1.2"/>
+      <circle cx="19" cy="23" r="1.7" fill="#082f49"/><circle cx="23" cy="28" r="1.5" fill="#f472b6"/>
+    `,
+    frog: `
+      <defs><radialGradient id="gFrog" cx="34%" cy="30%" r="70%"><stop offset="0%" stop-color="#d1fae5"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></radialGradient></defs>
+      <circle cx="16" cy="17" r="5" fill="url(#gFrog)"/><circle cx="32" cy="17" r="5" fill="url(#gFrog)"/>
+      <ellipse cx="24" cy="27.5" rx="14.5" ry="11" fill="url(#gFrog)" stroke="#a7f3d0" stroke-opacity="0.55" stroke-width="1.2"/>
+      <circle cx="16" cy="17" r="2" fill="#022c22"/><circle cx="32" cy="17" r="2" fill="#022c22"/>
+      <path d="M19 29.5 Q24 33 29 29.5" fill="none" stroke="#022c22" stroke-width="1.8" stroke-linecap="round"/>
+    `,
+    cloud: `
+      <defs><linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs>
+      <path d="M13 33 H35 A7.2 7.2 0 0 0 36 19.5 A9.5 9.5 0 0 0 18.5 15.5 A8.2 8.2 0 0 0 13 33 Z" fill="url(#gCloud)" stroke="#f8fafc" stroke-width="1.2"/>
+      <circle cx="21" cy="25.5" r="1.6" fill="#1e293b"/><circle cx="28" cy="25.5" r="1.6" fill="#1e293b"/>
+    `
   };
 
   let board = [];
@@ -31,6 +75,14 @@
   let muted = false;
   let audioCtx = null;
 
+  const studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
+    num: 52,
+    slug: '52-kawaii-match-puzzle',
+    title: 'Kawaii Match Puzzle',
+    backendLabel: '2.5D Jewel Board',
+    controlsHint: 'Click/Swipe adjacent gems · Arrow keys + Space/Enter · Match 4 = Bomb · Match 5 = Prism'
+  }) : null;
+
   function playNote(freq, dur = 0.08) {
     if (muted) return;
     try {
@@ -40,7 +92,7 @@
       const g = audioCtx.createGain();
       o.type = 'sine';
       o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      g.gain.setValueAtTime(0.09, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(); o.stop(audioCtx.currentTime + dur);
@@ -130,6 +182,26 @@
     setTimeout(() => el.remove(), 800);
   }
 
+  function spawnShatter(r, c, type) {
+    if (studio && (studio.isReducedMotion() || studio.getQuality() === 'low')) return;
+    const fx = $('#fxLayer');
+    const color = GEM_COLORS[type] || '#fbbf24';
+    const sparks = studio && studio.getQuality() === 'medium' ? 3 : 5;
+    for (let i = 0; i < sparks; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'spark-dot';
+      dot.style.background = color;
+      dot.style.left = `${(c + 0.5) * (100 / SIZE)}%`;
+      dot.style.top = `${(r + 0.5) * (100 / SIZE)}%`;
+      const ang = (Math.PI * 2 * i) / sparks + Math.random() * 0.5;
+      const dist = 20 + Math.random() * 24;
+      dot.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+      dot.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist)}px`);
+      fx.appendChild(dot);
+      setTimeout(() => dot.remove(), 550);
+    }
+  }
+
   function renderBoard(popped = null) {
     const host = $('#board');
     host.innerHTML = '';
@@ -141,7 +213,10 @@
         btn.className = 'tile';
         if (selected && selected.r === r && selected.c === c) btn.classList.add('is-selected');
         if (cursor.r === r && cursor.c === c) btn.classList.add('is-cursor');
-        if (popped && popped[r][c]) btn.classList.add('is-pop');
+        if (popped && popped[r][c]) {
+          btn.classList.add('is-pop');
+          spawnShatter(r, c, cell.type);
+        }
         btn.dataset.r = String(r);
         btn.dataset.c = String(c);
         btn.setAttribute('aria-label', `${cell.type} row ${r + 1} col ${c + 1}`);
@@ -181,7 +256,6 @@
       return;
     }
 
-    // Power-up expansion & spawning
     const spawnPower = [];
     runs.forEach(cells => {
       if (cells.length >= 5) spawnPower.push({ pos: cells[2], type: board[cells[2][0]][cells[2][1]].type, power: 'rainbow' });
@@ -204,8 +278,7 @@
       }
     }
 
-    let cleared = 0;
-    let popR = 0, popC = 0;
+    let cleared = 0, popR = 0, popC = 0;
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
       if (matched[r][c]) { cleared++; popR = r; popC = c; }
     }
@@ -216,21 +289,16 @@
     renderBoard(matched);
     renderHud(combo);
 
-    await new Promise(res => setTimeout(res, 240));
+    await new Promise(res => setTimeout(res, 230));
 
-    // Gravity collapse
     for (let c = 0; c < SIZE; c++) {
       const col = [];
-      for (let r = SIZE - 1; r >= 0; r--) {
-        if (!matched[r][c]) col.push(board[r][c]);
-      }
+      for (let r = SIZE - 1; r >= 0; r--) if (!matched[r][c]) col.push(board[r][c]);
       while (col.length < SIZE) col.push({ type: randType(), power: null });
       for (let r = SIZE - 1, idx = 0; r >= 0; r--, idx++) board[r][c] = col[idx];
     }
 
-    spawnPower.forEach(({ pos, type, power }) => {
-      board[pos[0]][pos[1]] = { type, power };
-    });
+    spawnPower.forEach(({ pos, type, power }) => { board[pos[0]][pos[1]] = { type, power }; });
 
     renderBoard();
     await new Promise(res => setTimeout(res, 150));
@@ -246,19 +314,17 @@
     const { runs } = findMatches();
     if (!runs.length) {
       renderBoard();
-      const b1 = $(`[data-r="${r1}"][data-c="${c1}"]`);
-      const b2 = $(`[data-r="${r2}"][data-c="${c2}"]`);
-      b1?.classList.add('is-shake');
-      b2?.classList.add('is-shake');
+      $(`[data-r="${r1}"][data-c="${c1}"]`)?.classList.add('is-shake');
+      $(`[data-r="${r2}"][data-c="${c2}"]`)?.classList.add('is-shake');
       playNote(210, 0.08);
-      await new Promise(res => setTimeout(res, 260));
+      await new Promise(res => setTimeout(res, 250));
       swapCells(r1, c1, r2, c2);
       renderBoard();
       busy = false;
       return;
     }
     moves -= 1;
-    $('#statusMsg').textContent = 'Great swap! Watch the combos cascade!';
+    $('#statusMsg').textContent = 'Cascade chain active!';
     renderHud(1);
     await resolveMatches(1);
   }
@@ -268,7 +334,8 @@
       paused = true;
       playNote(660, 0.14);
       setTimeout(() => playNote(880, 0.2), 120);
-      showOverlay(`🎉 Level ${level} Cleared!`, `You scored ${score} points with ${moves} move(s) remaining!`, 'Next Level →', () => {
+      if (studio) studio.burstConfetti();
+      showOverlay(`🏆 Level ${level} Cleared!`, `You scored <strong>${score}</strong> points with <strong>${moves}</strong> move(s) remaining! Best: <strong>${best}</strong>`, 'Next Level →', () => {
         level += 1;
         moves = 20 + level * 2;
         target = Math.round(target + 1400 * level * 0.85);
@@ -281,16 +348,18 @@
     } else if (moves <= 0) {
       paused = true;
       playNote(220, 0.2);
-      showOverlay('🍬 Out of Moves!', `You reached ${score} / ${target} points on Level ${level}. High Score: ${best}`, 'Try Again', () => startNewGame());
+      showOverlay('💎 Out of Moves!', `You reached <strong>${score} / ${target}</strong> points on Level ${level}. Best: <strong>${best}</strong>`, 'Try Again ↻', () => startNewGame());
     }
   }
 
   function showOverlay(title, desc, btnText, onAction) {
     $('#overlay').hidden = false;
     $('#overlayBox').innerHTML = `
+      <span class="v6-menu-kicker">Volume 6 · Crystal Match</span>
       <h2>${title}</h2>
       <p>${desc}</p>
-      <button class="pill pill--pink" id="ovActionBtn" type="button" style="min-height:42px;padding:8px 20px">${btnText}</button>
+      <button class="pill pill--accent" id="ovActionBtn" type="button" style="min-height:42px;padding:8px 24px">${btnText}</button>
+      <div class="menu-credit" style="margin-top:10px;font-size:11px;color:#9aa7c5">Created &amp; Developed by P. Prasad</div>
     `;
     $('#ovActionBtn').addEventListener('click', onAction);
   }
@@ -307,10 +376,9 @@
     renderHud(1);
     renderBoard();
     $('#overlay').hidden = true;
-    $('#statusMsg').textContent = 'Game started! Match 3+ charms to reach 1,200 points.';
+    $('#statusMsg').textContent = 'Game active! Match 3+ crystal charms toward 1,200 points.';
   }
 
-  // Pointer swipe + click support
   let dragStart = null;
   $('#board').addEventListener('pointerdown', (e) => {
     const tile = e.target.closest('.tile');
@@ -328,18 +396,10 @@
       if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) trySwap(dragStart.r, dragStart.c, nr, nc);
     } else {
       const { r, c } = dragStart;
-      if (!selected) {
-        selected = { r, c };
-        renderBoard();
-      } else if (selected.r === r && selected.c === c) {
-        selected = null;
-        renderBoard();
-      } else if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
-        trySwap(selected.r, selected.c, r, c);
-      } else {
-        selected = { r, c };
-        renderBoard();
-      }
+      if (!selected) { selected = { r, c }; renderBoard(); }
+      else if (selected.r === r && selected.c === c) { selected = null; renderBoard(); }
+      else if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) trySwap(selected.r, selected.c, r, c);
+      else { selected = { r, c }; renderBoard(); }
     }
     dragStart = null;
   });
@@ -370,7 +430,7 @@
   $('#pauseBtn').addEventListener('click', () => {
     paused = !paused;
     $('#pauseBtn').textContent = paused ? 'Resume' : 'Pause';
-    if (paused) showOverlay('Paused', 'Take a break! Your puzzle board is waiting.', 'Resume', () => {
+    if (paused) showOverlay('Paused', 'Your crystal board is waiting.', 'Resume', () => {
       paused = false; $('#pauseBtn').textContent = 'Pause'; $('#overlay').hidden = true;
     });
     else $('#overlay').hidden = true;
@@ -378,18 +438,18 @@
   $('#restartBtn').addEventListener('click', startNewGame);
   $('#helpBtn').addEventListener('click', () => {
     paused = true;
-    showOverlay('How to Play', 'Swap adjacent charms to make rows or columns of 3+. Match 4 for a Star Bomb or 5 for a Rainbow Clear! Reach the target score before moves run out.', 'Play Now', () => {
+    showOverlay('How to Play', 'Swap adjacent gems to form lines of 3+. Match 4 for a ★ Star Bomb (3×3 explosion) or 5 for a 🌈 Prism Clear! Best Score: <strong>' + best + '</strong>', 'Play Now ★', () => {
       paused = false; $('#overlay').hidden = true;
     });
   });
   $('#muteBtn').addEventListener('click', () => {
     muted = !muted;
-    $('#muteBtn').textContent = muted ? 'SFX: Muted' : 'SFX: On';
+    $('#muteBtn').textContent = muted ? '🔇 Muted' : '🔊 SFX';
     $('#muteBtn').setAttribute('aria-pressed', String(muted));
   });
 
   createCleanBoard();
   renderHud(1);
   renderBoard();
-  showOverlay('Kawaii Match Puzzle', 'Match cute pastel charms across 8×8 grids, chain combos, and unlock Star Bombs!', 'Start Game ★', startNewGame);
+  showOverlay('Kawaii Match Puzzle', `Swap faceted crystal charms on the 8×8 velvet jewel board! Best Score: <strong>${best}</strong>`, 'Start Game ★', startNewGame);
 })();

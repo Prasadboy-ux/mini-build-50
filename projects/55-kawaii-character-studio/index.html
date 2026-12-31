@@ -3,63 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Kawaii Character Studio — Layered SVG chibi avatar and outfit creator with timed Style Challenge & Free Studio PNG export. Created & Developed by P. Prasad.">
-  <title>Kawaii Character Studio — MiniBuild_50 Volume 6</title>
+  <meta name="description" content="Kawaii Character Studio — 2.5D portrait lighting studio with rim-lit SVG layering, timed Style Challenge, Lookbook saves & framed PNG export.">
+  <title>55 · Kawaii Character Studio — 2.5D Portrait Studio · MiniBuild_60</title>
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-sparkles" aria-hidden="true">
-    <span class="spark sp-1"></span>
-    <span class="spark sp-2"></span>
-  </div>
-
   <header class="app-header">
     <div class="header-left">
-      <a class="back-pill" href="../../index.html#/project/55-kawaii-character-studio">← Showcase</a>
-      <div class="brand-lockup">
-        <span class="project-num">#55</span>
-        <div>
-          <h1>Kawaii Character Studio</h1>
-          <p class="subtitle">Chibi Avatar &amp; Outfit Creator · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
-        </div>
-      </div>
+      <a class="back-pill" href="../../index.html#/project/55-kawaii-character-studio">← Portfolio</a>
+      <span class="project-num">VOL 6 · 55</span>
+      <h1>Character Studio</h1>
     </div>
-
     <div class="header-actions">
-      <button type="button" class="pill-btn" id="btnModeToggle">Mode: Style Challenge</button>
+      <button type="button" class="pill-btn" id="btnModeToggle">Mode: Challenge</button>
       <button type="button" class="pill-btn" id="btnStartPause" aria-pressed="false">Start</button>
       <button type="button" class="pill-btn" id="btnRestart">Restart</button>
-      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX</button>
       <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
     </div>
   </header>
 
   <main class="studio-shell">
     <section class="hud-strip" aria-label="Studio telemetry">
-      <div class="hud-card">
-        <span class="hud-label">Round</span>
-        <strong class="hud-val" id="hudRound">1 / 5</strong>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label">Timer</span>
-        <strong class="hud-val" id="hudTimer">45s</strong>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label">Hearts</span>
-        <strong class="hud-val" id="hudHearts">❤️❤️❤️</strong>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label">Score</span>
-        <strong class="hud-val" id="hudScore">0</strong>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label">Best Score</span>
-        <strong class="hud-val" id="hudBest">0</strong>
-      </div>
+      <div class="hud-card"><span class="hud-label">Round</span><strong class="hud-val" id="hudRound">1 / 5</strong></div>
+      <div class="hud-card"><span class="hud-label">Timer</span><strong class="hud-val" id="hudTimer">45s</strong></div>
+      <div class="hud-card"><span class="hud-label">Hearts</span><strong class="hud-val" id="hudHearts">❤️❤️❤️</strong></div>
+      <div class="hud-card"><span class="hud-label">Score</span><strong class="hud-val" id="hudScore">0</strong></div>
+      <div class="hud-card hud-gold"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
     </section>
 
     <div class="studio-grid">
-      <section class="stage-card" aria-label="Character preview stage">
+      <section class="stage-card" aria-label="Lit portrait stage">
         <div class="brief-banner" id="briefBanner">
           <span class="brief-tag">Runway Brief</span>
           <strong id="briefTitle">Cozy Café Neko</strong>
@@ -67,24 +42,24 @@
         </div>
 
         <div class="avatar-viewport" id="avatarViewport">
-          <svg id="chibiSvg" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Customizable kawaii character preview"></svg>
+          <svg id="chibiSvg" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D shaded character portrait preview"></svg>
 
           <div class="overlay-card" id="startOverlay">
-            <div class="overlay-badge">Volume 6 · Game #55</div>
+            <div class="overlay-badge">Volume 6 · 2.5D Portrait Stage</div>
             <h2>Kawaii Character Studio</h2>
-            <p>Style adorable layered SVG chibi characters! Beat 5 timed <strong>Style Challenge</strong> runway briefs to win, or switch to <strong>Free Studio</strong> anytime to build and export PNG portraits.</p>
+            <p>Craft rim-lit characters inside a dark photography cyclorama! Complete 5 timed <strong>Style Challenge</strong> runway briefs or design freely and export framed PNGs.</p>
             <ul class="instruction-list">
-              <li><strong>Style Challenge (Win/Fail):</strong> Match the 3 requested items before the timer runs out across 5 Rounds to earn a Runway Trophy!</li>
-              <li><strong>Free Studio:</strong> Experiment freely, Randomize (<kbd>R</kbd>), save up to 6 looks to your Lookbook, and download crisp PNG cards.</li>
-              <li><strong>Controls:</strong> Click options or use <kbd>1–6</kbd> tabs, <kbd>←</kbd>/<kbd>→</kbd> cycle styles, <kbd>Enter</kbd> submit, <kbd>Space</kbd> pause.</li>
+              <li><strong>Runway Challenge:</strong> Match all 3 traits across 5 rounds to earn the S-Rank Stylist Trophy.</li>
+              <li><strong>Controls:</strong> <kbd>1–6</kbd> Tabs · <kbd>R</kbd> Randomize · <kbd>Enter</kbd> Submit · <kbd>Space</kbd> Pause.</li>
             </ul>
-            <button type="button" class="cta-btn" id="btnOverlayStart">Open Studio</button>
+            <button type="button" class="cta-btn" id="btnOverlayStart">Enter Lighting Studio ★</button>
+            <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
           </div>
 
           <div class="overlay-card" id="pauseOverlay" hidden>
             <div class="overlay-badge">Paused</div>
             <h2>Studio Break</h2>
-            <p>Take a breather before finishing this outfit look!</p>
+            <p>Spotlights dimmed cleanly until you resume styling.</p>
             <div class="overlay-actions">
               <button type="button" class="cta-btn" id="btnResume">Resume Styling</button>
               <button type="button" class="pill-btn" id="btnPauseRestart">Restart Run</button>
@@ -94,7 +69,7 @@
           <div class="overlay-card" id="endOverlay" hidden>
             <div class="overlay-badge" id="endBadge">Runway Result</div>
             <h2 id="endTitle">Star Stylist!</h2>
-            <p id="endBody">All 5 pastel looks shined on stage!</p>
+            <p id="endBody">All 5 looks sparkled under studio lights!</p>
             <div class="end-stats" id="endStats"></div>
             <div class="overlay-actions">
               <button type="button" class="cta-btn" id="btnEndRestart">New Challenge</button>
@@ -106,13 +81,13 @@
         <div class="stage-actions">
           <button type="button" class="pill-btn" id="btnRandomize">🎲 Randomize <kbd>R</kbd></button>
           <button type="button" class="pill-btn" id="btnSaveLook">💾 Save Look</button>
-          <button type="button" class="pill-btn" id="btnExportPng">📸 Download PNG</button>
-          <button type="button" class="cta-btn submit-btn" id="btnSubmitLook">✨ Submit Look <kbd>Enter</kbd></button>
+          <button type="button" class="pill-btn" id="btnExportPng">📸 PNG Portrait</button>
+          <button type="button" class="cta-btn submit-btn" id="btnSubmitLook">✨ Submit Look</button>
         </div>
       </section>
 
-      <aside class="wardrobe-card" aria-label="Wardrobe customizer">
-        <div class="category-tabs" role="tablist" aria-label="Customization layers" id="categoryTabs"></div>
+      <aside class="wardrobe-card" aria-label="Wardrobe inspector">
+        <div class="category-tabs" role="tablist" aria-label="Character layers" id="categoryTabs"></div>
         <div class="option-panel" id="optionPanel"></div>
 
         <section class="lookbook-section" aria-label="Saved lookbook">
@@ -126,10 +101,11 @@
   </main>
 
   <footer class="app-footer">
-    <span>MiniBuild_50 · Volume 6 · Kawaii Character Studio</span>
-    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_60 Studio</span>
+    <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

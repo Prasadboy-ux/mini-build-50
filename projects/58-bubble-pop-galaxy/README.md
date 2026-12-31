@@ -1,11 +1,11 @@
-# Project 58 — Bubble Pop Galaxy
+# Project 58 — Bubble Pop Galaxy (WebGL2 3D)
 
-Pastel Canvas 2D hex-grid bubble shooter arcade game featuring dotted wall-ricochet targeting, BFS 3+ cluster clearing, disconnected drop cascades, 3 Galaxy stages, and persistent high scores.
+Real-time **WebGL2 3D** hex-grid bubble shooter featuring Fresnel-reflective 3D glass spheres, metallic rotating cannon barrel, dotted 3D wall-ricochet aiming, BFS cluster clearing, disconnected drop cascades, 3D crystal shard bursts, and persistent high scores.
 
 ## Features Implemented
-- **Hex-Grid Arcade Physics (`requestAnimationFrame`):** Smooth wall bounces, snap-to-hex-grid placement, BFS cluster popping, and floating gravity-drop combos.
-- **3 Galaxy Levels & Game-Over Safety Line:** Progress through 3 stages to win `Galaxy Champion` or lose if bubbles cross the orbital safety line.
-- **Multi-Input Controls:** Pointer/touch aiming & tapping, dedicated touch controls, plus keyboard `←`/`→` Aim, `Space` Fire, `Q` Swap Next, `P` Pause, and `M` Mute.
+- **True WebGL2 3D Arcade Physics:** Perspective WebGL2 spheres (`Vol6WebGL`), Fresnel rim reflections, 3D danger laser rail, rotating aim turret, and faceted 3D shard particles.
+- **Hex-Grid Snap & Drops:** True hexagonal placement, BFS 3+ cluster pop physics, floating cluster drop cascades, and 3 progressive Galaxy sectors.
+- **Multi-Input Controls & Quality Settings:** Pointer/touch aiming & tapping, keyboard `←`/`→` Aim, `Space` Fire, `Q` Swap Next, `P` Pause, `M` Mute, plus Settings (`Low`/`Medium`/`High` quality & `Reduced Motion`).
 - **Persistence & SFX:** `localStorage` best score persistence and Web Audio feedback.
 
 ---

@@ -1,5 +1,6 @@
-/* Pixel Pet World — Virtual Pet Simulator (Vanilla ES6+)
- * Created & Developed by P. Prasad · MiniBuild_50 Volume 6
+/* Pixel Pet World — 2.5D Virtual Pet Sanctuary (Vanilla ES6+)
+ * Preserves localStorage persistence, care loops, mini-game, evolution & shortcuts.
+ * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
 (() => {
   'use strict';
@@ -16,15 +17,15 @@
   ];
 
   const SPECIES = {
-    cat: { label: 'Mochi Cat', body: '#FFD6EA', ear: '#FF9EC9', cheek: '#FF7EB6' },
-    bunny: { label: 'Boba Bunny', body: '#E0F2FE', ear: '#7DD3FC', cheek: '#F9A8D4' },
-    dino: { label: 'Sprout Dino', body: '#DCFCE7', ear: '#86EFAC', cheek: '#FDBA74' }
+    cat: { label: 'Mochi Cat', light: '#fff1f7', mid: '#f8bdd6', dark: '#c9789d', ear: '#f472b6', cheek: '#fb7185' },
+    bunny: { label: 'Silver Bunny', light: '#f4f8ff', mid: '#c7dbf6', dark: '#83a4d4', ear: '#93c5fd', cheek: '#f9a8d4' },
+    dino: { label: 'Moss Dino', light: '#ecfdf5', mid: '#9ae6b4', dark: '#48bb78', ear: '#f6ad55', cheek: '#fbd38d' }
   };
 
   let audioCtx = null;
   let muted = false;
 
-  function tone(freq, dur = 0.09, type = 'triangle', vol = 0.1) {
+  function tone(freq, dur = 0.09, type = 'triangle', vol = 0.09) {
     if (muted) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -89,34 +90,71 @@
 
   function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
 
+  const studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
+    num: 51,
+    slug: '51-pixel-pet-world',
+    title: 'Pixel Pet World',
+    backendLabel: '2.5D Cozy Studio',
+    controlsHint: 'Keys: 1 Feed · 2 Star Catch · 3 Bath · 4 Nap · Space Pet · P Pause · M Mute'
+  }) : null;
+
   function renderPetSvg() {
     const sp = SPECIES[state.species] || SPECIES.cat;
     const moodSad = state.hunger < 25 || state.happiness < 25 || state.cleanliness < 25;
     const eyes = state.sleeping
-      ? '<path d="M56 76 Q64 82 72 76 M88 76 Q96 82 104 76" fill="none" stroke="#3B2D4A" stroke-width="4" stroke-linecap="round"/>'
+      ? '<path d="M63 82 Q72 89 81 82 M99 82 Q108 89 117 82" fill="none" stroke="#2d2038" stroke-width="4" stroke-linecap="round"/>'
       : moodSad
-        ? '<circle cx="64" cy="76" r="5" fill="#3B2D4A"/><circle cx="96" cy="76" r="5" fill="#3B2D4A"/><path d="M72 96 Q80 90 88 96" fill="none" stroke="#3B2D4A" stroke-width="3.5" stroke-linecap="round"/>'
-        : '<circle cx="64" cy="75" r="6" fill="#3B2D4A"/><circle cx="66" cy="73" r="2" fill="#fff"/><circle cx="96" cy="75" r="6" fill="#3B2D4A"/><circle cx="98" cy="73" r="2" fill="#fff"/><path d="M72 90 Q80 98 88 90" fill="none" stroke="#3B2D4A" stroke-width="3.5" stroke-linecap="round"/>';
+        ? '<circle cx="72" cy="82" r="5.5" fill="#2d2038"/><circle cx="108" cy="82" r="5.5" fill="#2d2038"/><path d="M81 104 Q90 97 99 104" fill="none" stroke="#2d2038" stroke-width="3.5" stroke-linecap="round"/>'
+        : '<ellipse cx="72" cy="81" rx="6.5" ry="7.5" fill="#23192d"/><circle cx="74" cy="78" r="2.4" fill="#fff"/><circle cx="70" cy="84" r="1.2" fill="rgba(255,255,255,0.7)"/><ellipse cx="108" cy="81" rx="6.5" ry="7.5" fill="#23192d"/><circle cx="110" cy="78" r="2.4" fill="#fff"/><circle cx="106" cy="84" r="1.2" fill="rgba(255,255,255,0.7)"/><path d="M82 97 Q90 105 98 97" fill="none" stroke="#2d2038" stroke-width="3.2" stroke-linecap="round"/>';
 
     let ears = '';
     if (state.species === 'bunny') {
-      ears = `<ellipse cx="56" cy="34" rx="13" ry="28" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3.5"/><ellipse cx="56" cy="35" rx="7" ry="18" fill="${sp.ear}"/><ellipse cx="104" cy="34" rx="13" ry="28" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3.5"/><ellipse cx="104" cy="35" rx="7" ry="18" fill="${sp.ear}"/>`;
+      ears = `
+        <ellipse cx="64" cy="36" rx="14" ry="30" transform="rotate(-10 64 36)" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <ellipse cx="64" cy="38" rx="7" ry="19" transform="rotate(-10 64 38)" fill="${sp.ear}" opacity="0.82"/>
+        <ellipse cx="116" cy="36" rx="14" ry="30" transform="rotate(10 116 36)" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <ellipse cx="116" cy="38" rx="7" ry="19" transform="rotate(10 116 38)" fill="${sp.ear}" opacity="0.82"/>
+      `;
     } else if (state.species === 'dino') {
-      ears = `<polygon points="70,38 80,20 90,38" fill="${sp.ear}" stroke="#3B2D4A" stroke-width="3"/><polygon points="52,46 58,28 68,40" fill="${sp.ear}" stroke="#3B2D4A" stroke-width="3"/><polygon points="92,40 102,28 108,46" fill="${sp.ear}" stroke="#3B2D4A" stroke-width="3"/>`;
+      ears = `
+        <polygon points="78,42 90,20 102,42" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+        <polygon points="58,52 65,31 76,45" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+        <polygon points="104,45 115,31 122,52" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+      `;
     } else {
-      ears = `<polygon points="40,62 46,28 70,48" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3.5"/><polygon points="47,56 50,36 64,48" fill="${sp.ear}"/><polygon points="120,62 114,28 90,48" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3.5"/><polygon points="113,56 110,36 96,48" fill="${sp.ear}"/>`;
+      ears = `
+        <polygon points="44,68 50,30 78,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <polygon points="52,62 55,39 71,52" fill="${sp.ear}" opacity="0.82"/>
+        <polygon points="136,68 130,30 102,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <polygon points="128,62 125,39 109,52" fill="${sp.ear}" opacity="0.82"/>
+      `;
     }
-    const crown = state.level >= 5 ? '<polygon points="62,36 68,18 80,28 92,18 98,36" fill="#FBBF24" stroke="#3B2D4A" stroke-width="2.5"/>' : '';
+    const crown = state.level >= 5
+      ? '<polygon points="70,40 78,19 90,31 102,19 110,40" fill="url(#goldGrad)" stroke="#5b3a08" stroke-width="2.5"/>'
+      : '';
 
     $('#petSvg').innerHTML = `
-      <ellipse cx="80" cy="138" rx="44" ry="10" fill="rgba(59,45,74,0.14)"/>
+      <defs>
+        <radialGradient id="furGrad" cx="38%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="${sp.light}"/>
+          <stop offset="58%" stop-color="${sp.mid}"/>
+          <stop offset="100%" stop-color="${sp.dark}"/>
+        </radialGradient>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="90" cy="154" rx="50" ry="11" fill="rgba(20, 12, 6, 0.28)"/>
       ${ears}${crown}
-      <rect x="34" y="42" width="92" height="84" rx="42" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3.5"/>
-      <ellipse cx="52" cy="86" rx="8" ry="5" fill="${sp.cheek}" opacity="0.75"/>
-      <ellipse cx="108" cy="86" rx="8" ry="5" fill="${sp.cheek}" opacity="0.75"/>
+      <rect x="38" y="46" width="104" height="94" rx="46" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3.2"/>
+      <ellipse cx="90" cy="108" rx="34" ry="24" fill="rgba(255,255,255,0.45)"/>
+      <path d="M54 62 Q76 50 104 54" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="58" cy="94" rx="9" ry="5.5" fill="${sp.cheek}" opacity="0.72"/>
+      <ellipse cx="122" cy="94" rx="9" ry="5.5" fill="${sp.cheek}" opacity="0.72"/>
       ${eyes}
-      <ellipse cx="58" cy="126" rx="11" ry="8" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3"/>
-      <ellipse cx="102" cy="126" rx="11" ry="8" fill="${sp.body}" stroke="#3B2D4A" stroke-width="3"/>
+      <ellipse cx="64" cy="138" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+      <ellipse cx="116" cy="138" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
     `;
     $('#petSprite').classList.toggle('is-sleeping', state.sleeping);
     $('#petZzz').hidden = !state.sleeping;
@@ -124,15 +162,16 @@
   }
 
   function spawnParticle(emoji, count = 3) {
+    const cap = studio && studio.getQuality() === 'low' ? Math.max(1, Math.floor(count / 2)) : count;
     const layer = $('#particleLayer');
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < cap; i++) {
       const span = document.createElement('span');
       span.className = 'pop-particle';
       span.textContent = emoji;
-      span.style.left = `${35 + Math.random() * 30}%`;
+      span.style.left = `${34 + Math.random() * 32}%`;
       span.style.top = `${36 + Math.random() * 24}%`;
       layer.appendChild(span);
-      setTimeout(() => span.remove(), 1050);
+      setTimeout(() => span.remove(), 1000);
     }
   }
 
@@ -147,7 +186,8 @@
       state.score += 150;
       tone(587, 0.12);
       setTimeout(() => tone(880, 0.2), 110);
-      spawnParticle('✨', 6);
+      spawnParticle('✨', 7);
+      if (studio) studio.burstConfetti();
       setStatus(`Level Up! ${state.name} evolved to Lv ${state.level} (${LEVELS[state.level - 1].title})!`);
       if (state.level === 5 && !state.won) {
         state.won = true;
@@ -186,22 +226,36 @@
   function showStartOverlay() {
     const ov = $('#stageOverlay');
     ov.hidden = false;
+    const hasSavedRun = state.started && !state.gameOver && (state.score > 0 || state.xp > 0 || state.level > 1);
     $('#overlayContent').innerHTML = `
-      <h2>Adopt Your Pixel Pet</h2>
-      <p>Keep Hunger, Happiness, Energy, and Cleanliness healthy. Play Star Catch for coins and evolve to Level 5 Royal Companion!</p>
+      <div class="v6-menu-hero">
+        <span class="v6-menu-kicker">Volume 6 · 2.5D Pet Sanctuary</span>
+        <h2>Pixel Pet World</h2>
+      </div>
+      <p>Adopt a companion in a sunlit timber studio. Nurture Hunger, Joy, Energy &amp; Hygiene up to Level 5 Royal Companion! Best Score: <strong>${Math.max(best, state.score)}</strong></p>
       <div class="species-grid">
         ${Object.entries(SPECIES).map(([id, sp]) => `
           <button type="button" class="species-btn ${selectedSpecies === id ? 'is-active' : ''}" data-pick-species="${id}">${sp.label}</button>
         `).join('')}
       </div>
-      <input class="name-input" id="petNameInput" type="text" maxlength="16" value="${state.name}" placeholder="Pet name (e.g. Mochi)">
-      <button class="pill-btn pill-btn--pink" id="startAdoptBtn" type="button" style="width:100%;min-height:44px">Start Adventure ★</button>
+      <input class="name-input" id="petNameInput" type="text" maxlength="16" value="${state.name}" placeholder="Companion name (e.g. Mochi)">
+      <div class="v6-menu-actions" style="flex-direction:column;gap:8px;width:100%">
+        ${hasSavedRun ? `<button class="v6-continue-btn" id="continueSavedPetBtn" type="button" style="width:100%">Continue with ${state.name} (Lv ${state.level}) →</button>` : ''}
+        <button class="pill-btn pill-btn--accent" id="startAdoptBtn" type="button" style="width:100%;min-height:42px">${hasSavedRun ? 'Adopt Fresh Companion ★' : 'Start Adventure ★'}</button>
+      </div>
+      <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
     `;
     $('#overlayContent').querySelectorAll('[data-pick-species]').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedSpecies = btn.dataset.pickSpecies;
         $('#overlayContent').querySelectorAll('[data-pick-species]').forEach(b => b.classList.toggle('is-active', b === btn));
       });
+    });
+    $('#continueSavedPetBtn')?.addEventListener('click', () => {
+      state.paused = false;
+      ov.hidden = true;
+      setStatus(`Welcome back, ${state.name}!`);
+      renderHud();
     });
     $('#startAdoptBtn').addEventListener('click', () => {
       const nameVal = ($('#petNameInput').value || 'Mochi').trim().slice(0, 16) || 'Mochi';
@@ -219,25 +273,32 @@
     state.paused = true;
     $('#stageOverlay').hidden = false;
     $('#overlayContent').innerHTML = `
+      <span class="v6-menu-kicker">Guide &amp; Controls</span>
       <h2>How to Play</h2>
-      <p><strong>Care:</strong> Keys <code>1</code> Feed, <code>2</code> Star Catch mini-game, <code>3</code> Bubble Bath, <code>4</code> Nap/Wake, or click your pet for hearts!<br><br>
-      <strong>Goal:</strong> Reach Level 5 Royal Companion to win! Don't let all three main meters hit zero.</p>
-      <button class="pill-btn pill-btn--pink" id="closeHelpBtn" type="button">Resume Game</button>
+      <p><strong>Care Keys:</strong> <code>1</code> Feed Berry · <code>2</code> Star Catch · <code>3</code> Warm Bath · <code>4</code> Nap/Wake · <code>Space</code> Pet.<br><br>
+      <strong>Win Goal:</strong> Evolve to Level 5 Royal Companion while keeping meters above zero. Adjust Graphics Quality in ⚙ Settings anytime.</p>
+      <button class="pill-btn pill-btn--accent" id="closeHelpBtn" type="button" style="min-height:42px;padding:8px 24px">Back to Sanctuary</button>
     `;
     $('#closeHelpBtn').addEventListener('click', () => {
-      state.paused = false;
-      $('#stageOverlay').hidden = true;
+      if (state.started && !state.gameOver) {
+        state.paused = false;
+        $('#stageOverlay').hidden = true;
+      } else {
+        showStartOverlay();
+      }
     });
   }
 
   function showWinOverlay() {
     state.paused = true;
     $('#stageOverlay').hidden = false;
+    if (studio) studio.burstConfetti();
     $('#overlayContent').innerHTML = `
+      <span class="v6-menu-kicker">Sanctuary Triumph</span>
       <h2>👑 Royal Companion Unlocked!</h2>
-      <p>${state.name} reached Level 5 with a score of <strong>${state.score}</strong>!</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="pill-btn pill-btn--pink" id="continuePlayBtn" type="button">Keep Playing</button>
+      <p>${state.name} reached Level 5 with a score of <strong>${state.score}</strong> (Best: ${Math.max(best, state.score)})!</p>
+      <div class="v6-menu-actions">
+        <button class="pill-btn pill-btn--accent" id="continuePlayBtn" type="button">Keep Playing</button>
         <button class="pill-btn" id="winRestartBtn" type="button">Adopt New Pet</button>
       </div>
     `;
@@ -252,9 +313,10 @@
     tone(220, 0.25, 'sawtooth', 0.08);
     $('#stageOverlay').hidden = false;
     $('#overlayContent').innerHTML = `
-      <h2>☁️ Off to the Pet Spa!</h2>
-      <p>${state.name} got exhausted and wandered to the Cozy Spa. Final Score: <strong>${state.score}</strong> (Best: ${Math.max(best, state.score)}).</p>
-      <button class="pill-btn pill-btn--pink" id="retryPetBtn" type="button">Adopt &amp; Try Again</button>
+      <span class="v6-menu-kicker">Rest Required</span>
+      <h2>☁️ Off to the Cozy Spa!</h2>
+      <p>${state.name} grew exhausted. Final Score: <strong>${state.score}</strong> (Best: ${Math.max(best, state.score)}).</p>
+      <button class="pill-btn pill-btn--accent" id="retryPetBtn" type="button" style="min-height:42px;padding:8px 22px">Adopt &amp; Try Again</button>
     `;
     $('#retryPetBtn').addEventListener('click', showStartOverlay);
   }
@@ -275,7 +337,7 @@
     tone(520, 0.09);
     spawnParticle('🍓', 4);
     bouncePet();
-    setStatus(`${state.name} munched a sweet strawberry!`);
+    setStatus(`${state.name} munched a fresh strawberry!`);
     renderHud();
   }
 
@@ -288,7 +350,7 @@
     tone(660, 0.09);
     spawnParticle('🫧', 5);
     bouncePet();
-    setStatus(`Sparkling clean after a bubble bath!`);
+    setStatus(`Sparkling clean after a warm bubble bath!`);
     renderHud();
   }
 
@@ -335,7 +397,7 @@
       const star = document.createElement('button');
       star.type = 'button';
       star.className = 'falling-star';
-      star.textContent = '⭐';
+      star.textContent = '★';
       star.setAttribute('aria-label', 'Catch falling star');
       const maxX = Math.max(40, arena.clientWidth - 48);
       star.style.left = `${Math.random() * maxX}px`;
@@ -378,7 +440,7 @@
     const shop = {
       cake: { cost: 15, hunger: 35, happy: 18, xp: 28, icon: '🧁', msg: 'Star Cake boosted Hunger & Joy!' },
       boba: { cost: 12, energy: 25, happy: 15, xp: 22, icon: '🧋', msg: 'Sweet Boba Tea restored Energy!' },
-      plush: { cost: 20, happy: 40, xp: 35, icon: '🧸', msg: 'New Plushie made your pet ecstatic!' }
+      plush: { cost: 20, happy: 40, xp: 35, icon: '🧸', msg: 'Plush Toy made your companion ecstatic!' }
     }[kind];
     if (!shop || state.coins < shop.cost) {
       setStatus(`Not enough coins! Play Star Catch to earn more.`);
@@ -417,7 +479,7 @@
   $('#helpBtn').addEventListener('click', showHelpOverlay);
   $('#muteBtn').addEventListener('click', () => {
     muted = !muted;
-    $('#muteBtn').textContent = muted ? 'SFX: Muted' : 'SFX: On';
+    $('#muteBtn').textContent = muted ? '🔇 Muted' : '🔊 SFX';
     $('#muteBtn').setAttribute('aria-pressed', String(muted));
   });
   $('#pauseBtn').addEventListener('click', () => {
@@ -427,7 +489,11 @@
     if (state.paused) {
       stopMiniGame(false);
       $('#stageOverlay').hidden = false;
-      $('#overlayContent').innerHTML = `<h2>Game Paused</h2><p>Take a breather! Your pet's needs are safely paused.</p><button class="pill-btn pill-btn--pink" id="resumeNowBtn" type="button">Resume</button>`;
+      $('#overlayContent').innerHTML = `
+        <span class="v6-menu-kicker">Paused</span>
+        <h2>Sanctuary Paused</h2>
+        <p>Take a break! Your pet's needs are safely paused.</p>
+        <button class="pill-btn pill-btn--accent" id="resumeNowBtn" type="button" style="min-height:42px;padding:8px 24px">Resume</button>`;
       $('#resumeNowBtn').addEventListener('click', () => {
         state.paused = false;
         $('#pauseBtn').textContent = 'Pause';
@@ -476,6 +542,5 @@
   }, 3000);
 
   renderHud();
-  if (!state.started || state.gameOver) showStartOverlay();
-  else $('#stageOverlay').hidden = true;
+  showStartOverlay();
 })();

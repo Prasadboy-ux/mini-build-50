@@ -41,8 +41,10 @@ For every browser target and viewport, automated QA asserted:
   - Detail routes (`#/project/01-cafe-brand`, `#/project/11-sprint-board` planned indicator, `#/project/51-pixel-pet-world`), unknown hash `#/project/99-invalid-slot` (`#notFoundView`), and standalone `404.html`.
 
 ### Volume 6 Gaming & Cute Animation Studio (`51`–`60`)
-All 10 games were verified in Chromium at `1440×900`, `390×844`, and `360×800` with **`0` horizontal overflow**, `0` console/page/HTTP errors, Start/Pause/Resume & Mute (`aria-pressed`) toggles, interactive controls, and real desktop + mobile screenshots captured under `assets/screenshots/games/`:
-- `51-pixel-pet-world` · `52-kawaii-match-puzzle` · `53-little-adventure-run` · `54-tiny-aquarium` · `55-kawaii-character-studio` · `56-mini-farm-life` · `57-memory-magic` · `58-bubble-pop-galaxy` · `59-dream-room-designer` · `60-rhythm-star`.
+All 10 games were verified in Chromium across `1440×900`, `768×1024`, `390×844`, and `360×800` with **`0` horizontal overflow**, `0` console/page/HTTP errors, `0` broken images, Graphics Quality (`low`/`medium`/`high`) persistence (`mb50_gfx_quality`), Settings modal toggles, Start/Pause/Resume & Mute (`aria-pressed`) toggles, saved-state persistence (`51, 54, 56, 59`), **active `WebGL2` context verification** on `54, 58, 60`, `rAF` frame rate (`45–63 FPS`) & `10 MB` heap checks, and BEFORE/AFTER captures stored under [`docs/screenshots/volume6-before/`](screenshots/volume6-before/) and [`docs/screenshots/volume6-after/`](screenshots/volume6-after/) (with Showcase thumbnails updated in `assets/screenshots/games/`):
+- **True WebGL2 3D:** `54-tiny-aquarium` (`45 FPS`) · `58-bubble-pop-galaxy` (`47 FPS`) · `60-rhythm-star` (`63 FPS`).
+- **Physical 2.5D / CSS 3D:** `51-pixel-pet-world` (`59 FPS`) · `52-kawaii-match-puzzle` (`62 FPS`) · `53-little-adventure-run` (`61 FPS`) · `55-kawaii-character-studio` (`61 FPS`) · `56-mini-farm-life` (`62 FPS`) · `57-memory-magic` (`61 FPS`) · `59-dream-room-designer` (`62 FPS`).
+- See [`docs/VOLUME6_VISUAL_AUDIT.md`](VOLUME6_VISUAL_AUDIT.md) for the complete rendering matrix and BEFORE/AFTER visual comparison.
 
 ### Live Flask Applications (`01`–`10` at `/` & `/demo/index.html`)
 All 10 Flask apps booted against isolated SQLite instances seeded via `ensure_users()` + `seed_domain()` and were verified in Chromium across `1440×900` (`/`), `390×844` (`/`), and `1440×900` (`/demo/index.html`):

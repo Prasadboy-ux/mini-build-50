@@ -3,69 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bubble Pop Galaxy — Pastel Canvas 2D hex-grid bubble shooter arcade game with wall ricochets, cluster cascades, 3 galaxy levels, and persistent high scores. Created & Developed by P. Prasad.">
-  <title>Bubble Pop Galaxy — MiniBuild_50 Volume 6</title>
+  <meta name="description" content="Bubble Pop Galaxy — True WebGL2 3D refractive glass-sphere hex shooter with Fresnel nebula spheres, metallic cannon & persistent high scores.">
+  <title>58 · Bubble Pop Galaxy — WebGL2 3D Arcade · MiniBuild_60</title>
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="app-header">
     <div class="header-left">
-      <a class="back-pill" href="../../index.html#/project/58-bubble-pop-galaxy">← Showcase</a>
-      <div class="brand-lockup">
-        <span class="project-num">#58</span>
-        <div>
-          <h1>Bubble Pop Galaxy</h1>
-          <p class="subtitle">Pastel Arcade Bubble Shooter · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
-        </div>
-      </div>
+      <a class="back-pill" href="../../index.html#/project/58-bubble-pop-galaxy">← Portfolio</a>
+      <span class="project-num">VOL 6 · 58</span>
+      <h1>Bubble Pop Galaxy</h1>
     </div>
     <div class="header-actions">
       <button type="button" class="pill-btn" id="btnStartPause">Start</button>
       <button type="button" class="pill-btn" id="btnRestart">Restart</button>
-      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX</button>
       <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
     </div>
   </header>
 
   <main class="galaxy-shell">
-    <section class="hud-strip" aria-label="Arcade telemetry">
-      <div class="hud-card"><span class="hud-label">Galaxy</span><strong class="hud-val" id="hudLevel">1 / 3</strong></div>
+    <section class="hud-strip" aria-label="Galaxy shooter stats">
+      <div class="hud-card"><span class="hud-label">Sector</span><strong class="hud-val" id="hudLevel">1 / 3</strong></div>
       <div class="hud-card"><span class="hud-label">Score</span><strong class="hud-val" id="hudScore">0</strong></div>
-      <div class="hud-card"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
-      <div class="hud-card"><span class="hud-label">Remaining</span><strong class="hud-val" id="hudRemain">0</strong></div>
-      <div class="hud-card"><span class="hud-label">Swap Next</span><strong class="hud-val"><button type="button" class="swap-pill" id="btnSwap">🔄 Swap <kbd>Q</kbd></button></strong></div>
+      <div class="hud-card hud-gold"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Orbs</span><strong class="hud-val" id="hudRemain">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Swap</span><strong class="hud-val"><button type="button" class="swap-pill" id="btnSwap">🔄 Q</button></strong></div>
     </section>
 
-    <section class="arcade-stage" aria-label="Bubble shooter playfield">
+    <section class="arcade-stage" aria-label="WebGL2 3D bubble field">
       <div class="canvas-box">
-        <canvas id="galaxyCanvas" width="520" height="620" aria-label="Bubble shooter game canvas"></canvas>
+        <canvas id="galaxyCanvas" width="520" height="620" aria-label="WebGL2 3D bubble shooter game"></canvas>
 
         <div class="overlay-card" id="startOverlay">
-          <div class="overlay-badge">Volume 6 · Game #58</div>
-          <h2>Bubble Pop Galaxy</h2>
-          <p>Aim cute pastel star-bubbles, bounce shots off nebula walls, pop clusters of 3+, and drop floating constellations across 3 Galaxy stages!</p>
+          <div class="overlay-badge">Volume 6 · WebGL2 3D Spheres</div>
+          <h2>Bubble Pop Galaxy 3D</h2>
+          <p>Fire Fresnel-lit 3D crystal orbs, bounce shots off the orbital walls, chain 3+ cluster shatters &amp; clear all 3 star sectors.</p>
           <ul class="instruction-list">
-            <li><strong>Win Goal:</strong> Clear all 3 Galaxy Boards without letting bubbles reach the danger beam!</li>
-            <li><strong>Combo Drops:</strong> Disconnecting floating clusters drops them all for double cascade points!</li>
-            <li><strong>Controls:</strong> Move mouse/touch &amp; click/tap to fire, or press <kbd>←</kbd>/<kbd>→</kbd> Aim, <kbd>Space</kbd> Shoot, <kbd>Q</kbd> Swap Next, <kbd>P</kbd> Pause.</li>
+            <li><strong>Gravity Drops:</strong> Disconnecting floating orb clusters triggers double bonus cascades!</li>
+            <li><strong>Controls:</strong> Move &amp; Click/Tap to fire · <kbd>←</kbd>/<kbd>→</kbd> Aim · <kbd>Space</kbd> Shoot · <kbd>Q</kbd> Swap · <kbd>P</kbd> Pause.</li>
           </ul>
-          <button type="button" class="cta-btn" id="btnOverlayStart">Launch Shooter</button>
+          <button type="button" class="cta-btn" id="btnOverlayStart">Launch Cannon ★</button>
+          <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
         </div>
 
         <div class="overlay-card" id="pauseOverlay" hidden>
           <div class="overlay-badge">Paused</div>
           <h2>Orbital Pause</h2>
-          <p>Star-bubbles are suspended in zero-G.</p>
+          <p>Crystal orbs are locked in stasis field.</p>
           <div class="overlay-actions">
             <button type="button" class="cta-btn" id="btnResume">Resume Blast</button>
-            <button type="button" class="pill-btn" id="btnPauseRestart">Restart Galaxy</button>
+            <button type="button" class="pill-btn" id="btnPauseRestart">Restart</button>
           </div>
         </div>
 
         <div class="overlay-card" id="endOverlay" hidden>
           <div class="overlay-badge" id="endBadge">Arcade Result</div>
           <h2 id="endTitle">Galaxy Champion!</h2>
-          <p id="endBody">All 3 pastel star sectors are sparkling clear!</p>
+          <p id="endBody">All 3 cosmic sectors cleared cleanly!</p>
           <div class="end-stats" id="endStats"></div>
           <div class="overlay-actions">
             <button type="button" class="cta-btn" id="btnEndRestart">Play Again</button>
@@ -73,19 +69,21 @@
         </div>
       </div>
 
-      <div class="touch-controls" aria-label="Mobile arcade controls">
+      <div class="touch-controls" aria-label="Arcade aim and shoot controls">
         <button type="button" class="ctrl-btn" id="btnAimLeft">◀ Aim</button>
-        <button type="button" class="ctrl-btn fire-btn" id="btnFire">✨ Shoot Bubble</button>
+        <button type="button" class="ctrl-btn fire-btn" id="btnFire">✨ Fire Orb</button>
         <button type="button" class="ctrl-btn" id="btnAimRight">Aim ▶</button>
       </div>
     </section>
   </main>
 
   <footer class="app-footer">
-    <span>MiniBuild_50 · Volume 6 · Bubble Pop Galaxy</span>
-    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_60 WebGL2 Studio</span>
+    <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
+  <script src="../shared/vol6-webgl.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

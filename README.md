@@ -6,7 +6,7 @@
 A full-stack portfolio showcase spanning **60 project slots across 6 Volumes**:
 - **Volume 1 — Core Hospitality SaaS Suite (`01`–`10`, Completed):** 10 standalone Python 3 / Flask / SQLite / SQLAlchemy / Alembic applications with role-based auth, CSRF protection, formula-safe CSV exports, Print/PDF views, preserved Volume One `/demo/index.html` static builds, and bespoke HTML5/CSS3/Vanilla ES6+ JS interfaces.
 - **Volumes 2–5 — Extended Full-Stack Tracks (`11`–`50`, Planned Roadmap):** 40 transparently labeled planned slots covering Operations & Productivity (`11`–`20`), FinTech & Data Engineering (`21`–`30`), Developer Tools & Automation (`31`–`40`), and AI Utilities & Enterprise SaaS (`41`–`50`). Zero fabricated builds, demos, or GitHub links.
-- **Volume 6 — Gaming & Cute Animation Studio (`51`–`60`, Completed):** 10 playable pastel/kawaii interactive HTML5, CSS3, Canvas 2D, SVG, and Vanilla ES6+ JavaScript games featuring `requestAnimationFrame` loops, synthesized Web Audio SFX with mute controls, Start/Pause/Restart state machines, Win & Game-Over screens, keyboard & touch controls, and `localStorage` high-score persistence.
+- **Volume 6 — Gaming & Cute Animation Studio (`51`–`60`, Completed):** 10 playable browser games spanning **True Real-Time WebGL2 3D** (`54-tiny-aquarium`, `58-bubble-pop-galaxy`, `60-rhythm-star`) and **Physical 2.5D Material Canvas / SVG / CSS 3D** (`51`, `52`, `53`, `55`, `56`, `57`, `59`) built on a shared `projects/shared/` studio & GLSL ES 3.00 module with `Low`/`Medium`/`High` Graphics Quality settings, `Reduced Motion`, synthesized Web Audio SFX, keyboard & touch controls, and `localStorage` persistence.
 
 > **Honest Scope & Simulation Disclaimer:** **20 builds are implemented and playable (`01`–`10` and `51`–`60`)**; builds `11`–`50` are marked **Planned**. All Volume 1 cafés, menus, bookings, stock levels, loyalty ledgers, and analytics datasets are fictional demonstration data, with local-only email/payment simulation.
 
@@ -77,24 +77,26 @@ mini-build-50/
 
 ### Volume 6 — Gaming & Cute Animation Studio (`51`–`60`)
 
-| # | Game | Genre & Core Interactive Tech | Preview |
+| # | Game | Rendering Tier & Highlights | Preview |
 | :---: | :--- | :--- | :---: |
-| 51 | [`projects/51-pixel-pet-world/`](projects/51-pixel-pet-world/) | **Pixel Pet World** — Canvas pixel sprite companion, care meters, Treat Catcher mini-game, evolution stages | [Desktop](assets/screenshots/games/51-pixel-pet-world-1440.png) |
-| 52 | [`projects/52-kawaii-match-puzzle/`](projects/52-kawaii-match-puzzle/) | **Kawaii Match Puzzle** — 8×8 match-3 board with cascades, striped/bomb power gems & target levels | [Desktop](assets/screenshots/games/52-kawaii-match-puzzle-1440.png) |
-| 53 | [`projects/53-little-adventure-run/`](projects/53-little-adventure-run/) | **Little Adventure Run** — Canvas 2D parallax endless runner, double jump, slide, star coins & power-ups | [Desktop](assets/screenshots/games/53-little-adventure-run-1440.png) |
-| 54 | [`projects/54-tiny-aquarium/`](projects/54-tiny-aquarium/) | **Tiny Aquarium** — Canvas AI swimming fish, Feed/Clean/Bubbles/Pet tools, 6 species & lighting themes | [Desktop](assets/screenshots/games/54-tiny-aquarium-1440.png) |
-| 55 | [`projects/55-kawaii-character-studio/`](projects/55-kawaii-character-studio/) | **Kawaii Character Studio** — 6-layer SVG chibi studio, Style Challenge, Lookbook & PNG card export | [Desktop](assets/screenshots/games/55-kawaii-character-studio-1440.png) |
-| 56 | [`projects/56-mini-farm-life/`](projects/56-mini-farm-life/) | **Mini Farm Life** — 4×4 farming sim, 5 crop species, watering/boost tools, villager orders & barn shop | [Desktop](assets/screenshots/games/56-mini-farm-life-1440.png) |
-| 57 | [`projects/57-memory-magic/`](projects/57-memory-magic/) | **Memory Magic** — 3D CSS flip spellbook memory cards across 4 grid sizes with Magic Peek & combos | [Desktop](assets/screenshots/games/57-memory-magic-1440.png) |
-| 58 | [`projects/58-bubble-pop-galaxy/`](projects/58-bubble-pop-galaxy/) | **Bubble Pop Galaxy** — Canvas 2D hex-grid shooter, wall ricochets, BFS 3+ clear & gravity cascades | [Desktop](assets/screenshots/games/58-bubble-pop-galaxy-1440.png) |
-| 59 | [`projects/59-dream-room-designer/`](projects/59-dream-room-designer/) | **Dream Room Designer** — Draggable furniture studio, Day/Sunset/Fairy lights, Challenges & save slots | [Desktop](assets/screenshots/games/59-dream-room-designer-1440.png) |
-| 60 | [`projects/60-rhythm-star/`](projects/60-rhythm-star/) | **Rhythm Star** — 4-lane (`D/F/J/K`) idol rhythm stage synced to synthesized Web Audio pop tracks | [Desktop](assets/screenshots/games/60-rhythm-star-1440.png) |
+| 51 | [`projects/51-pixel-pet-world/`](projects/51-pixel-pet-world/) | **2.5D Studio** — Sunlit oak pet sanctuary, fur-shaded SVG pets, Star Catch mini-game, Continue save | [Desktop](assets/screenshots/games/51-pixel-pet-world-1440.png) |
+| 52 | [`projects/52-kawaii-match-puzzle/`](projects/52-kawaii-match-puzzle/) | **2.5D Jewel Board** — Velvet & brass 8×8 board, faceted crystal charms, shatter FX & combos | [Desktop](assets/screenshots/games/52-kawaii-match-puzzle-1440.png) |
+| 53 | [`projects/53-little-adventure-run/`](projects/53-little-adventure-run/) | **2.5D Canvas** — 5-layer alpine parallax, volumetric sunlight shafts, double jump & slide | [Desktop](assets/screenshots/games/53-little-adventure-run-1440.png) |
+| 54 | [`projects/54-tiny-aquarium/`](projects/54-tiny-aquarium/) | **True WebGL2 3D** — Perspective tank, shader seabed caustics, articulated 3D fish & Fresnel bubbles | [Desktop](assets/screenshots/games/54-tiny-aquarium-1440.png) |
+| 55 | [`projects/55-kawaii-character-studio/`](projects/55-kawaii-character-studio/) | **2.5D Portrait Stage** — Dark rim-lit cyclorama, 6-layer SVG rig, Lookbook & studio PNG export | [Desktop](assets/screenshots/games/55-kawaii-character-studio-1440.png) |
+| 56 | [`projects/56-mini-farm-life/`](projects/56-mini-farm-life/) | **2.5D Homestead** — Skyline horizon, wet/dry sculpted loam beds, 4-stage SVGs & villager orders | [Desktop](assets/screenshots/games/56-mini-farm-life-1440.png) |
+| 57 | [`projects/57-memory-magic/`](projects/57-memory-magic/) | **CSS 3D Salon** — Emerald felt table, foil card backs, 12 enamel medallion SVGs & Magic Peek | [Desktop](assets/screenshots/games/57-memory-magic-1440.png) |
+| 58 | [`projects/58-bubble-pop-galaxy/`](projects/58-bubble-pop-galaxy/) | **True WebGL2 3D** — Fresnel 3D glass spheres, metallic cannon, hex-grid BFS & shard particles | [Desktop](assets/screenshots/games/58-bubble-pop-galaxy-1440.png) |
+| 59 | [`projects/59-dream-room-designer/`](projects/59-dream-room-designer/) | **2.5D Cutaway** — Oak plank floor, window sunbeam (`Day`/`Sunset`/`Fairy`), 14 shaded SVGs & slots | [Desktop](assets/screenshots/games/59-dream-room-designer-1440.png) |
+| 60 | [`projects/60-rhythm-star/`](projects/60-rhythm-star/) | **True WebGL2 3D** — Perspective concert highway, chrome rails, spinning 3D star gems & Web Audio | [Desktop](assets/screenshots/games/60-rhythm-star-1440.png) |
+
+See [`docs/VOLUME6_VISUAL_AUDIT.md`](docs/VOLUME6_VISUAL_AUDIT.md) for the full visual audit, `WebGL2` vs `2.5D` breakdown, FPS metrics, and BEFORE/AFTER comparisons (`docs/screenshots/volume6-before/` vs `docs/screenshots/volume6-after/`).
 
 ---
 
 ## Technology Stack
 
-- **Frontend Showcase & Volume 6 Games:** HTML5, CSS3 custom properties & keyframes, Vanilla ES6+ JavaScript, HTML5 Canvas 2D, inline SVG, Web Audio API, `requestAnimationFrame`, and `localStorage` persistence — zero frontend frameworks, zero bundlers, zero external CDN dependencies.
+- **Frontend Showcase & Volume 6 Games:** HTML5, CSS3 custom properties & 3D transforms, Vanilla ES6+ JavaScript, WebGL2 / GLSL ES 3.00 (`vol6-webgl.js`), HTML5 Canvas 2D, inline SVG, Web Audio API, `requestAnimationFrame`, and `localStorage` persistence — zero frontend frameworks, zero bundlers, zero external CDN dependencies.
 - **Volume 1 Full-Stack Backends (`01`–`10`):** Python 3, Flask, Flask-SQLAlchemy, Flask-Migrate (Alembic), Flask-WTF (CSRF), SQLite, and Waitress/Gunicorn WSGI readiness (`backend_core/` shared template).
 
 ---

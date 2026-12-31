@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>53 · Little Adventure Run — Endless Runner · MiniBuild_50</title>
-  <meta name="description" content="Little Adventure Run: 60fps HTML5 Canvas endless runner with parallax pastel biomes, double-jump, slide, shield & magnet power-ups.">
+  <title>53 · Little Adventure Run — 2.5D Wilderness Runner · MiniBuild_60</title>
+  <meta name="description" content="Little Adventure Run: 60fps 2.5D multi-layer wilderness endless runner with volumetric sunlight, articulated hare sprite, double-jump & shield/magnet power-ups.">
+  <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#gameWrap">Skip to runner canvas</a>
+  <a class="skip-link" href="#gameWrap">Skip to runner stage</a>
 
   <header class="topbar">
     <div class="shell topbar__in">
@@ -19,7 +20,7 @@
       </div>
       <div class="topbar__actions">
         <button class="pill" id="helpBtn" type="button">Controls</button>
-        <button class="pill" id="muteBtn" type="button" aria-pressed="false">SFX: On</button>
+        <button class="pill" id="muteBtn" type="button" aria-pressed="false">🔊 SFX</button>
         <button class="pill" id="pauseBtn" type="button">Pause</button>
         <button class="pill pill--mint" id="restartBtn" type="button">Restart</button>
       </div>
@@ -27,32 +28,33 @@
   </header>
 
   <main class="shell main" id="gameWrap">
-    <section class="hud-bar" aria-label="Game stats">
-      <div class="hud-item"><span>BIOME</span><strong id="hudBiome">Lv 1 · Meadow</strong></div>
+    <section class="hud-bar" aria-label="Expedition stats">
+      <div class="hud-item"><span>BIOME</span><strong id="hudBiome">Lv 1 · Pinewood</strong></div>
       <div class="hud-item"><span>SCORE</span><strong id="hudScore">0</strong></div>
       <div class="hud-item"><span>STARS</span><strong id="hudStars">0</strong></div>
-      <div class="hud-item"><span>POWER-UP</span><strong id="hudPower">None</strong></div>
-      <div class="hud-item hud-item--gold"><span>HIGH SCORE</span><strong id="hudBest">0</strong></div>
+      <div class="hud-item"><span>RELIC</span><strong id="hudPower">None</strong></div>
+      <div class="hud-item hud-item--gold"><span>BEST</span><strong id="hudBest">0</strong></div>
     </section>
 
     <div class="stage-wrap">
-      <canvas id="runnerCanvas" width="960" height="440" aria-label="Little Adventure Run game canvas"></canvas>
+      <canvas id="runnerCanvas" width="960" height="440" aria-label="2.5D Wilderness endless runner canvas"></canvas>
       <div class="overlay" id="overlay">
         <div class="overlay__card" id="overlayCard"></div>
       </div>
     </div>
 
-    <div class="touch-bar" aria-label="Touch and quick controls">
-      <button class="touch-btn touch-btn--jump" id="jumpBtn" type="button">⬆ Jump / Double Jump <small>(Space / Up)</small></button>
-      <button class="touch-btn touch-btn--slide" id="slideBtn" type="button">⬇ Slide / Duck <small>(Down / S)</small></button>
+    <div class="touch-bar" aria-label="Touch and arcade controls">
+      <button class="touch-btn touch-btn--jump" id="jumpBtn" type="button">⬆ Jump / Double Jump <small>(Space / ↑)</small></button>
+      <button class="touch-btn touch-btn--slide" id="slideBtn" type="button">⬇ Slide / Duck <small>(↓ / S)</small></button>
     </div>
   </main>
 
   <footer class="foot shell">
-    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_50 Volume 6</span>
+    <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_60 Studio</span>
     <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
   </footer>
 
+  <script src="../shared/vol6-studio.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
