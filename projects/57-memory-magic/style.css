@@ -117,6 +117,32 @@ body {
 .hud-val { font-size: 1rem; font-weight: 800; color: #fff; }
 .hud-card.is-warn .hud-val { color: #fb7185; }
 
+.stage-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.stage-pill {
+  padding: 5px 8px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  background: rgba(14, 34, 27, 0.72);
+  border: 1px solid rgba(212, 168, 83, 0.2);
+}
+.stage-pill.is-active {
+  color: #1c1205;
+  background: linear-gradient(135deg, #fde68a, #d4a853);
+  border-color: transparent;
+}
+.stage-pill.is-done {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
 .board-wrap {
   position: relative;
   border-radius: 26px;

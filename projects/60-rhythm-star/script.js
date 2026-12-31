@@ -1,6 +1,6 @@
 /* Rhythm Star — Real-Time WebGL2 3D Perspective Concert Stage (Vanilla ES6+)
- * Renders 3D tilted note runway, chrome dividers, spotlight cones, audience glowsticks &
- * descending beveled 3D star gems via Vol6WebGL while preserving Web Audio synth tracks & scoring.
+ * Renders 3D tilted note runway (pattern 2 beat grid), stage truss, volumetric spotlight cones,
+ * speaker towers, torus receptors, crowd lightsticks & beveled 3D star gems via Vol6WebGL.
  * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
 (() => {
@@ -33,6 +33,8 @@
     hudCombo: document.getElementById('hudCombo'),
     hudAcc: document.getElementById('hudAcc'),
     hpFill: document.getElementById('hpFill'),
+    menuBestPill: document.getElementById('menuBestPill'),
+    rankMedal: document.getElementById('rankMedal'),
     startOverlay: document.getElementById('startOverlay'),
     pauseOverlay: document.getElementById('pauseOverlay'),
     endOverlay: document.getElementById('endOverlay'),
@@ -66,6 +68,8 @@
     meshes = {
       quad: G.buildQuadMesh(gl),
       box: G.buildBoxMesh(gl),
+      cone: G.buildCylinderMesh(gl, 16, 0.16, 1.0),
+      torus: G.buildTorusMesh(gl, 22, 10, 1.0, 0.2),
       gem: G.buildGemMesh(gl, 5),
       orb: G.buildSphereMesh(gl, 12, 16)
     };
@@ -82,6 +86,7 @@
       uFresnel: gl.getUniformLocation(prog, 'uFresnel'),
       uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
       uCaustic: gl.getUniformLocation(prog, 'uCaustic'),
+      uPattern: gl.getUniformLocation(prog, 'uPattern'),
       uTime: gl.getUniformLocation(prog, 'uTime'),
       uAlpha: gl.getUniformLocation(prog, 'uAlpha')
     };
@@ -97,10 +102,10 @@
   let bestMap = {};
   try { bestMap = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch { bestMap = {}; }
 
-  const crowd = Array.from({ length: 14 }, (_, i) => ({
-    x: -7 + i * 1.08,
-    z: -14 - (i % 3) * 1.5,
-    phase: i * 0.7,
+  const crowd = Array.from({ length: 16 }, (_, i) => ({
+    x: -6.8 + i * 0.9,
+    z: -16.5 - (i % 3) * 1.2,
+    phase: i * 0.65,
     rgb: LANE_RGB[i % 4]
   }));
 
@@ -168,8 +173,14 @@
   function updateHud() {
     const tr = TRACKS[state.trackIdx];
     const acc = state.totalJudged === 0 ? 100 : Math.round((state.totalWeight / state.totalJudged) * 100);
-    els.hudScore.textContent = String(state.score);
-    els.hudBest.textContent = String(bestMap[tr.id] || 0);
+    if (studio) {
+      studio.animateCounter(els.hudScore, state.score);
+      studio.animateCounter(els.hudBest, bestMap[tr.id] || 0);
+    } else {
+      els.hudScore.textContent = String(state.score);
+      els.hudBest.textContent = String(bestMap[tr.id] || 0);
+    }
+    if (els.menuBestPill) els.menuBestPill.textContent = `🏆 Best (${tr.name}): ${bestMap[tr.id] || 0}`;
     els.hudCombo.textContent = `${state.combo}×${state.combo >= 12 ? ' 🔥' : ''}`;
     els.hudAcc.textContent = `${acc}%`;
     els.hpFill.style.width = `${Math.max(0, state.hp)}%`;
@@ -232,11 +243,12 @@
     state.ended = true; state.paused = true;
     els.endOverlay.hidden = false;
     const acc = state.totalJudged === 0 ? 100 : Math.round((state.totalWeight / state.totalJudged) * 100);
-    const rank = acc >= 92 ? 'S-Rank' : acc >= 80 ? 'A-Rank' : acc >= 65 ? 'B-Rank' : 'C-Rank';
+    const rankChar = acc >= 92 ? 'S' : acc >= 80 ? 'A' : acc >= 65 ? 'B' : 'C';
+    if (els.rankMedal) els.rankMedal.textContent = won ? rankChar : '×';
 
     if (won) {
       els.endBadge.textContent = 'Concert Clear!';
-      els.endTitle.textContent = `Idol Encore ${rank}!`;
+      els.endTitle.textContent = `Idol Encore ${rankChar}-Rank!`;
       els.endBody.textContent = `You conquered "${TRACKS[state.trackIdx].name}" under 3D arena spotlights!`;
       playSynth(523.25, 0.25, 'triangle', 0.09);
       if (studio) studio.burstConfetti();
@@ -287,7 +299,7 @@
     if (state.songTime >= state.durationSec) finishConcert(true);
   }
 
-  function drawMesh(mesh, m, col, acc, spec = 0.75, fres = 0.45, em = 0.1, caust = 0.0, alpha = 1.0) {
+  function drawMesh(mesh, m, col, acc, spec = 0.75, fres = 0.45, em = 0.1, caust = 0.0, alpha = 1.0, pattern = 0.0) {
     gl.uniformMatrix4fv(uLoc.uModel, false, m);
     gl.uniform3fv(uLoc.uColor, col);
     gl.uniform3fv(uLoc.uAccent, acc);
@@ -295,6 +307,7 @@
     gl.uniform1f(uLoc.uFresnel, fres);
     gl.uniform1f(uLoc.uEmissive, em);
     gl.uniform1f(uLoc.uCaustic, caust);
+    if (uLoc.uPattern) gl.uniform1f(uLoc.uPattern, pattern);
     gl.uniform1f(uLoc.uAlpha, alpha);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
@@ -310,38 +323,65 @@
     gl.viewport(0, 0, cw, ch);
 
     const fever = state.combo >= 12;
-    gl.clearColor(fever ? 0.12 : 0.05, 0.04, fever ? 0.24 : 0.14, 1);
+    gl.clearColor(fever ? 0.11 : 0.04, 0.03, fever ? 0.22 : 0.12, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
 
     const proj = G.mat4Perspective((50 * Math.PI) / 180, cw / Math.max(1, ch), 0.1, 80);
-    // Perspective camera raised above highway so strike zone (z = +0.4) sits clearly inside lower frame
     const view = G.mat4Transform(0, -1.55, -5.4, 1, 1, 1, 0.36, 0, 0);
     gl.uniformMatrix4fv(uLoc.uProj, false, proj);
     gl.uniformMatrix4fv(uLoc.uView, false, view);
     gl.uniform3f(uLoc.uCamPos, 0, 3.0, 5.4);
     gl.uniform3f(uLoc.uLightDir, Math.sin(nowSec) * 0.4, 0.9, 0.45);
-    gl.uniform3f(uLoc.uFogColor, fever ? 0.12 : 0.05, 0.04, fever ? 0.24 : 0.14);
+    gl.uniform3f(uLoc.uFogColor, fever ? 0.11 : 0.04, 0.03, fever ? 0.22 : 0.12);
     gl.uniform1f(uLoc.uTime, nowSec * 2.5);
 
-    // 1. Perspective 3D Concert Runway Deck
-    drawMesh(meshes.quad, G.mat4Transform(0, -0.05, -7.8, 2.9, 1, 10.6), [0.10, 0.09, 0.22], fever ? [0.95, 0.35, 0.72] : [0.45, 0.35, 0.92], 0.85, 0.35, 0.05, 0.22, 1.0);
+    // 1. Perspective 3D Concert Runway Deck (pattern 2.0 = beat-synced concert scanline grid)
+    drawMesh(
+      meshes.quad,
+      G.mat4Transform(0, -0.05, -7.8, 2.9, 1, 10.6),
+      [0.08, 0.07, 0.18], fever ? [0.98, 0.38, 0.76] : [0.38, 0.65, 0.98],
+      0.85, 0.32, 0.06, 0.65, 1.0, 2.0
+    );
 
-    // 2. Chrome Lane Divider Rails
+    // 2. Chrome Lane Divider Rails & Side Curbs
     for (let i = 0; i < 5; i++) {
       const rx = (i - 2) * 1.35;
-      drawMesh(meshes.box, G.mat4Transform(rx, 0.0, -7.8, 0.035, 0.04, 10.6), [0.65, 0.7, 0.88], [0.85, 0.9, 1.0], 1.0, 0.4, 0.12);
+      drawMesh(meshes.box, G.mat4Transform(rx, 0.0, -7.8, 0.035, 0.04, 10.6), [0.68, 0.74, 0.92], [0.85, 0.92, 1.0], 1.0, 0.4, 0.15);
     }
 
-    // 3. Stage Backdrop Spotlight Beams + Audience Glowsticks
-    crowd.forEach(c => {
-      const bounce = Math.abs(Math.sin(nowSec * 5 + c.phase)) * 0.35;
-      drawMesh(meshes.orb, G.mat4Transform(c.x, 0.35 + bounce, c.z, 0.14, 0.26, 0.14), c.rgb, c.rgb, 0.5, 0.6, 0.55);
+    // 3. Overhead Metallic Stage Truss & Side Equalizer Speaker Towers
+    drawMesh(meshes.box, G.mat4Transform(0, 4.4, -15.5, 5.8, 0.16, 0.18), [0.35, 0.38, 0.48], [0.8, 0.85, 1], 0.9, 0.3, 0.06);
+    drawMesh(meshes.box, G.mat4Transform(-4.6, 2.1, -15.5, 0.22, 2.4, 0.22), [0.28, 0.30, 0.40], [0.7, 0.8, 1], 0.8, 0.3, 0.05);
+    drawMesh(meshes.box, G.mat4Transform(4.6, 2.1, -15.5, 0.22, 2.4, 0.22), [0.28, 0.30, 0.40], [0.7, 0.8, 1], 0.8, 0.3, 0.05);
+
+    const beatPulse = 0.2 + 0.15 * Math.abs(Math.sin(nowSec * 4.5));
+    [-3.65, 3.65].forEach((sx, si) => {
+      drawMesh(meshes.box, G.mat4Transform(sx, 0.9, -12.0, 0.42, 0.95, 0.42), [0.14, 0.15, 0.24], LANE_RGB[si === 0 ? 0 : 1], 0.7, 0.5, 0.08);
+      drawMesh(meshes.torus, G.mat4Transform(sx, 1.15, -11.55, 0.24, 0.24, 0.24, Math.PI / 2, 0, 0), LANE_RGB[si === 0 ? 0 : 1], [1, 1, 1], 0.9, 0.6, beatPulse);
+      drawMesh(meshes.torus, G.mat4Transform(sx, 0.55, -11.55, 0.26, 0.26, 0.26, Math.PI / 2, 0, 0), LANE_RGB[si === 0 ? 3 : 2], [1, 1, 1], 0.9, 0.6, beatPulse);
     });
 
-    // 4. Hit Receptor Bar & 3D Target Pads (z = +0.4)
+    // 4. Sweeping Volumetric Spotlight Cones from Truss
+    if (!studio || studio.getQuality() !== 'low') {
+      for (let s = 0; s < 3; s++) {
+        const bx = -2.6 + s * 2.6;
+        const swing = Math.sin(nowSec * 1.4 + s * 1.5) * 0.35;
+        const spotCol = fever ? LANE_RGB[(s + 3) % 4] : LANE_RGB[s];
+        drawMesh(meshes.cone, G.mat4Transform(bx + swing * 1.2, 2.2, -13.5, 1.4, 2.6, 0.9, 0.15, 0, swing), spotCol, spotCol, 0.0, 0.1, 0.65, 0.0, fever ? 0.14 : 0.08);
+      }
+    }
+
+    // 5. Audience Silhouettes & Waving Glowsticks
+    crowd.forEach(c => {
+      const bounce = Math.abs(Math.sin(nowSec * 5 + c.phase)) * 0.32;
+      drawMesh(meshes.orb, G.mat4Transform(c.x, -0.1, c.z, 0.28, 0.34, 0.22), [0.06, 0.06, 0.12], [0.2, 0.2, 0.35], 0.2, 0.3, 0.02);
+      drawMesh(meshes.orb, G.mat4Transform(c.x + 0.14, 0.42 + bounce, c.z, 0.09, 0.24, 0.09), c.rgb, c.rgb, 0.5, 0.6, 0.72);
+    });
+
+    // 6. Hit Receptor Bar & Illuminated 3D Torus Target Rings (z = +0.4)
     const HIT_Z = 0.4;
-    drawMesh(meshes.box, G.mat4Transform(0, 0.03, HIT_Z, 2.8, 0.035, 0.13), [0.85, 0.88, 1.0], [0.9, 0.95, 1], 0.9, 0.4, 0.2, 0, 0.75);
+    drawMesh(meshes.box, G.mat4Transform(0, 0.03, HIT_Z, 2.8, 0.03, 0.12), [0.85, 0.88, 1.0], [0.9, 0.95, 1], 0.9, 0.4, 0.2, 0, 0.75);
 
     for (let l = 0; l < 4; l++) {
       const lx = (l - 1.5) * 1.35;
@@ -349,12 +389,13 @@
       const baseRgb = LANE_RGB[l];
       const accRgb = baseRgb.map(v => Math.min(1, v * 1.15 + 0.12));
       if (fl > 0) {
-        drawMesh(meshes.quad, G.mat4Transform(lx, 0.01, -7.2, 0.62, 1, 9.6), baseRgb, accRgb, 0.5, 0.3, 0.35, 0, fl * 2.2);
+        drawMesh(meshes.quad, G.mat4Transform(lx, 0.01, -7.2, 0.62, 1, 9.6), baseRgb, accRgb, 0.5, 0.3, 0.42, 0, fl * 2.2);
       }
-      drawMesh(meshes.orb, G.mat4Transform(lx, 0.11 + fl * 0.45, HIT_Z, 0.44, 0.12, 0.44), baseRgb, accRgb, 0.9, 0.45, 0.25 + fl * 1.6);
+      drawMesh(meshes.torus, G.mat4Transform(lx, 0.11 + fl * 0.35, HIT_Z, 0.42, 0.34, 0.42), baseRgb, accRgb, 0.95, 0.5, 0.32 + fl * 1.8);
+      drawMesh(meshes.orb, G.mat4Transform(lx, 0.09 + fl * 0.35, HIT_Z, 0.26, 0.08, 0.26), baseRgb, [1, 1, 1], 0.9, 0.4, 0.2 + fl * 1.4, 0, 0.85);
     }
 
-    // 5. Descending 3D Beveled Star Gems (tinted specular so chromatic facets stay saturated)
+    // 7. Descending 3D Beveled Star Gems
     state.notes.forEach(n => {
       if (n.hit || n.missed) return;
       const dt = n.time - state.songTime;
@@ -366,11 +407,11 @@
       drawMesh(
         meshes.gem,
         G.mat4Transform(lx, 0.38, z, 0.48, 0.48, 0.48, -0.36, nowSec * 2.8 + n.beat, 0),
-        baseRgb, rimRgb, 0.95, 0.42, 0.18
+        baseRgb, rimRgb, 0.95, 0.42, 0.2
       );
     });
 
-    // 6. Hit Spark Shards
+    // 8. Hit Spark Shards
     state.sparks.forEach(s => {
       drawMesh(meshes.gem, G.mat4Transform(s.x, s.y, HIT_Z, 0.14, 0.14, 0.14, nowSec * 7, 0, 0), s.rgb, s.rgb, 0.9, 0.5, 0.5, 0, Math.max(0, s.life * 1.5));
     });
@@ -395,6 +436,7 @@
 
   studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 60, slug: '60-rhythm-star', title: 'Rhythm Star 3D',
+    backend: 'webgl2-3d',
     backendLabel: 'WebGL2 3D Stage',
     controlsHint: 'Hit notes with D, F, J, K or Tap Lane Pads · Space Pause · R Restart · M Mute'
   }) : null;

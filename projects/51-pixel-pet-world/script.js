@@ -17,7 +17,7 @@
   ];
 
   const SPECIES = {
-    cat: { label: 'Mochi Cat', light: '#fff1f7', mid: '#f8bdd6', dark: '#c9789d', ear: '#f472b6', cheek: '#fb7185' },
+    cat: { label: 'Mochi Cat', light: '#fff2f7', mid: '#f8bdd6', dark: '#c9789d', ear: '#f472b6', cheek: '#fb7185' },
     bunny: { label: 'Silver Bunny', light: '#f4f8ff', mid: '#c7dbf6', dark: '#83a4d4', ear: '#93c5fd', cheek: '#f9a8d4' },
     dino: { label: 'Moss Dino', light: '#ecfdf5', mid: '#9ae6b4', dark: '#48bb78', ear: '#f6ad55', cheek: '#fbd38d' }
   };
@@ -46,7 +46,6 @@
   let state = loadState();
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
   let selectedSpecies = state.species || 'cat';
-  let tickTimer = null;
   let miniTimerId = null;
   let miniSpawnId = null;
   let miniSec = 0;
@@ -94,68 +93,81 @@
     num: 51,
     slug: '51-pixel-pet-world',
     title: 'Pixel Pet World',
+    backend: 'svg-2.5d',
     backendLabel: '2.5D Cozy Studio',
     controlsHint: 'Keys: 1 Feed · 2 Star Catch · 3 Bath · 4 Nap · Space Pet · P Pause · M Mute'
   }) : null;
 
-  function renderPetSvg() {
-    const sp = SPECIES[state.species] || SPECIES.cat;
-    const moodSad = state.hunger < 25 || state.happiness < 25 || state.cleanliness < 25;
-    const eyes = state.sleeping
-      ? '<path d="M63 82 Q72 89 81 82 M99 82 Q108 89 117 82" fill="none" stroke="#2d2038" stroke-width="4" stroke-linecap="round"/>'
+  function buildPetIllustration(speciesId, levelVal, sleeping, moodSad) {
+    const sp = SPECIES[speciesId] || SPECIES.cat;
+    const eyes = sleeping
+      ? '<path d="M62 82 Q72 89 82 82 M98 82 Q108 89 118 82" fill="none" stroke="#2d2038" stroke-width="4" stroke-linecap="round"/><path d="M84 96 Q90 100 96 96" fill="none" stroke="#2d2038" stroke-width="2.6" stroke-linecap="round"/>'
       : moodSad
         ? '<circle cx="72" cy="82" r="5.5" fill="#2d2038"/><circle cx="108" cy="82" r="5.5" fill="#2d2038"/><path d="M81 104 Q90 97 99 104" fill="none" stroke="#2d2038" stroke-width="3.5" stroke-linecap="round"/>'
-        : '<ellipse cx="72" cy="81" rx="6.5" ry="7.5" fill="#23192d"/><circle cx="74" cy="78" r="2.4" fill="#fff"/><circle cx="70" cy="84" r="1.2" fill="rgba(255,255,255,0.7)"/><ellipse cx="108" cy="81" rx="6.5" ry="7.5" fill="#23192d"/><circle cx="110" cy="78" r="2.4" fill="#fff"/><circle cx="106" cy="84" r="1.2" fill="rgba(255,255,255,0.7)"/><path d="M82 97 Q90 105 98 97" fill="none" stroke="#2d2038" stroke-width="3.2" stroke-linecap="round"/>';
+        : '<ellipse cx="72" cy="81" rx="7" ry="8.2" fill="#20162b"/><circle cx="74.5" cy="77.5" r="2.7" fill="#fff"/><circle cx="70" cy="84" r="1.4" fill="rgba(255,255,255,0.75)"/><ellipse cx="108" cy="81" rx="7" ry="8.2" fill="#20162b"/><circle cx="110.5" cy="77.5" r="2.7" fill="#fff"/><circle cx="106" cy="84" r="1.4" fill="rgba(255,255,255,0.75)"/><ellipse cx="90" cy="90" rx="3.2" ry="2.2" fill="#eb6d92"/><path d="M82 96 Q90 104 98 96" fill="none" stroke="#2d2038" stroke-width="3" stroke-linecap="round"/>';
+
+    const tail = speciesId === 'bunny'
+      ? '<circle cx="138" cy="126" r="12" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="2.8"/>'
+      : speciesId === 'dino'
+        ? '<path d="M134 118 Q162 108 156 132 Q146 142 130 132 Z" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="2.8"/>'
+        : '<path d="M136 124 Q166 102 154 78" fill="none" stroke="url(#furGrad)" stroke-width="11" stroke-linecap="round"/><path d="M136 124 Q166 102 154 78" fill="none" stroke="#3c2a42" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>';
 
     let ears = '';
-    if (state.species === 'bunny') {
+    if (speciesId === 'bunny') {
       ears = `
         <ellipse cx="64" cy="36" rx="14" ry="30" transform="rotate(-10 64 36)" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
         <ellipse cx="64" cy="38" rx="7" ry="19" transform="rotate(-10 64 38)" fill="${sp.ear}" opacity="0.82"/>
         <ellipse cx="116" cy="36" rx="14" ry="30" transform="rotate(10 116 36)" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
         <ellipse cx="116" cy="38" rx="7" ry="19" transform="rotate(10 116 38)" fill="${sp.ear}" opacity="0.82"/>
       `;
-    } else if (state.species === 'dino') {
+    } else if (speciesId === 'dino') {
       ears = `
-        <polygon points="78,42 90,20 102,42" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
-        <polygon points="58,52 65,31 76,45" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
-        <polygon points="104,45 115,31 122,52" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+        <polygon points="78,42 90,18 102,42" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+        <polygon points="58,52 65,30 76,45" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
+        <polygon points="104,45 115,30 122,52" fill="${sp.ear}" stroke="#3c2a42" stroke-width="2.8"/>
       `;
     } else {
       ears = `
-        <polygon points="44,68 50,30 78,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
-        <polygon points="52,62 55,39 71,52" fill="${sp.ear}" opacity="0.82"/>
-        <polygon points="136,68 130,30 102,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
-        <polygon points="128,62 125,39 109,52" fill="${sp.ear}" opacity="0.82"/>
+        <polygon points="44,68 50,28 78,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <polygon points="52,62 55,39 71,52" fill="${sp.ear}" opacity="0.85"/>
+        <polygon points="136,68 130,28 102,52" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+        <polygon points="128,62 125,39 109,52" fill="${sp.ear}" opacity="0.85"/>
       `;
     }
-    const crown = state.level >= 5
-      ? '<polygon points="70,40 78,19 90,31 102,19 110,40" fill="url(#goldGrad)" stroke="#5b3a08" stroke-width="2.5"/>'
+    const collar = levelVal >= 2
+      ? '<path d="M54 128 Q90 138 126 128" fill="none" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/><circle cx="90" cy="136" r="6" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.6"/>'
+      : '';
+    const crown = levelVal >= 5
+      ? '<polygon points="68,40 76,17 90,30 104,17 112,40" fill="url(#goldGrad)" stroke="#5b3a08" stroke-width="2.5"/><circle cx="90" cy="31" r="3.5" fill="#f43f5e"/>'
       : '';
 
-    $('#petSvg').innerHTML = `
+    return `
       <defs>
-        <radialGradient id="furGrad" cx="38%" cy="30%" r="68%">
+        <radialGradient id="furGrad" cx="38%" cy="28%" r="70%">
           <stop offset="0%" stop-color="${sp.light}"/>
-          <stop offset="58%" stop-color="${sp.mid}"/>
+          <stop offset="56%" stop-color="${sp.mid}"/>
           <stop offset="100%" stop-color="${sp.dark}"/>
         </radialGradient>
         <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fef08a"/>
-          <stop offset="100%" stop-color="#d97706"/>
+          <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/>
         </linearGradient>
       </defs>
-      <ellipse cx="90" cy="154" rx="50" ry="11" fill="rgba(20, 12, 6, 0.28)"/>
-      ${ears}${crown}
+      <ellipse cx="90" cy="154" rx="52" ry="11" fill="rgba(20, 12, 6, 0.3)"/>
+      ${tail}${ears}${crown}
       <rect x="38" y="46" width="104" height="94" rx="46" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3.2"/>
-      <ellipse cx="90" cy="108" rx="34" ry="24" fill="rgba(255,255,255,0.45)"/>
-      <path d="M54 62 Q76 50 104 54" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="58" cy="94" rx="9" ry="5.5" fill="${sp.cheek}" opacity="0.72"/>
-      <ellipse cx="122" cy="94" rx="9" ry="5.5" fill="${sp.cheek}" opacity="0.72"/>
-      ${eyes}
-      <ellipse cx="64" cy="138" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
-      <ellipse cx="116" cy="138" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+      <ellipse cx="90" cy="110" rx="34" ry="23" fill="rgba(255,255,255,0.48)"/>
+      <path d="M54 61 Q76 49 106 53" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="56" cy="94" rx="9.5" ry="5.8" fill="${sp.cheek}" opacity="0.72"/>
+      <ellipse cx="124" cy="94" rx="9.5" ry="5.8" fill="${sp.cheek}" opacity="0.72"/>
+      ${eyes}${collar}
+      <ellipse cx="64" cy="139" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
+      <ellipse cx="116" cy="139" rx="13" ry="9" fill="url(#furGrad)" stroke="#3c2a42" stroke-width="3"/>
     `;
+  }
+
+  function renderPetSvg() {
+    const moodSad = state.hunger < 25 || state.happiness < 25 || state.cleanliness < 25;
+    $('#petSvg').innerHTML = buildPetIllustration(state.species, state.level, state.sleeping, moodSad);
     $('#petSprite').classList.toggle('is-sleeping', state.sleeping);
     $('#petZzz').hidden = !state.sleeping;
     $('#petViewport').classList.toggle('is-night', state.sleeping);
@@ -202,9 +214,15 @@
     const lvInfo = LEVELS[Math.min(4, state.level - 1)];
     $('#hudName').textContent = state.name;
     $('#hudLevel').textContent = `${state.level} · ${lvInfo.title}`;
-    $('#hudCoins').textContent = String(state.coins);
-    $('#hudScore').textContent = String(state.score);
-    $('#hudBest').textContent = String(Math.max(best, state.score));
+    if (studio) {
+      studio.animateCounter($('#hudCoins'), state.coins);
+      studio.animateCounter($('#hudScore'), state.score);
+      studio.animateCounter($('#hudBest'), Math.max(best, state.score));
+    } else {
+      $('#hudCoins').textContent = String(state.coins);
+      $('#hudScore').textContent = String(state.score);
+      $('#hudBest').textContent = String(Math.max(best, state.score));
+    }
 
     $('#valHunger').textContent = `${state.hunger}%`;
     $('#barHunger').style.width = `${state.hunger}%`;
@@ -227,12 +245,15 @@
     const ov = $('#stageOverlay');
     ov.hidden = false;
     const hasSavedRun = state.started && !state.gameOver && (state.score > 0 || state.xp > 0 || state.level > 1);
+    const bestVal = Math.max(best, state.score);
     $('#overlayContent').innerHTML = `
       <div class="v6-menu-hero">
+        <div class="v6-menu-emblem"><svg id="menuPetPreview" viewBox="0 0 180 180" aria-hidden="true">${buildPetIllustration(selectedSpecies, 2, false, false)}</svg></div>
         <span class="v6-menu-kicker">Volume 6 · 2.5D Pet Sanctuary</span>
-        <h2>Pixel Pet World</h2>
+        <h2 class="v6-menu-title">Pixel Pet World</h2>
       </div>
-      <p>Adopt a companion in a sunlit timber studio. Nurture Hunger, Joy, Energy &amp; Hygiene up to Level 5 Royal Companion! Best Score: <strong>${Math.max(best, state.score)}</strong></p>
+      <p>Adopt a companion in a sunlit timber studio. Nurture Hunger, Joy, Energy &amp; Hygiene up to Level 5 Royal Companion!</p>
+      <div class="v6-menu-stats"><span class="v6-best-pill">🏆 Best Score: ${bestVal}</span></div>
       <div class="species-grid">
         ${Object.entries(SPECIES).map(([id, sp]) => `
           <button type="button" class="species-btn ${selectedSpecies === id ? 'is-active' : ''}" data-pick-species="${id}">${sp.label}</button>
@@ -241,7 +262,12 @@
       <input class="name-input" id="petNameInput" type="text" maxlength="16" value="${state.name}" placeholder="Companion name (e.g. Mochi)">
       <div class="v6-menu-actions" style="flex-direction:column;gap:8px;width:100%">
         ${hasSavedRun ? `<button class="v6-continue-btn" id="continueSavedPetBtn" type="button" style="width:100%">Continue with ${state.name} (Lv ${state.level}) →</button>` : ''}
-        <button class="pill-btn pill-btn--accent" id="startAdoptBtn" type="button" style="width:100%;min-height:42px">${hasSavedRun ? 'Adopt Fresh Companion ★' : 'Start Adventure ★'}</button>
+        <button class="pill-btn pill-btn--accent v6-play-pulse" id="startAdoptBtn" type="button" style="width:100%;min-height:42px">${hasSavedRun ? 'Adopt Fresh Companion ★' : 'Start Adventure ★'}</button>
+      </div>
+      <div class="v6-menu-utils">
+        <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+        <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="${muted}">${muted ? '🔇 Sound: Off' : '🔊 Sound: On'}</button>
+        <button type="button" class="v6-util-btn" id="menuHelpTrigger">❓ How to Play</button>
       </div>
       <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
     `;
@@ -249,8 +275,11 @@
       btn.addEventListener('click', () => {
         selectedSpecies = btn.dataset.pickSpecies;
         $('#overlayContent').querySelectorAll('[data-pick-species]').forEach(b => b.classList.toggle('is-active', b === btn));
+        const preview = $('#menuPetPreview');
+        if (preview) preview.innerHTML = buildPetIllustration(selectedSpecies, 2, false, false);
       });
     });
+    $('#menuHelpTrigger')?.addEventListener('click', showHelpOverlay);
     $('#continueSavedPetBtn')?.addEventListener('click', () => {
       state.paused = false;
       ov.hidden = true;
@@ -519,7 +548,7 @@
     else if (e.key === ' ') { e.preventDefault(); $('#petSprite').click(); }
   });
 
-  tickTimer = setInterval(() => {
+  const tickTimer = setInterval(() => {
     if (!state.started || state.paused || state.gameOver) return;
     if (state.sleeping) {
       state.energy = clamp(state.energy + 4);
@@ -541,6 +570,7 @@
     renderHud();
   }, 3000);
 
+  window.addEventListener('beforeunload', () => clearInterval(tickTimer));
   renderHud();
   showStartOverlay();
 })();

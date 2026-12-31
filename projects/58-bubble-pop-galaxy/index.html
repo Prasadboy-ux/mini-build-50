@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bubble Pop Galaxy — True WebGL2 3D refractive glass-sphere hex shooter with Fresnel nebula spheres, metallic cannon & persistent high scores.">
+  <meta name="description" content="Bubble Pop Galaxy — True WebGL2 3D refractive glass-sphere hex shooter with ringed cosmic planet, nebula backdrop, metallic turret & persistent high scores.">
   <title>58 · Bubble Pop Galaxy — WebGL2 3D Arcade · MiniBuild_60</title>
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
@@ -37,14 +37,33 @@
         <canvas id="galaxyCanvas" width="520" height="620" aria-label="WebGL2 3D bubble shooter game"></canvas>
 
         <div class="overlay-card" id="startOverlay">
-          <div class="overlay-badge">Volume 6 · WebGL2 3D Spheres</div>
-          <h2>Bubble Pop Galaxy 3D</h2>
-          <p>Fire Fresnel-lit 3D crystal orbs, bounce shots off the orbital walls, chain 3+ cluster shatters &amp; clear all 3 star sectors.</p>
+          <div class="v6-menu-hero">
+            <div class="v6-menu-emblem">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <radialGradient id="orbEm1" cx="32%" cy="28%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
+                  <radialGradient id="orbEm2" cx="32%" cy="28%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#f472b6"/><stop offset="100%" stop-color="#9d174d"/></radialGradient>
+                </defs>
+                <circle cx="24" cy="28" r="12" fill="url(#orbEm1)"/><circle cx="42" cy="28" r="12" fill="url(#orbEm2)"/>
+                <circle cx="33" cy="43" r="12" fill="#34d399"/><circle cx="29" cy="39" r="3" fill="#fff" opacity="0.75"/>
+              </svg>
+            </div>
+            <div class="overlay-badge">Volume 6 · WebGL2 3D Spheres</div>
+            <h2 class="v6-menu-title">Bubble Pop Galaxy 3D</h2>
+          </div>
+          <p>Fire Fresnel-lit 3D crystal orbs across a ringed nebula void, bounce shots off orbital walls &amp; chain gravity drop cascades!</p>
+          <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestPill">🏆 Best Score: 0</span></div>
           <ul class="instruction-list">
             <li><strong>Gravity Drops:</strong> Disconnecting floating orb clusters triggers double bonus cascades!</li>
             <li><strong>Controls:</strong> Move &amp; Click/Tap to fire · <kbd>←</kbd>/<kbd>→</kbd> Aim · <kbd>Space</kbd> Shoot · <kbd>Q</kbd> Swap · <kbd>P</kbd> Pause.</li>
           </ul>
-          <button type="button" class="cta-btn" id="btnOverlayStart">Launch Cannon ★</button>
+          <div class="v6-menu-actions">
+            <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Launch Cannon ★</button>
+          </div>
+          <div class="v6-menu-utils">
+            <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+            <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
+          </div>
           <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
         </div>
 

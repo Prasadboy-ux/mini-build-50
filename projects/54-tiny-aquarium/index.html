@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tiny Aquarium — Real-time WebGL2 3D aquarium sanctuary with caustic seabed lighting, articulated 3D sea life, Pearl shop & lighting themes.">
+  <meta name="description" content="Tiny Aquarium — Real-time WebGL2 3D aquarium sanctuary with contoured caustic seabed, multi-segment kelp, volumetric sunbeams, 3D fish & Pearl shop.">
   <title>54 · Tiny Aquarium — WebGL2 3D Sanctuary · MiniBuild_60</title>
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
@@ -50,18 +50,36 @@
 
         <div class="canvas-frame" id="canvasFrame">
           <canvas id="aquariumCanvas" width="880" height="540" aria-label="Interactive WebGL2 3D aquarium canvas"></canvas>
+          <div class="tank-glass-glare" aria-hidden="true"></div>
           <div class="stage-toast" id="stageToast" role="status" aria-live="polite" hidden></div>
 
           <div class="overlay-card" id="startOverlay">
-            <div class="overlay-badge">Volume 6 · WebGL2 3D Reef</div>
-            <h2>Tiny Aquarium 3D</h2>
-            <p>Explore a lit 3D coral chamber with animated seabed caustics, steering 3D fish, bubble physics &amp; Pearl economy.</p>
+            <div class="v6-menu-hero">
+              <div class="v6-menu-emblem">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <defs><radialGradient id="fishEm" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#f97316"/></radialGradient></defs>
+                  <polygon points="10,20 22,32 10,44" fill="#fbbf24"/>
+                  <ellipse cx="35" cy="32" rx="18" ry="12" fill="url(#fishEm)"/>
+                  <circle cx="43" cy="29" r="2.6" fill="#0f172a"/><circle cx="44" cy="28" r="1" fill="#fff"/>
+                  <circle cx="53" cy="18" r="3" fill="#bae6fd" opacity="0.8"/><circle cx="49" cy="11" r="2" fill="#e0f2fe" opacity="0.7"/>
+                </svg>
+              </div>
+              <div class="overlay-badge">Volume 6 · WebGL2 3D Reef</div>
+              <h2 class="v6-menu-title">Tiny Aquarium 3D</h2>
+            </div>
+            <p>Explore a sculpted 3D coral chamber with real-time seabed caustics, swaying kelp, sunbeams, 3D fish &amp; Pearl economy.</p>
+            <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestPill">🏆 Best Score: 0</span></div>
             <ul class="instruction-list">
               <li><strong>Win Goal:</strong> Reach <strong>Tank Rank Lv 5</strong> (1,200 Score &amp; 4+ unique species).</li>
-              <li><strong>Controls:</strong> Click/Tap tank with active tool or press <kbd>F</kbd> Feed · <kbd>C</kbd> Clean · <kbd>T</kbd> Bubbles · <kbd>P</kbd> Pet · <kbd>Space</kbd> Pause.</li>
+              <li><strong>Controls:</strong> Tap tank or <kbd>F</kbd> Feed · <kbd>C</kbd> Clean · <kbd>T</kbd> Bubbles · <kbd>P</kbd> Pet · <kbd>Space</kbd> Pause.</li>
             </ul>
-            <div class="overlay-actions">
-              <button type="button" class="cta-btn" id="btnOverlayStart">Dive Into 3D Reef ★</button>
+            <div class="v6-menu-actions">
+              <button type="button" class="v6-continue-btn" id="btnMenuContinue" hidden>Continue Reef →</button>
+              <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Dive Into 3D Reef ★</button>
+            </div>
+            <div class="v6-menu-utils">
+              <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+              <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
             </div>
             <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
           </div>
@@ -69,7 +87,7 @@
           <div class="overlay-card" id="pauseOverlay" hidden>
             <div class="overlay-badge">Paused</div>
             <h2>Sanctuary Paused</h2>
-            <p>Water currents and your fish are resting cleanly.</p>
+            <p>Water currents and your 3D fish are resting cleanly.</p>
             <div class="overlay-actions">
               <button type="button" class="cta-btn" id="btnResume">Resume Dive</button>
               <button type="button" class="pill-btn" id="btnPauseRestart">New Reef</button>

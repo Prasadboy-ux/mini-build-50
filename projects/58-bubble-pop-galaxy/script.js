@@ -1,6 +1,6 @@
 /* Bubble Pop Galaxy — Real-Time WebGL2 3D Crystal Orb Shooter (Vanilla ES6+)
- * Renders 3D Fresnel glass spheres, metallic cannon turret, cosmic asteroids & exploding crystal shards
- * via Vol6WebGL while preserving hex-grid matching, cascade drops & localStorage best score.
+ * Renders 3D Fresnel glass spheres, ringed cosmic planet, nebula backdrop, metallic cannon turret,
+ * & exploding crystal shards via Vol6WebGL while preserving hex-grid matching & cascade drops.
  * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
 (() => {
@@ -31,6 +31,7 @@
     hudScore: document.getElementById('hudScore'),
     hudBest: document.getElementById('hudBest'),
     hudRemain: document.getElementById('hudRemain'),
+    menuBestPill: document.getElementById('menuBestPill'),
     startOverlay: document.getElementById('startOverlay'),
     pauseOverlay: document.getElementById('pauseOverlay'),
     endOverlay: document.getElementById('endOverlay'),
@@ -67,6 +68,8 @@
     meshes = {
       sphere: G.buildSphereMesh(gl, 12, 16),
       dotSphere: G.buildSphereMesh(gl, 7, 10),
+      cylinder: G.buildCylinderMesh(gl, 14, 0.85, 1.0),
+      torus: G.buildTorusMesh(gl, 22, 10, 1.0, 0.14),
       box: G.buildBoxMesh(gl),
       shard: G.buildGemMesh(gl, 4)
     };
@@ -83,6 +86,7 @@
       uFresnel: gl.getUniformLocation(prog, 'uFresnel'),
       uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
       uCaustic: gl.getUniformLocation(prog, 'uCaustic'),
+      uPattern: gl.getUniformLocation(prog, 'uPattern'),
       uTime: gl.getUniformLocation(prog, 'uTime'),
       uAlpha: gl.getUniformLocation(prog, 'uAlpha')
     };
@@ -96,11 +100,11 @@
   let rafId = null;
   let lastTs = 0;
 
-  const stars = Array.from({ length: 28 }, () => ({
-    x: (Math.random() - 0.5) * 18,
-    y: (Math.random() - 0.5) * 20,
-    z: -4 - Math.random() * 14,
-    s: 0.04 + Math.random() * 0.06
+  const stars = Array.from({ length: 42 }, () => ({
+    x: (Math.random() - 0.5) * 20,
+    y: (Math.random() - 0.5) * 22,
+    z: -4 - Math.random() * 16,
+    s: 0.035 + Math.random() * 0.06
   }));
 
   const state = {
@@ -175,8 +179,14 @@
 
   function updateHud() {
     els.hudLevel.textContent = `${state.level} / 3`;
-    els.hudScore.textContent = String(state.score);
-    els.hudBest.textContent = String(state.bestScore);
+    if (studio) {
+      studio.animateCounter(els.hudScore, state.score);
+      studio.animateCounter(els.hudBest, state.bestScore);
+    } else {
+      els.hudScore.textContent = String(state.score);
+      els.hudBest.textContent = String(state.bestScore);
+    }
+    if (els.menuBestPill) els.menuBestPill.textContent = `🏆 Best Score: ${state.bestScore}`;
     els.hudRemain.textContent = String(countRemaining());
     els.btnStartPause.textContent = !state.started ? 'Start' : state.paused ? 'Resume' : 'Pause';
   }
@@ -352,14 +362,15 @@
   function wx(x) { return (x - W / 2) / 56; }
   function wy(y) { return -(y - H / 2) / 56; }
 
-  function drawMesh(mesh, m, col, acc, spec = 0.85, fres = 0.65, em = 0.08, alpha = 1.0) {
+  function drawMesh(mesh, m, col, acc, spec = 0.85, fres = 0.65, em = 0.08, alpha = 1.0, pattern = 0.0, caustic = 0.0) {
     gl.uniformMatrix4fv(uLoc.uModel, false, m);
     gl.uniform3fv(uLoc.uColor, col);
     gl.uniform3fv(uLoc.uAccent, acc);
     gl.uniform1f(uLoc.uSpecular, spec);
     gl.uniform1f(uLoc.uFresnel, fres);
     gl.uniform1f(uLoc.uEmissive, em);
-    gl.uniform1f(uLoc.uCaustic, 0.0);
+    gl.uniform1f(uLoc.uCaustic, caustic);
+    if (uLoc.uPattern) gl.uniform1f(uLoc.uPattern, pattern);
     gl.uniform1f(uLoc.uAlpha, alpha);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
@@ -373,7 +384,7 @@
     const ch = Math.round(els.canvas.clientHeight * dpr) || 620;
     if (els.canvas.width !== cw || els.canvas.height !== ch) { els.canvas.width = cw; els.canvas.height = ch; }
     gl.viewport(0, 0, cw, ch);
-    gl.clearColor(0.05, 0.06, 0.14, 1);
+    gl.clearColor(0.05, 0.05, 0.14, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(prog);
 
@@ -383,18 +394,22 @@
     gl.uniformMatrix4fv(uLoc.uView, false, view);
     gl.uniform3f(uLoc.uCamPos, 0, 0, 13.6);
     gl.uniform3f(uLoc.uLightDir, 0.45, 0.8, 0.65);
-    gl.uniform3f(uLoc.uFogColor, 0.05, 0.06, 0.14);
+    gl.uniform3f(uLoc.uFogColor, 0.05, 0.05, 0.14);
     gl.uniform1f(uLoc.uTime, nowSec);
 
-    // Distant cosmic stars / moons in 3D space
+    // 1. Cosmic Nebula Clouds + Distant 3D Ringed Gas Planet
+    drawMesh(meshes.sphere, G.mat4Transform(3.2, -1.6, -15.0, 2.2, 2.2, 1.2), [0.32, 0.24, 0.62], [0.95, 0.55, 0.85], 0.3, 0.85, 0.18, 0.92, 3.0, 0.4);
+    drawMesh(meshes.torus, G.mat4Transform(3.2, -1.6, -15.0, 3.4, 0.7, 3.4, 0.45, nowSec * 0.1, -0.32), [0.82, 0.68, 0.98], [0.5, 0.85, 1.0], 0.6, 0.6, 0.22, 0.72);
+    drawMesh(meshes.sphere, G.mat4Transform(-3.6, 1.4, -17.0, 3.2, 3.2, 0.6), [0.16, 0.22, 0.48], [0.38, 0.72, 0.98], 0.1, 0.5, 0.24, 0.28, 3.0, 0.6);
+
     stars.forEach((st, i) => {
-      drawMesh(meshes.dotSphere, G.mat4Transform(st.x, st.y, st.z, st.s, st.s, st.s), [0.85, 0.9, 1], [0.6, 0.8, 1], 0.5, 0.8, 0.5 + 0.3 * Math.sin(nowSec * 2 + i));
+      drawMesh(meshes.dotSphere, G.mat4Transform(st.x, st.y, st.z, st.s, st.s, st.s), [0.88, 0.92, 1], [0.65, 0.82, 1], 0.5, 0.8, 0.5 + 0.3 * Math.sin(nowSec * 2 + i));
     });
 
-    // Danger barrier laser rail
-    drawMesh(meshes.box, G.mat4Transform(0, wy(DANGER_Y), 0, 4.7, 0.025, 0.04), [0.98, 0.28, 0.48], [1, 0.6, 0.7], 0.8, 0.7, 0.65, 0.75);
+    // 2. Danger barrier laser rail
+    drawMesh(meshes.box, G.mat4Transform(0, wy(DANGER_Y), 0, 4.7, 0.024, 0.04), [0.98, 0.28, 0.48], [1, 0.6, 0.7], 0.8, 0.7, 0.65, 0.78);
 
-    // Hex-grid 3D Fresnel glass spheres
+    // 3. Hex-grid 3D Fresnel glass spheres
     const rad = R / 57;
     for (let r = 0; r < MAX_ROWS; r++) {
       for (let c = 0; c < colsInRow(r); c++) {
@@ -402,11 +417,11 @@
         if (val === null) continue;
         const p = cellPos(r, c);
         const col = COLORS[val];
-        drawMesh(meshes.sphere, G.mat4Transform(wx(p.x), wy(p.y), 0, rad, rad, rad), col.rgb, col.rim, 1.0, 0.88, 0.1, 0.96);
+        drawMesh(meshes.sphere, G.mat4Transform(wx(p.x), wy(p.y), 0, rad, rad, rad), col.rgb, col.rim, 1.0, 0.92, 0.1, 0.96);
       }
     }
 
-    // 3D Dotted Trajectory Preview Spheres
+    // 4. 3D Dotted Trajectory Preview Spheres
     let ax = SHOOTER_X, ay = SHOOTER_Y, vx = Math.cos(state.aimAngle), vy = Math.sin(state.aimAngle);
     for (let step = 0; step < 16; step++) {
       ax += vx * 26; ay += vy * 26;
@@ -416,24 +431,25 @@
       drawMesh(meshes.dotSphere, G.mat4Transform(wx(ax), wy(ay), 0.1, 0.055, 0.055, 0.055), [0.9, 0.95, 1], [1, 1, 1], 0.5, 0.6, 0.45, 0.65);
     }
 
-    // 3D Metallic Aim Cannon + Next + Current Orb
+    // 5. 3D Metallic Cylindrical Cannon + Gyro Torus Ring + Orbs
     const turretAngle = state.aimAngle + Math.PI / 2;
-    drawMesh(meshes.box, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), -0.1, 0.14, 0.52, 0.14, 0, 0, -turretAngle), [0.55, 0.62, 0.78], [0.9, 0.95, 1], 1.0, 0.4, 0.05);
+    drawMesh(meshes.torus, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), -0.18, 0.52, 0.52, 0.52, Math.PI / 2, 0, nowSec * 0.6), [0.62, 0.70, 0.88], [0.5, 0.85, 1], 1.0, 0.55, 0.12);
+    drawMesh(meshes.cylinder, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), -0.1, 0.14, 0.54, 0.14, 0, 0, -turretAngle), [0.60, 0.68, 0.86], [0.9, 0.95, 1], 1.0, 0.45, 0.08);
 
     const curC = COLORS[state.currentColor];
-    drawMesh(meshes.sphere, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), 0.15, rad, rad, rad), curC.rgb, curC.rim, 1.0, 0.9, 0.14, 0.98);
+    drawMesh(meshes.sphere, G.mat4Transform(wx(SHOOTER_X), wy(SHOOTER_Y), 0.15, rad, rad, rad), curC.rgb, curC.rim, 1.0, 0.92, 0.14, 0.98);
 
     const nxtC = COLORS[state.nextColor];
-    drawMesh(meshes.sphere, G.mat4Transform(wx(56), wy(H - 30), 0.1, rad * 0.76, rad * 0.76, rad * 0.76), nxtC.rgb, nxtC.rim, 1.0, 0.9, 0.12, 0.95);
+    drawMesh(meshes.sphere, G.mat4Transform(wx(56), wy(H - 30), 0.1, rad * 0.76, rad * 0.76, rad * 0.76), nxtC.rgb, nxtC.rim, 1.0, 0.92, 0.12, 0.95);
 
     if (state.shot) {
       const shC = COLORS[state.shot.color];
-      drawMesh(meshes.sphere, G.mat4Transform(wx(state.shot.x), wy(state.shot.y), 0.15, rad, rad, rad), shC.rgb, shC.rim, 1.0, 0.92, 0.18, 0.98);
+      drawMesh(meshes.sphere, G.mat4Transform(wx(state.shot.x), wy(state.shot.y), 0.15, rad, rad, rad), shC.rgb, shC.rim, 1.0, 0.94, 0.18, 0.98);
     }
 
-    // 3D Exploding Crystal Shards
+    // 6. 3D Exploding Crystal Shards
     state.particles.forEach(p => {
-      drawMesh(meshes.shard, G.mat4Transform(wx(p.x), wy(p.y), 0.25, 0.14, 0.14, 0.14, nowSec * 6, nowSec * 4, 0), p.rgb, p.rim, 1.0, 0.9, 0.4, Math.max(0, p.life));
+      drawMesh(meshes.shard, G.mat4Transform(wx(p.x), wy(p.y), 0.25, 0.15, 0.15, 0.15, nowSec * 6, nowSec * 4, 0), p.rgb, p.rim, 1.0, 0.9, 0.42, Math.max(0, p.life));
     });
   }
 
@@ -465,6 +481,7 @@
 
   studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 58, slug: '58-bubble-pop-galaxy', title: 'Bubble Pop Galaxy 3D',
+    backend: 'webgl2-3d',
     backendLabel: 'WebGL2 3D',
     controlsHint: 'Aim Pointer or ←/→ · Space/Tap Shoot · Q Swap Next · P Pause · M Mute'
   }) : null;

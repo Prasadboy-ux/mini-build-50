@@ -288,7 +288,14 @@
     els.hudCombo.textContent = `×${state.combo}`;
     els.hudScore.textContent = `${state.score} / ${state.bestScore}`;
     els.peekCount.textContent = String(state.peeks);
-    if (els.menuBestBadge) els.menuBestBadge.textContent = `Best: ${state.bestScore}`;
+    if (els.menuBestBadge) els.menuBestBadge.textContent = `🏆 Best: ${state.bestScore}`;
+    const rail = document.getElementById('stageRail');
+    if (rail) {
+      Array.from(rail.children).forEach((pill, i) => {
+        pill.classList.toggle('is-active', i === state.stageIdx);
+        pill.classList.toggle('is-done', i < state.stageIdx);
+      });
+    }
     els.btnPeek.disabled = state.peeks <= 0 || !state.started || state.paused || state.lockBoard;
     els.btnStartPause.textContent = !state.started ? 'Start' : state.paused ? 'Resume' : 'Pause';
     els.btnStartPause.setAttribute('aria-pressed', String(state.started && !state.paused));

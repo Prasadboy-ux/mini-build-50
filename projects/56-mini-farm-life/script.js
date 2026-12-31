@@ -26,7 +26,9 @@
   const VILLAGERS = ['Chef Mochi', 'Baker Pip', 'Mayor Clover', 'Painter Lula', 'Florist Bambi'];
 
   const els = {
+    plotStage: document.getElementById('plotStage'),
     plotGrid: document.getElementById('plotGrid'),
+    farmFx: document.getElementById('farmFx'),
     seedBar: document.getElementById('seedBar'),
     orderCard: document.getElementById('orderCard'),
     basketGrid: document.getElementById('basketGrid'),
@@ -36,6 +38,8 @@
     hudScore: document.getElementById('hudScore'),
     hudBest: document.getElementById('hudBest'),
     hudMissed: document.getElementById('hudMissed'),
+    menuBestPill: document.getElementById('menuBestPill'),
+    btnMenuContinue: document.getElementById('btnMenuContinue'),
     fertCount: document.getElementById('fertCount'),
     startOverlay: document.getElementById('startOverlay'),
     pauseOverlay: document.getElementById('pauseOverlay'),
@@ -57,12 +61,14 @@
 
   const studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 56, slug: '56-mini-farm-life', title: 'Mini Farm Life 2.5D',
+    backend: 'svg-2.5d',
     backendLabel: '2.5D Homestead',
     controlsHint: 'Click/Tap plots or Arrow + Enter · 1-4 Tools · Space Pause · M Mute'
   }) : null;
 
   let audioCtx = null;
   let intervalId = null;
+  let hasSavedFarm = false;
 
   const state = {
     started: false, paused: false, ended: false, muted: false,
@@ -97,6 +103,19 @@
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(g); g.connect(ac.destination);
     osc.start(now); osc.stop(now + dur);
+  }
+
+  function spawnPlotPop(idx, text) {
+    if (!els.farmFx || (studio && studio.isReducedMotion())) return;
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    const span = document.createElement('span');
+    span.className = 'farm-pop';
+    span.textContent = text;
+    span.style.left = `${20 + col * 20}%`;
+    span.style.top = `${28 + row * 17}%`;
+    els.farmFx.appendChild(span);
+    setTimeout(() => span.remove(), 900);
   }
 
   function makeOrder() {
@@ -141,6 +160,7 @@
           upgrades: raw.upgrades || { sprinkler: false, trowel: false },
           basket: raw.basket || state.basket, plots: raw.plots, order: raw.order || makeOrder()
         });
+        hasSavedFarm = state.score > 0 || state.plots.some(p => p.cropId);
         return;
       }
     } catch { /* ignore */ }
@@ -152,6 +172,10 @@
     let lvl = 1;
     steps.forEach((t, idx) => { if (state.score >= t) lvl = idx + 1; });
     state.level = Math.min(5, lvl);
+    if (els.plotStage) {
+      const seasonCls = state.level >= 4 ? 'season-starlight' : state.level === 3 ? 'season-sunset' : state.level === 2 ? 'season-autumn' : 'season-spring';
+      els.plotStage.className = `plot-stage ${seasonCls}`;
+    }
     if (!state.ended && state.score >= WIN_SCORE) finishSeason(true);
   }
 
@@ -166,6 +190,7 @@
       state.coins += crop.sell; state.score += 35;
       p.cropId = null; p.progress = 0; p.watered = state.upgrades.sprinkler;
       playTone(660, 0.1, 'triangle', 0.08, 990);
+      spawnPlotPop(index, `+${crop.sell}🪙`);
       recomputeLevel(); saveFarm(); renderAll();
       return;
     }
@@ -181,6 +206,7 @@
     } else if (state.tool === 'fert') {
       if (p.cropId && p.progress < 1 && state.fertCharges > 0) {
         state.fertCharges -= 1; p.progress = 1; state.score += 20;
+        spawnPlotPop(index, '✨ Ripe!');
         playTone(720, 0.12, 'triangle', 0.08, 1080);
       }
     }
@@ -193,6 +219,7 @@
     state.basket[ord.cropId] -= ord.qty;
     state.coins += ord.rewardCoins; state.score += ord.rewardScore;
     playTone(587.33, 0.18, 'triangle', 0.09, 1046.5);
+    spawnPlotPop(5, `+${ord.rewardScore} pts!`);
     state.order = makeOrder();
     recomputeLevel(); saveFarm(); renderAll();
   }
@@ -218,13 +245,19 @@
 
   function renderPlotSvg(p, crop) {
     if (!p.cropId) {
-      return '<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="14" ry="5" fill="rgba(0,0,0,0.28)"/><path d="M12 30 Q24 24 36 30" stroke="#7c5234" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+      return '<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="14" ry="4.5" fill="rgba(0,0,0,0.28)"/><path d="M12 29 Q24 23 36 29" stroke="#5e3c23" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
     }
     if (p.progress < 0.5) {
       return '<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="11" ry="4" fill="rgba(0,0,0,0.3)"/><path d="M24 37 V23 Q15 16 14 21 Q18 26 24 26 Q30 26 34 21 Q33 16 24 23" fill="#4ade80" stroke="#14532d" stroke-width="1.5"/></svg>';
     }
     if (p.progress < 1) {
       return `<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="40" rx="13" ry="4" fill="rgba(0,0,0,0.3)"/><path d="M24 39 V16 M14 26 Q24 18 34 26 M16 19 Q24 10 32 19" stroke="${crop.leaf}" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="24" cy="24" r="5" fill="${crop.color}"/></svg>`;
+    }
+    if (crop.id === 'turnip') {
+      return `<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="41" rx="12" ry="4" fill="rgba(0,0,0,0.32)"/><path d="M16 16 L24 6 L32 16 L24 20 Z" fill="#22c55e"/><path d="M15 21 Q24 17 33 21 L24 41 Z" fill="#fb923c" stroke="#fef3c7" stroke-width="1.3"/></svg>`;
+    }
+    if (crop.id === 'corn') {
+      return `<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="41" rx="12" ry="4" fill="rgba(0,0,0,0.32)"/><ellipse cx="24" cy="23" rx="8" ry="14" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.2"/><path d="M15 26 Q24 41 33 26" fill="#4ade80" stroke="#15803d" stroke-width="1.2"/></svg>`;
     }
     return `<svg class="tile-svg" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="40" rx="14" ry="5" fill="rgba(0,0,0,0.35)"/><path d="M15 14 L24 6 L33 14 L24 19 Z" fill="${crop.leaf}"/><circle cx="24" cy="27" r="13" fill="${crop.color}" stroke="#fef3c7" stroke-width="1.5"/><ellipse cx="19" cy="22" rx="4" ry="2.2" transform="rotate(-25 19 22)" fill="rgba(255,255,255,0.6)"/></svg>`;
   }
@@ -249,7 +282,7 @@
       if (p.watered) btn.classList.add('is-watered');
       if (idx === state.focusIndex) btn.classList.add('is-focused');
       const crop = CROPS.find(c => c.id === p.cropId);
-      let meta = 'Empty Soil';
+      let meta = 'Empty';
       if (p.cropId) {
         if (p.progress >= 1) { btn.classList.add('is-ripe'); meta = 'Ready!'; }
         else meta = `${Math.round(p.progress * 100)}%`;
@@ -303,8 +336,15 @@
   function updateHud() {
     els.hudLevel.textContent = `Lv ${state.level}/5`;
     els.hudCoins.textContent = `${state.coins} 🪙`;
-    els.hudScore.textContent = String(state.score);
-    els.hudBest.textContent = String(state.bestScore);
+    if (studio) {
+      studio.animateCounter(els.hudScore, state.score);
+      studio.animateCounter(els.hudBest, state.bestScore);
+    } else {
+      els.hudScore.textContent = String(state.score);
+      els.hudBest.textContent = String(state.bestScore);
+    }
+    if (els.menuBestPill) els.menuBestPill.textContent = `🏆 Best Score: ${state.bestScore}`;
+    if (els.btnMenuContinue) els.btnMenuContinue.hidden = !hasSavedFarm;
     els.hudMissed.textContent = `${state.missedOrders} / 3`;
     els.fertCount.textContent = String(state.fertCharges);
     els.btnStartPause.textContent = !state.started ? 'Start' : state.paused ? 'Resume' : 'Pause';
@@ -334,12 +374,14 @@
   function startGame() {
     state.started = true; state.paused = false; state.ended = false;
     els.startOverlay.hidden = true; els.pauseOverlay.hidden = true; els.endOverlay.hidden = true;
+    recomputeLevel();
     renderAll();
   }
 
-  function restartGame() { resetState(); startGame(); saveFarm(); }
+  function restartGame() { resetState(); hasSavedFarm = false; startGame(); saveFarm(); }
 
-  els.btnOverlayStart.addEventListener('click', startGame);
+  els.btnOverlayStart.addEventListener('click', restartGame);
+  els.btnMenuContinue?.addEventListener('click', startGame);
   els.btnStartPause.addEventListener('click', () => {
     if (!state.started) return startGame();
     if (state.ended) return;
@@ -374,6 +416,7 @@
   });
 
   loadFarm();
+  recomputeLevel();
   renderAll();
   intervalId = setInterval(tickSecond, 1000);
   window.addEventListener('beforeunload', () => clearInterval(intervalId));

@@ -1,6 +1,6 @@
 /* Tiny Aquarium — Real-Time WebGL2 3D Coral Reef Sanctuary (Vanilla ES6+)
- * Renders 3D perspective aquarium, animated caustic sand mesh, 3D lit swimming fish meshes,
- * 3D bubbles & coral decor via Vol6WebGL while preserving Pearl economy & localStorage saves.
+ * Renders 3D contoured caustic seabed terrain, multi-segment swaying kelp, coral branches,
+ * volumetric light shafts, articulated 3D fish & refractive Fresnel bubbles via Vol6WebGL.
  * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
 (() => {
@@ -19,7 +19,7 @@
 
   const SPECIES_CATALOG = [
     { id: 'clown', name: 'Sunny Clowny', emoji: '🐠', cost: 0, body: '#ff7f50', fin: '#ffd166', size: 0.42, speed: 78, desc: 'Playful 3D reef fish' },
-    { id: 'angel', name: 'Sapphire Angel', emoji: '🐡', cost: 0, body: '#38bdf8', fin: '#f472b6', size: 0.46, speed: 66, desc: 'Ribbon fin swimmer' },
+    { id: 'angel', name: 'Sapphire Angel', emoji: '🐟', cost: 0, body: '#38bdf8', fin: '#f472b6', size: 0.46, speed: 66, desc: 'Ribbon fin swimmer' },
     { id: 'axolotl', name: 'Coral Axolotl', emoji: '🩷', cost: 35, body: '#fb7185', fin: '#fecdd3', size: 0.50, speed: 60, desc: 'Loves bubble rings' },
     { id: 'seahorse', name: 'Violet Seahorse', emoji: '🌸', cost: 55, body: '#a78bfa', fin: '#f9a8d4', size: 0.40, speed: 54, desc: 'Gentle kelp dancer' },
     { id: 'jelly', name: 'Lumen Jelly', emoji: '🪼', cost: 80, body: '#2dd4bf', fin: '#a5f3fc', size: 0.48, speed: 48, desc: 'Bioluminescent drifter' },
@@ -27,15 +27,15 @@
   ];
 
   const DECOR_CATALOG = [
-    { id: 'bubbler', name: 'Pearl Bubbler', emoji: '🫧', cost: 40, desc: '+Joy recovery & 3D stream' },
-    { id: 'castle', name: 'Stone Keep', emoji: '🏰', cost: 65, desc: 'Bonus pearl every feed' },
-    { id: 'coral', name: 'Prism Coral', emoji: '🪸', cost: 85, desc: 'Slows algae buildup' }
+    { id: 'bubbler', name: 'Pearl Bubbler', emoji: '🫧', color: '#38bdf8', cost: 40, desc: '+Joy recovery & 3D stream' },
+    { id: 'castle', name: 'Stone Keep', emoji: '🏰', color: '#c084fc', cost: 65, desc: 'Bonus pearl every feed' },
+    { id: 'coral', name: 'Prism Coral', emoji: '🪸', color: '#fb7185', cost: 85, desc: 'Slows algae buildup' }
   ];
 
   const THEMES = {
-    day: { clear: [0.06, 0.25, 0.40, 1], fog: [0.07, 0.28, 0.44], sand: [0.76, 0.65, 0.48], caustic: 0.48, light: [0.35, 0.9, 0.5] },
-    sunset: { clear: [0.16, 0.12, 0.28, 1], fog: [0.22, 0.14, 0.30], sand: [0.68, 0.50, 0.44], caustic: 0.34, light: [-0.45, 0.75, 0.4] },
-    night: { clear: [0.03, 0.06, 0.14, 1], fog: [0.03, 0.06, 0.14], sand: [0.22, 0.28, 0.40], caustic: 0.26, light: [0.1, 0.95, 0.3] }
+    day: { clear: [0.05, 0.22, 0.36, 1], fog: [0.06, 0.26, 0.42], sand: [0.74, 0.63, 0.47], caustic: 0.42, light: [0.35, 0.92, 0.45], beam: [0.75, 0.95, 1.0] },
+    sunset: { clear: [0.15, 0.11, 0.26, 1], fog: [0.20, 0.13, 0.29], sand: [0.65, 0.48, 0.42], caustic: 0.30, light: [-0.45, 0.78, 0.4], beam: [1.0, 0.78, 0.55] },
+    night: { clear: [0.02, 0.05, 0.12, 1], fog: [0.03, 0.06, 0.14], sand: [0.20, 0.26, 0.38], caustic: 0.22, light: [0.1, 0.95, 0.3], beam: [0.45, 0.72, 1.0] }
   };
 
   const els = {
@@ -45,6 +45,7 @@
     hudBest: document.getElementById('hudBest'),
     hudPearls: document.getElementById('hudPearls'),
     hudFishCount: document.getElementById('hudFishCount'),
+    menuBestPill: document.getElementById('menuBestPill'),
     valHunger: document.getElementById('valHunger'),
     valClean: document.getElementById('valClean'),
     valJoy: document.getElementById('valJoy'),
@@ -66,6 +67,7 @@
     btnMute: document.getElementById('btnMute'),
     btnHelp: document.getElementById('btnHelp'),
     btnOverlayStart: document.getElementById('btnOverlayStart'),
+    btnMenuContinue: document.getElementById('btnMenuContinue'),
     btnResume: document.getElementById('btnResume'),
     btnPauseRestart: document.getElementById('btnPauseRestart'),
     btnEndPrimary: document.getElementById('btnEndPrimary'),
@@ -90,8 +92,13 @@
     if (!gl) return false;
     prog = G.createProgram(gl, G.STANDARD_VS, G.STANDARD_FS);
     meshes = {
-      sphere: G.buildSphereMesh(gl, 16, 22),
-      quad: G.buildQuadMesh(gl),
+      sphere: G.buildSphereMesh(gl, 12, 16),
+      sphereLo: G.buildSphereMesh(gl, 9, 12),
+      sphereTiny: G.buildSphereMesh(gl, 6, 8),
+      seaFloor: G.buildWavySeaFloorMesh(gl, 20, 12),
+      cylinder: G.buildCylinderMesh(gl, 10, 0.72, 1.0),
+      cone: G.buildCylinderMesh(gl, 12, 0.35, 1.15),
+      torus: G.buildTorusMesh(gl, 16, 8, 1.0, 0.25),
       box: G.buildBoxMesh(gl),
       fin: G.buildGemMesh(gl, 4)
     };
@@ -108,6 +115,7 @@
       uFresnel: gl.getUniformLocation(prog, 'uFresnel'),
       uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
       uCaustic: gl.getUniformLocation(prog, 'uCaustic'),
+      uPattern: gl.getUniformLocation(prog, 'uPattern'),
       uTime: gl.getUniformLocation(prog, 'uTime'),
       uAlpha: gl.getUniformLocation(prog, 'uAlpha')
     };
@@ -121,6 +129,15 @@
   let rafId = null;
   let lastTime = 0;
   let toastTimer = null;
+  let hasSavedReef = false;
+
+  const REEF_ROCKS = [
+    { x: -4.4, y: -2.95, z: -2.2, sx: 0.95, sy: 0.45, sz: 0.72, col: [0.34, 0.38, 0.44] },
+    { x: -3.5, y: -3.0, z: -1.7, sx: 0.52, sy: 0.32, sz: 0.46, col: [0.42, 0.46, 0.50] },
+    { x: 3.6, y: -2.92, z: -2.1, sx: 1.05, sy: 0.52, sz: 0.76, col: [0.32, 0.36, 0.42] },
+    { x: 2.5, y: -3.02, z: -1.4, sx: 0.48, sy: 0.28, sz: 0.42, col: [0.46, 0.44, 0.40] },
+    { x: 0.2, y: -3.04, z: -2.8, sx: 0.78, sy: 0.34, sz: 0.58, col: [0.36, 0.40, 0.44] }
+  ];
 
   const state = {
     started: false, paused: false, ended: false, freeSwim: false, muted: false,
@@ -129,9 +146,9 @@
     level: 1, pearls: 60, hunger: 88, cleanliness: 95, joy: 82, neglectTimer: 0,
     decor: { bubbler: false, castle: false, coral: false },
     fish: [], pellets: [], algae: [], bubbles: [],
-    seaweeds: Array.from({ length: 10 }, (_, i) => ({
-      x: 70 + i * 84, z: -2.2 - (i % 3) * 1.1, height: 1.4 + (i % 3) * 0.55, phase: i * 0.85,
-      color: i % 2 === 0 ? [0.16, 0.72, 0.54] : [0.22, 0.65, 0.74]
+    seaweeds: Array.from({ length: 9 }, (_, i) => ({
+      x: 75 + i * 92, z: -2.1 - (i % 3) * 0.95, height: 1.3 + (i % 3) * 0.45, phase: i * 0.9,
+      color: i % 2 === 0 ? [0.12, 0.58, 0.38] : [0.18, 0.66, 0.46]
     })),
     pointerDown: false
   };
@@ -177,7 +194,7 @@
       size: spec.size, speed: spec.speed,
       x: x ?? 150 + Math.random() * (W - 300),
       y: y ?? 110 + Math.random() * (H - 220),
-      z: (Math.random() - 0.5) * 2.8,
+      z: (Math.random() - 0.5) * 2.6,
       vx: (Math.random() > 0.5 ? 1 : -1) * spec.speed * 0.7,
       vy: (Math.random() - 0.5) * 24,
       targetX: 160 + Math.random() * (W - 320),
@@ -202,7 +219,7 @@
     state.algae = [{ x: 180, y: 180, r: 18 }, { x: 680, y: 310, r: 18 }];
     state.bubbles = Array.from({ length: 16 }, () => ({
       x: 50 + Math.random() * (W - 100), y: 60 + Math.random() * (H - 100),
-      z: (Math.random() - 0.5) * 3.0, r: 0.08 + Math.random() * 0.1, speed: 24 + Math.random() * 28, toy: false
+      z: (Math.random() - 0.5) * 3.0, r: 0.08 + Math.random() * 0.09, speed: 24 + Math.random() * 28, toy: false
     }));
   }
 
@@ -216,6 +233,7 @@
         state.theme = THEMES[raw.theme] ? raw.theme : 'day';
         state.decor = { ...state.decor, ...(raw.decor || {}) };
         state.fish = raw.fishSpecies.slice(0, 8).map(id => createFish(id));
+        hasSavedReef = state.score > 0 || state.fish.length > 2 || Object.values(state.decor).some(Boolean);
         updateThemeButtons();
         recomputeLevel();
         return;
@@ -261,7 +279,7 @@
       const price = Math.max(25, spec.cost);
       const canBuy = state.pearls >= price && state.fish.length < 8;
       item.innerHTML = `
-        <div class="shop-info"><span class="shop-emoji">${spec.emoji}</span>
+        <div class="shop-info"><span class="shop-swatch" style="background:linear-gradient(135deg, ${spec.body}, ${spec.fin})">${spec.emoji}</span>
           <div><span class="shop-name">${spec.name} ${ownedCount ? `(${ownedCount})` : ''}</span><span class="shop-desc">${spec.desc}</span></div>
         </div>
         <button type="button" class="shop-btn" ${canBuy ? '' : 'disabled'}>${state.fish.length >= 8 ? 'Full' : `${price} 🫧`}</button>`;
@@ -279,7 +297,7 @@
       const item = document.createElement('div');
       item.className = 'shop-item';
       item.innerHTML = `
-        <div class="shop-info"><span class="shop-emoji">${dec.emoji}</span>
+        <div class="shop-info"><span class="shop-swatch" style="background:linear-gradient(135deg, ${dec.color}, #1e293b)">${dec.emoji}</span>
           <div><span class="shop-name">${dec.name}</span><span class="shop-desc">${dec.desc}</span></div>
         </div>
         <button type="button" class="shop-btn" ${owned || state.pearls < dec.cost ? 'disabled' : ''}>${owned ? 'Placed ✓' : `${dec.cost} 🫧`}</button>`;
@@ -332,8 +350,15 @@
 
   function updateHud() {
     els.hudLevel.textContent = `Lv ${state.level}/5`;
-    els.hudScore.textContent = String(Math.floor(state.score));
-    els.hudBest.textContent = String(state.bestScore);
+    if (studio) {
+      studio.animateCounter(els.hudScore, Math.floor(state.score));
+      studio.animateCounter(els.hudBest, state.bestScore);
+    } else {
+      els.hudScore.textContent = String(Math.floor(state.score));
+      els.hudBest.textContent = String(state.bestScore);
+    }
+    if (els.menuBestPill) els.menuBestPill.textContent = `🏆 Best Score: ${state.bestScore}`;
+    if (els.btnMenuContinue) els.btnMenuContinue.hidden = !hasSavedReef;
     els.hudPearls.textContent = `${Math.floor(state.pearls)} 🫧`;
     els.hudFishCount.textContent = `${state.fish.length} / 8`;
 
@@ -491,7 +516,7 @@
   function toWorldX(x) { return ((x / W) - 0.5) * 11.4; }
   function toWorldY(y) { return -((y / H) - 0.5) * 6.8; }
 
-  function drawMesh(mesh, modelMat, color, accent, spec = 0.5, fres = 0.25, emissive = 0.0, caustic = 0.0, alpha = 1.0) {
+  function drawMesh(mesh, modelMat, color, accent, spec = 0.5, fres = 0.25, emissive = 0.0, caustic = 0.0, alpha = 1.0, pattern = 0.0) {
     gl.uniformMatrix4fv(uLoc.uModel, false, modelMat);
     gl.uniform3fv(uLoc.uColor, color);
     gl.uniform3fv(uLoc.uAccent, accent);
@@ -499,6 +524,7 @@
     gl.uniform1f(uLoc.uFresnel, fres);
     gl.uniform1f(uLoc.uEmissive, emissive);
     gl.uniform1f(uLoc.uCaustic, caustic);
+    if (uLoc.uPattern) gl.uniform1f(uLoc.uPattern, pattern);
     gl.uniform1f(uLoc.uAlpha, alpha);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
@@ -522,7 +548,7 @@
 
     gl.useProgram(prog);
     const proj = G.mat4Perspective((44 * Math.PI) / 180, cw / Math.max(1, ch), 0.1, 60);
-    const camY = Math.sin(nowSec * 0.35) * 0.12;
+    const camY = Math.sin(nowSec * 0.35) * 0.1;
     const view = G.mat4Transform(0, -camY, -10.4, 1, 1, 1, 0.08, 0, 0);
 
     gl.uniformMatrix4fv(uLoc.uProj, false, proj);
@@ -532,91 +558,141 @@
     gl.uniform3fv(uLoc.uFogColor, th.fog);
     gl.uniform1f(uLoc.uTime, nowSec);
 
-    // 1. Textured Caustic Sand Floor Bed
+    // 1. Contoured Sandy Seabed Terrain with Calibrated Caustic Lattice
     drawMesh(
-      meshes.quad,
-      G.mat4Transform(0, -3.1, -1.0, 12, 1, 8, 0, 0, 0),
-      th.sand, [0.45, 0.85, 1.0], 0.15, 0.0, 0.0, th.caustic, 1.0
+      meshes.seaFloor,
+      G.mat4Transform(0, -3.05, -1.2, 8.2, 1.0, 5.2, 0, 0, 0),
+      th.sand, [0.45, 0.85, 1.0], 0.14, 0.0, 0.0, th.caustic, 1.0, 1.0
     );
 
-    // 2. Smooth Tapered 3D Kelp Fronds Swaying in Current
-    state.seaweeds.forEach(sw => {
-      const sway = Math.sin(nowSec * 1.9 + sw.phase) * 0.16;
-      const swayZ = Math.cos(nowSec * 1.4 + sw.phase) * 0.08;
-      drawMesh(
-        meshes.fin,
-        G.mat4Transform(toWorldX(sw.x) + sway * 0.35, -3.0 + sw.height * 0.72, sw.z, 0.22, sw.height * 0.92, 0.16, swayZ, 0, sway),
-        sw.color, [0.28, 0.92, 0.72], 0.38, 0.22, 0.04, th.caustic * 0.35, 1.0
-      );
+    // 2. Grounded Reef River Stones
+    REEF_ROCKS.forEach(rk => {
+      drawMesh(meshes.sphereLo, G.mat4Transform(rk.x, rk.y, rk.z, rk.sx, rk.sy, rk.sz), rk.col, [0.6, 0.72, 0.8], 0.25, 0.12, 0.0, th.caustic * 0.35);
     });
 
-    // 3. Optional 3D Decor Meshes
+    // 3. Natural Branching Base Reef Coral Clusters (always enriches chamber)
+    drawMesh(meshes.cylinder, G.mat4Transform(-3.7, -2.55, -1.9, 0.16, 0.55, 0.16, 0.1, 0, 0.25), [0.88, 0.44, 0.52], [1, 0.75, 0.8], 0.4, 0.2, 0.04);
+    drawMesh(meshes.cylinder, G.mat4Transform(-3.4, -2.4, -1.9, 0.13, 0.45, 0.13, -0.1, 0, -0.28), [0.95, 0.55, 0.42], [1, 0.8, 0.6], 0.4, 0.2, 0.04);
+    drawMesh(meshes.sphereLo, G.mat4Transform(3.75, -2.35, -2.0, 0.34, 0.26, 0.34), [0.68, 0.44, 0.86], [0.9, 0.75, 1], 0.5, 0.25, 0.06);
+
+    // 4. Multi-Segment Swaying Organic 3D Kelp Clusters with Frond Blades
+    state.seaweeds.forEach(sw => {
+      const wx = toWorldX(sw.x);
+      let cx = wx;
+      for (let seg = 0; seg < 4; seg++) {
+        const lean = Math.sin(nowSec * 1.45 + sw.phase + seg * 0.45) * (0.04 + seg * 0.028);
+        cx += lean;
+        const segY = -2.85 + seg * (sw.height * 0.31);
+        const rad = 0.095 - seg * 0.015;
+        drawMesh(
+          meshes.cylinder,
+          G.mat4Transform(cx, segY, sw.z, rad, sw.height * 0.24, rad * 0.65, 0, 0, -lean * 2.1),
+          sw.color, [0.35, 0.92, 0.65], 0.28, 0.16, 0.02, th.caustic * 0.25, 1.0
+        );
+        if (seg >= 1 && (!studio || studio.getQuality() !== 'low')) {
+          const side = (seg % 2 === 0 ? 1 : -1);
+          drawMesh(
+            meshes.sphereTiny,
+            G.mat4Transform(cx + side * 0.12, segY + 0.06, sw.z, 0.16, 0.055, 0.035, 0, 0, side * 0.42),
+            sw.color, [0.42, 0.95, 0.72], 0.22, 0.12, 0.02, th.caustic * 0.2, 1.0
+          );
+        }
+      }
+    });
+
+    // 5. Purchased 3D Decor Meshes (grounded on sandbed)
     if (state.decor.castle) {
-      drawMesh(meshes.box, G.mat4Transform(3.2, -2.3, -1.6, 0.65, 0.85, 0.55), [0.82, 0.74, 0.78], [0.95, 0.88, 0.82], 0.3, 0.1, 0.05);
-      drawMesh(meshes.fin, G.mat4Transform(3.2, -1.1, -1.6, 0.72, 0.65, 0.72), [0.68, 0.52, 0.88], [0.88, 0.72, 1], 0.45, 0.2, 0.1);
+      drawMesh(meshes.box, G.mat4Transform(2.7, -2.4, -1.6, 0.58, 0.72, 0.48), [0.76, 0.68, 0.74], [0.95, 0.88, 0.82], 0.35, 0.1, 0.04);
+      drawMesh(meshes.cone, G.mat4Transform(2.7, -1.35, -1.6, 0.55, 0.52, 0.55), [0.62, 0.46, 0.86], [0.88, 0.72, 1], 0.45, 0.2, 0.08);
     }
     if (state.decor.coral) {
-      drawMesh(meshes.fin, G.mat4Transform(-2.8, -2.5, -1.2, 0.55, 0.8, 0.55, 0, 0.4, 0.1), [0.95, 0.45, 0.68], [1, 0.6, 0.85], 0.6, 0.35, 0.15);
+      drawMesh(meshes.cylinder, G.mat4Transform(-2.4, -2.4, -1.3, 0.18, 0.62, 0.18, 0, 0, -0.2), [0.98, 0.42, 0.64], [1, 0.7, 0.85], 0.65, 0.35, 0.14);
+      drawMesh(meshes.cylinder, G.mat4Transform(-2.1, -2.5, -1.2, 0.15, 0.5, 0.15, 0.1, 0, 0.28), [0.98, 0.58, 0.38], [1, 0.85, 0.65], 0.65, 0.35, 0.14);
     }
     if (state.decor.bubbler) {
-      drawMesh(meshes.sphere, G.mat4Transform(-4.2, -2.9, -1.4, 0.42, 0.28, 0.42), [0.55, 0.82, 0.95], [0.75, 0.95, 1], 0.8, 0.4, 0.1);
+      drawMesh(meshes.torus, G.mat4Transform(-4.0, -2.92, -1.4, 0.36, 0.3, 0.36, Math.PI / 2, 0, 0), [0.55, 0.85, 0.98], [0.85, 0.98, 1], 0.85, 0.45, 0.14);
     }
 
-    // 4. Sinking Food Pellets
+    // 6. Sinking Food Pellets
     state.pellets.forEach(p => {
-      drawMesh(meshes.sphere, G.mat4Transform(toWorldX(p.x), toWorldY(p.y), p.z, 0.11, 0.11, 0.11), [0.98, 0.56, 0.24], [1, 0.9, 0.6], 0.7, 0.3, 0.2);
+      drawMesh(meshes.sphereTiny, G.mat4Transform(toWorldX(p.x), toWorldY(p.y), p.z, 0.10, 0.10, 0.10), [0.98, 0.56, 0.24], [1, 0.9, 0.6], 0.7, 0.3, 0.2);
     });
 
-    // 5. 3D Articulated Lit Fish
+    // 7. Anatomical 3D Lit Fish (with species-distinct shapes + pectoral fins)
     const isNight = state.theme === 'night';
     state.fish.forEach(f => {
       const fx = toWorldX(f.x);
       const fy = toWorldY(f.y);
       const facing = f.vx >= 0 ? 1 : -1;
       const tilt = Math.max(-0.32, Math.min(0.32, -f.vy * 0.005));
-      const wag = Math.sin(f.phase * 2.2) * 0.32;
+      const wag = Math.sin(f.phase * 2.4) * 0.38;
+      const em = isNight ? 0.22 : 0.05;
 
-      // Body Ellipsoid
-      drawMesh(
-        meshes.sphere,
-        G.mat4Transform(fx, fy, f.z, f.size * 1.25, f.size * 0.78, f.size * 0.55, 0, 0, tilt * facing),
-        f.bodyRgb, f.finRgb, 0.78, 0.32, isNight ? 0.18 : 0.04, th.caustic * 0.3, 1.0
-      );
-      // Dorsal Fin
-      drawMesh(
-        meshes.fin,
-        G.mat4Transform(fx - facing * f.size * 0.12, fy + f.size * 0.78, f.z, f.size * 0.46, f.size * 0.4, f.size * 0.16, 0, 0, -0.3 * facing),
-        f.finRgb, f.finRgb, 0.65, 0.28, isNight ? 0.2 : 0.05
-      );
-      // Articulated Tail Fin
-      drawMesh(
-        meshes.fin,
-        G.mat4Transform(fx - facing * f.size * 1.28, fy, f.z, f.size * 0.68, f.size * 0.62, f.size * 0.2, 0, wag, 0.35 * facing),
-        f.finRgb, f.finRgb, 0.65, 0.28, isNight ? 0.22 : 0.05
-      );
-      // Specular Eye Dot
-      drawMesh(
-        meshes.sphere,
-        G.mat4Transform(fx + facing * f.size * 0.62, fy + f.size * 0.16, f.z + f.size * 0.42, 0.08, 0.08, 0.06),
-        [0.06, 0.08, 0.12], [0.85, 0.9, 1], 1.0, 0.2, 0.0
-      );
+      if (f.speciesId === 'jelly') {
+        drawMesh(meshes.sphere, G.mat4Transform(fx, fy + 0.1, f.z, f.size * 0.95, f.size * 0.62, f.size * 0.95), f.bodyRgb, f.finRgb, 0.9, 0.85, 0.35, 0, 0.82);
+        drawMesh(meshes.torus, G.mat4Transform(fx, fy - 0.02, f.z, f.size * 0.78, f.size * 0.4, f.size * 0.78), f.finRgb, [1, 1, 1], 0.7, 0.6, 0.25);
+        for (let t = -1; t <= 1; t++) {
+          drawMesh(meshes.cylinder, G.mat4Transform(fx + t * 0.16, fy - 0.34, f.z, 0.04, 0.28, 0.04, 0, 0, Math.sin(nowSec * 3 + t) * 0.2), f.finRgb, f.bodyRgb, 0.5, 0.5, 0.28);
+        }
+      } else {
+        // Fusiform Torso
+        drawMesh(
+          meshes.sphere,
+          G.mat4Transform(fx, fy, f.z, f.size * 1.32, f.size * 0.78, f.size * 0.52, 0, 0, tilt * facing),
+          f.bodyRgb, f.finRgb, 0.85, 0.35, em, th.caustic * 0.25, 1.0
+        );
+        // Dorsal Fin
+        drawMesh(
+          meshes.fin,
+          G.mat4Transform(fx - facing * f.size * 0.12, fy + f.size * 0.82, f.z, f.size * 0.5, f.size * 0.44, f.size * 0.14, 0, 0, -0.32 * facing),
+          f.finRgb, f.finRgb, 0.7, 0.3, em
+        );
+        // Pectoral Side Fin
+        drawMesh(
+          meshes.fin,
+          G.mat4Transform(fx + facing * f.size * 0.12, fy - f.size * 0.15, f.z + f.size * 0.48, f.size * 0.34, f.size * 0.24, f.size * 0.12, 0.3, wag * 0.5, -0.4 * facing),
+          f.finRgb, [1, 1, 1], 0.7, 0.35, em
+        );
+        // Articulated Tail Fin
+        drawMesh(
+          meshes.fin,
+          G.mat4Transform(fx - facing * f.size * 1.34, fy, f.z, f.size * 0.72, f.size * 0.68, f.size * 0.18, 0, wag, 0.3 * facing),
+          f.finRgb, f.finRgb, 0.72, 0.3, em
+        );
+        // Eye Iris + Specular Pupil
+        drawMesh(meshes.sphereTiny, G.mat4Transform(fx + facing * f.size * 0.62, fy + f.size * 0.18, f.z + f.size * 0.38, 0.11, 0.11, 0.08), [0.96, 0.98, 1.0], [1, 1, 1], 0.9, 0.2, 0.04);
+        drawMesh(meshes.sphereTiny, G.mat4Transform(fx + facing * f.size * 0.66, fy + f.size * 0.18, f.z + f.size * 0.45, 0.065, 0.065, 0.05), [0.05, 0.07, 0.12], [0.9, 0.95, 1], 1.0, 0.2, 0.0);
+      }
     });
 
-    // 6. Translucent Algae Decals on Glass Plane + Rising 3D Fresnel Bubbles
-    state.algae.forEach(a => {
-      drawMesh(
-        meshes.sphere,
-        G.mat4Transform(toWorldX(a.x), toWorldY(a.y), 2.8, a.r / 48, a.r / 48, 0.05),
-        [0.25, 0.76, 0.45], [0.5, 0.9, 0.6], 0.1, 0.2, 0.05, 0.0, 0.62
-      );
+    // 8. Volumetric Overhead Light Shafts (soft translucent cones)
+    if (!studio || studio.getQuality() !== 'low') {
+      for (let i = 0; i < 3; i++) {
+        const sx = -2.4 + i * 2.5 + Math.sin(nowSec * 0.4 + i) * 0.25;
+        drawMesh(meshes.cone, G.mat4Transform(sx, 0.6, -2.2, 1.15, 3.8, 0.6, 0, 0, -0.18), th.beam, th.beam, 0.0, 0.1, 0.5, 0.0, 0.06);
+      }
+    }
+
+    // 9. Delicate Coral-Glass Algae Specks + Rising 3D Fresnel Bubbles
+    state.algae.forEach((a, idx) => {
+      const sz = Math.max(0.06, (a.r || 14) / 110);
+      for (let k = 0; k < 2; k++) {
+        const ox = (k === 0 ? -0.10 : 0.09) + ((idx % 3) - 1) * 0.02;
+        const oy = (k === 0 ? 0.04 : -0.06);
+        drawMesh(
+          meshes.sphereTiny,
+          G.mat4Transform(toWorldX(a.x) + ox, toWorldY(a.y) + oy, 2.3, sz, sz * 0.72, 0.02),
+          [0.26, 0.66, 0.46], [0.42, 0.85, 0.62], 0.0, 0.0, 0.58, 0.0, 0.24
+        );
+      }
     });
 
     state.bubbles.forEach(b => {
       drawMesh(
-        meshes.sphere,
+        meshes.sphereTiny,
         G.mat4Transform(toWorldX(b.x), toWorldY(b.y), b.z, b.r, b.r, b.r),
-        b.toy ? [1.0, 0.72, 0.92] : [0.75, 0.94, 1.0],
-        [1.0, 1.0, 1.0], 1.0, 0.95, 0.08, 0.0, 0.52
+        b.toy ? [1.0, 0.74, 0.92] : [0.76, 0.95, 1.0],
+        [1.0, 1.0, 1.0], 1.0, 0.95, 0.1, 0.0, 0.52
       );
     });
   }
@@ -651,6 +727,7 @@
 
   function restartGame() {
     seedInitialState();
+    hasSavedReef = false;
     startGame();
     saveState();
     showToast('Fresh 3D reef ready!');
@@ -658,13 +735,15 @@
 
   studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 54, slug: '54-tiny-aquarium', title: 'Tiny Aquarium 3D',
+    backend: 'webgl2-3d',
     backendLabel: 'WebGL2 3D',
     controlsHint: 'F Feed · C Clean · T Bubbles · P Pet · 1/2/3 Lighting · Space Pause'
   }) : null;
 
   initWebGL();
 
-  els.btnOverlayStart.addEventListener('click', startGame);
+  els.btnOverlayStart.addEventListener('click', restartGame);
+  els.btnMenuContinue?.addEventListener('click', startGame);
   els.btnStartPause.addEventListener('click', togglePause);
   els.btnResume.addEventListener('click', togglePause);
   els.btnRestart.addEventListener('click', restartGame);

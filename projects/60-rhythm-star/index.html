@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Rhythm Star — WebGL2 3D perspective concert stage with volumetric spotlight cones, receding 4-lane track, audience glow & synthesized Web Audio songs.">
+  <meta name="description" content="Rhythm Star — WebGL2 3D perspective concert stage with volumetric spotlight cones, overhead truss, speaker towers, torus receptors & Web Audio synth songs.">
   <title>60 · Rhythm Star — WebGL2 3D Concert Stage · MiniBuild_60</title>
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
@@ -43,14 +43,29 @@
         <div class="judge-banner" id="judgeBanner" aria-live="polite">READY</div>
 
         <div class="overlay-card" id="startOverlay">
-          <div class="overlay-badge">Volume 6 · WebGL2 3D Concert</div>
-          <h2>Rhythm Star 3D</h2>
-          <p>Hit descending 3D star gems on the illuminated concert runway! Build a <strong>12× Streak</strong> to trigger <strong>FEVER 2× Spotlights</strong>.</p>
+          <div class="v6-menu-hero">
+            <div class="v6-menu-emblem">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <polygon points="32,8 38,24 56,24 41,34 47,52 32,41 17,52 23,34 8,24 26,24" fill="#fbbf24" stroke="#f43f8e" stroke-width="2"/>
+                <circle cx="32" cy="31" r="6" fill="#38bdf8"/>
+              </svg>
+            </div>
+            <div class="overlay-badge">Volume 6 · WebGL2 3D Concert</div>
+            <h2 class="v6-menu-title">Rhythm Star 3D</h2>
+          </div>
+          <p>Hit descending 3D star gems on the illuminated concert runway! Build a <strong>12× Streak</strong> to ignite <strong>FEVER 2× Arena Spotlights</strong>.</p>
+          <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestPill">🏆 Best Score: 0</span></div>
           <ul class="instruction-list">
             <li><strong>Controls:</strong> <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> or tap the 4 lane receptors below. <kbd>Space</kbd> Pause · <kbd>R</kbd> Restart.</li>
             <li><strong>3 Synth Tracks:</strong> Easy 96 BPM · Medium 118 BPM · Hard 138 BPM.</li>
           </ul>
-          <button type="button" class="cta-btn" id="btnOverlayStart">Start Concert ★</button>
+          <div class="v6-menu-actions">
+            <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Start Concert ★</button>
+          </div>
+          <div class="v6-menu-utils">
+            <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+            <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
+          </div>
           <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
         </div>
 
@@ -66,6 +81,7 @@
 
         <div class="overlay-card" id="endOverlay" hidden>
           <div class="overlay-badge" id="endBadge">Concert Result</div>
+          <div class="rank-medal" id="rankMedal">S</div>
           <h2 id="endTitle">Encore S-Rank!</h2>
           <p id="endBody">The entire arena lit up on beat!</p>
           <div class="end-stats" id="endStats"></div>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>53 · Little Adventure Run — 2.5D Wilderness Runner · MiniBuild_60</title>
-  <meta name="description" content="Little Adventure Run: 60fps 2.5D multi-layer wilderness endless runner with volumetric sunlight, articulated hare sprite, double-jump & shield/magnet power-ups.">
+  <meta name="description" content="Little Adventure Run: 60fps 2.5D atmospheric wilderness endless runner with organic mountain parallax, volumetric sunlight, articulated hare sprite, double-jump & relics.">
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -35,6 +35,12 @@
       <div class="hud-item"><span>RELIC</span><strong id="hudPower">None</strong></div>
       <div class="hud-item hud-item--gold"><span>BEST</span><strong id="hudBest">0</strong></div>
     </section>
+
+    <div class="biome-progress" aria-label="Expedition summit progress">
+      <span class="biome-label">Trail to Alpine Dawn (2,400 pts)</span>
+      <div class="biome-track"><span class="biome-fill" id="biomeFill"></span></div>
+      <strong class="biome-pct" id="biomePct">0%</strong>
+    </div>
 
     <div class="stage-wrap">
       <canvas id="runnerCanvas" width="960" height="440" aria-label="2.5D Wilderness endless runner canvas"></canvas>

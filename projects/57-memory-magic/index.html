@@ -33,6 +33,13 @@
       <div class="hud-card hud-gold"><span class="hud-label">Score / Best</span><strong class="hud-val" id="hudScore">0 / 0</strong></div>
     </section>
 
+    <div class="stage-rail" id="stageRail" aria-label="Salon stage progression">
+      <span class="stage-pill is-active">Stage 1 · 6 Pairs</span>
+      <span class="stage-pill">Stage 2 · 8 Pairs</span>
+      <span class="stage-pill">Stage 3 · 10 Pairs</span>
+      <span class="stage-pill">Stage 4 · 12 Pairs</span>
+    </div>
+
     <section class="board-wrap" aria-label="Emerald felt card salon">
       <div class="salon-frame">
         <div class="table-glow" aria-hidden="true"></div>
@@ -42,20 +49,29 @@
 
       <div class="overlay-card" id="startOverlay">
         <div class="v6-menu-hero">
+          <div class="v6-menu-emblem">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="14" width="24" height="34" rx="4" transform="rotate(-10 26 31)" fill="#1d1838" stroke="#d4a853" stroke-width="2"/>
+              <rect x="26" y="14" width="24" height="34" rx="4" transform="rotate(8 38 31)" fill="#fbf6eb" stroke="#d4a853" stroke-width="2"/>
+              <polygon points="38,22 41,29 48,31 41,33 38,40 35,33 28,31 35,29" fill="#f59e0b"/>
+            </svg>
+          </div>
           <div class="v6-menu-kicker">Volume 6 · CSS 3D Velvet Salon</div>
-          <h2>Memory Magic</h2>
+          <h2 class="v6-menu-title">Memory Magic</h2>
         </div>
         <p>Turn embossed linen keepsake cards atop an emerald felt salon table. Uncover 12 illustrated enamel medallions across 4 escalating stages before the hourglass empties.</p>
+        <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestBadge">🏆 Best: 0</span></div>
         <ul class="instruction-list">
           <li><strong>4 Escalating Stages:</strong> 6 pairs (55s) → 8 pairs (70s) → 10 pairs (85s) → 12 pairs (100s).</li>
           <li><strong>Magic Peek (<kbd>P</kbd>):</strong> Reveals every face-down card briefly (2 charges per run). Streaks multiply match scores up to ×6.</li>
           <li><strong>Controls:</strong> Tap/click cards or move with <kbd>←</kbd>/<kbd>→</kbd> + <kbd>Enter</kbd> flip · <kbd>Space</kbd> Pause.</li>
         </ul>
-        <div class="menu-meta-row">
-          <span class="best-badge" id="menuBestBadge">Best: 0</span>
-        </div>
         <div class="v6-menu-actions">
-          <button type="button" class="cta-btn" id="btnOverlayStart">Begin Salon Round ✦</button>
+          <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Begin Salon Round ✦</button>
+        </div>
+        <div class="v6-menu-utils">
+          <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+          <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
         </div>
         <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
       </div>

@@ -328,8 +328,14 @@
   animation: v6PlayPulse 2.4s ease-in-out infinite;
 }
 @keyframes v6PlayPulse {
-  0%, 100% { box-shadow: 0 10px 24px rgba(244, 162, 97, 0.28); }
-  50% { box-shadow: 0 12px 30px rgba(244, 162, 97, 0.52); transform: translateY(-1px); }
+  0%, 100% {
+    box-shadow: 0 10px 24px rgba(244, 162, 97, 0.28), 0 0 0 0 rgba(244, 162, 97, 0.32);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 14px 32px rgba(244, 162, 97, 0.54), 0 0 0 6px rgba(244, 162, 97, 0);
+    filter: brightness(1.06);
+  }
 }
 
 .v6-hud-bump {

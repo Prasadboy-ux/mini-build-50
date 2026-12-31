@@ -1,5 +1,5 @@
 /* Kawaii Character Studio — 2.5D Lit Portrait Stage & Outfit Creator (Vanilla ES6+)
- * Renders volumetric spotlight cyclorama, rim-shaded character materials & framed PNG export
+ * Renders volumetric spotlight cyclorama, rim-shaded character materials, animated poses & PNG export
  * while preserving Challenge/Free modes, Lookbook saves & keyboard/touch navigation.
  * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
@@ -64,10 +64,10 @@
   ];
 
   const BACKDROPS = [
-    { id: 'sakura', name: 'Rose Studio', top: '#3c2539', mid: '#6e3a60', bot: '#1f1526', light: '#f9a8d4' },
-    { id: 'sky', name: 'Azure Loft', top: '#18334e', mid: '#2d5c84', bot: '#102033', light: '#7dd3fc' },
-    { id: 'twilight', name: 'Velvet Stage', top: '#251c48', mid: '#4e398c', bot: '#141029', light: '#c4b5fd' },
-    { id: 'mint', name: 'Matcha Conservatory', top: '#14332a', mid: '#276453', bot: '#0c1f1a', light: '#6ee7b7' }
+    { id: 'sakura', name: 'Rose Studio', top: '#3c2539', mid: '#783c67', bot: '#1f1526', light: '#f9a8d4' },
+    { id: 'sky', name: 'Azure Loft', top: '#18334e', mid: '#2f6592', bot: '#102033', light: '#7dd3fc' },
+    { id: 'twilight', name: 'Velvet Stage', top: '#251c48', mid: '#56409a', bot: '#141029', light: '#c4b5fd' },
+    { id: 'mint', name: 'Matcha Conservatory', top: '#14332a', mid: '#296b59', bot: '#0c1f1a', light: '#6ee7b7' }
   ];
 
   const CHALLENGES = [
@@ -101,6 +101,7 @@
     hudHearts: document.getElementById('hudHearts'),
     hudScore: document.getElementById('hudScore'),
     hudBest: document.getElementById('hudBest'),
+    menuBestPill: document.getElementById('menuBestPill'),
     startOverlay: document.getElementById('startOverlay'),
     pauseOverlay: document.getElementById('pauseOverlay'),
     endOverlay: document.getElementById('endOverlay'),
@@ -121,11 +122,13 @@
     btnRandomize: document.getElementById('btnRandomize'),
     btnSaveLook: document.getElementById('btnSaveLook'),
     btnExportPng: document.getElementById('btnExportPng'),
-    btnSubmitLook: document.getElementById('btnSubmitLook')
+    btnSubmitLook: document.getElementById('btnSubmitLook'),
+    poseBtns: Array.from(document.querySelectorAll('[data-pose]'))
   };
 
   const studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 55, slug: '55-kawaii-character-studio', title: 'Character Studio 2.5D',
+    backend: 'svg-2.5d',
     backendLabel: '2.5D Portrait Stage',
     controlsHint: '1-6 Categories · R Randomize · Enter Submit · Space Pause · M Mute'
   }) : null;
@@ -135,7 +138,7 @@
 
   const state = {
     mode: 'challenge', started: false, paused: false, ended: false, muted: false,
-    activeTab: 'hair', roundIndex: 0, timeLeft: 45, hearts: 3, score: 0,
+    activeTab: 'hair', pose: 'stand', roundIndex: 0, timeLeft: 45, hearts: 3, score: 0,
     bestScore: Number(localStorage.getItem(BEST_KEY) || 0), lookbook: [],
     avatar: {
       skin: 'porcelain', hair: 'pigtails', hairColor: '#f472b6', expression: 'happy',
@@ -168,6 +171,13 @@
     osc.start(now); osc.stop(now + dur);
   }
 
+  function braidSegment(cx, y) {
+    return `
+      <ellipse cx="${cx - 4}" cy="${y}" rx="10" ry="12" transform="rotate(-18 ${cx - 4} ${y})" fill="url(#hairGrad)"/>
+      <ellipse cx="${cx + 4}" cy="${y + 8}" rx="10" ry="12" transform="rotate(18 ${cx + 4} ${y + 8})" fill="url(#hairGrad)"/>
+    `;
+  }
+
   function renderAvatar() {
     const av = state.avatar;
     const skin = SKINS.find(s => s.id === av.skin) || SKINS[0];
@@ -176,18 +186,21 @@
     let hairBack = '';
     if (av.hair === 'pigtails') {
       hairBack = `
-        <path d="M106 142 Q64 162 72 248 Q98 258 122 222 Z" fill="url(#hairGrad)"/>
-        <path d="M254 142 Q296 162 288 248 Q262 258 238 222 Z" fill="url(#hairGrad)"/>
-        <circle cx="104" cy="140" r="24" fill="url(#hairGrad)"/>
-        <circle cx="256" cy="140" r="24" fill="url(#hairGrad)"/>
+        <path d="M104 146 Q62 170 72 252 Q98 262 122 224 Z" fill="url(#hairGrad)"/>
+        <path d="M256 146 Q298 170 288 252 Q262 262 238 224 Z" fill="url(#hairGrad)"/>
+        <circle cx="102" cy="142" r="24" fill="url(#hairGrad)"/>
+        <circle cx="258" cy="142" r="24" fill="url(#hairGrad)"/>
+        <circle cx="108" cy="158" r="7" fill="#f472b6"/><circle cx="252" cy="158" r="7" fill="#f472b6"/>
       `;
     } else if (av.hair === 'waves') {
-      hairBack = `<path d="M102 150 Q78 245 104 316 Q180 330 256 316 Q282 245 258 150 Z" fill="url(#hairGrad)"/>`;
+      hairBack = `<path d="M102 150 Q78 245 104 318 Q180 332 256 318 Q282 245 258 150 Z" fill="url(#hairGrad)"/>`;
     } else if (av.hair === 'braids') {
       hairBack = `
-        <rect x="100" y="195" width="24" height="106" rx="12" fill="url(#hairGrad)"/>
-        <rect x="236" y="195" width="24" height="106" rx="12" fill="url(#hairGrad)"/>
-        <circle cx="112" cy="285" r="7" fill="#fb7185"/><circle cx="248" cy="285" r="7" fill="#fb7185"/>
+        <g>
+          ${braidSegment(106, 206)}${braidSegment(106, 230)}${braidSegment(106, 254)}${braidSegment(106, 278)}
+          ${braidSegment(254, 206)}${braidSegment(254, 230)}${braidSegment(254, 254)}${braidSegment(254, 278)}
+          <circle cx="106" cy="298" r="8" fill="#fb7185"/><circle cx="254" cy="298" r="8" fill="#fb7185"/>
+        </g>
       `;
     } else if (av.hair === 'curly') {
       hairBack = `
@@ -195,50 +208,52 @@
         <circle cx="118" cy="240" r="30" fill="url(#hairGrad)"/><circle cx="242" cy="240" r="30" fill="url(#hairGrad)"/>
       `;
     } else if (av.hair === 'bob') {
-      hairBack = `<path d="M104 164 Q94 236 118 256 L242 256 Q266 236 256 164 Z" fill="url(#hairGrad)"/>`;
+      hairBack = `<path d="M102 164 Q92 238 118 258 L242 258 Q268 238 258 164 Z" fill="url(#hairGrad)"/>`;
     }
 
     const hairFront = av.hair === 'short'
-      ? `<path d="M112 162 Q138 112 180 112 Q222 112 248 162 Q224 140 198 158 Q180 132 162 158 Q136 140 112 162 Z" fill="url(#hairGrad)"/>`
-      : `<path d="M110 172 Q120 108 180 108 Q240 108 250 172 Q222 146 180 164 Q138 146 110 172 Z" fill="url(#hairGrad)"/>`;
+      ? `<path d="M112 162 Q138 110 180 110 Q222 110 248 162 Q224 140 198 158 Q180 132 162 158 Q136 140 112 162 Z" fill="url(#hairGrad)"/>`
+      : `<path d="M108 172 Q118 106 180 106 Q242 106 252 172 Q222 146 180 164 Q138 146 108 172 Z" fill="url(#hairGrad)"/>`;
 
     let eyesMarkup = '';
     if (av.expression === 'wink') {
       eyesMarkup = `
-        <ellipse cx="152" cy="186" rx="10" ry="12" fill="#1e1b2e"/><circle cx="149" cy="182" r="3.5" fill="#fff"/>
-        <path d="M196 186 Q208 176 220 186" stroke="#1e1b2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="152" cy="186" rx="10.5" ry="12.5" fill="#1e1b2e"/><circle cx="149" cy="181" r="3.6" fill="#fff"/><circle cx="155" cy="190" r="1.6" fill="rgba(255,255,255,0.7)"/>
+        <path d="M196 186 Q208 175 220 186" stroke="#1e1b2e" stroke-width="4" fill="none" stroke-linecap="round"/>
       `;
     } else if (av.expression === 'starry') {
       eyesMarkup = `
-        <ellipse cx="152" cy="186" rx="11" ry="13" fill="#1e1b2e"/><ellipse cx="208" cy="186" rx="11" ry="13" fill="#1e1b2e"/>
-        <text x="152" y="190" font-size="13" fill="#fde047" text-anchor="middle">★</text><text x="208" y="190" font-size="13" fill="#fde047" text-anchor="middle">★</text>
+        <ellipse cx="152" cy="186" rx="11.5" ry="13.5" fill="#1e1b2e"/><ellipse cx="208" cy="186" rx="11.5" ry="13.5" fill="#1e1b2e"/>
+        <text x="152" y="191" font-size="14" fill="#fde047" text-anchor="middle">★</text><text x="208" y="191" font-size="14" fill="#fde047" text-anchor="middle">★</text>
       `;
     } else if (av.expression === 'shy') {
-      eyesMarkup = `<circle cx="152" cy="188" r="9" fill="#1e1b2e"/><circle cx="208" cy="188" r="9" fill="#1e1b2e"/><circle cx="149" cy="184" r="3" fill="#fff"/><circle cx="205" cy="184" r="3" fill="#fff"/>`;
+      eyesMarkup = `<circle cx="152" cy="188" r="9.5" fill="#1e1b2e"/><circle cx="208" cy="188" r="9.5" fill="#1e1b2e"/><circle cx="149" cy="184" r="3.2" fill="#fff"/><circle cx="205" cy="184" r="3.2" fill="#fff"/>`;
     } else if (av.expression === 'cool') {
       eyesMarkup = `
-        <rect x="132" y="175" width="38" height="20" rx="7" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
-        <rect x="190" y="175" width="38" height="20" rx="7" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
+        <rect x="130" y="174" width="40" height="21" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
+        <rect x="190" y="174" width="40" height="21" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
         <line x1="170" y1="183" x2="190" y2="183" stroke="#f472b6" stroke-width="3"/>
       `;
     } else {
       eyesMarkup = `
-        <ellipse cx="152" cy="186" rx="10" ry="12" fill="#1e1b2e"/><ellipse cx="208" cy="186" rx="10" ry="12" fill="#1e1b2e"/>
-        <circle cx="149" cy="181" r="3.5" fill="#fff"/><circle cx="205" cy="181" r="3.5" fill="#fff"/>
+        <ellipse cx="152" cy="186" rx="10.5" ry="12.5" fill="#1e1b2e"/><ellipse cx="208" cy="186" rx="10.5" ry="12.5" fill="#1e1b2e"/>
+        <circle cx="149" cy="181" r="3.6" fill="#fff"/><circle cx="205" cy="181" r="3.6" fill="#fff"/>
+        <circle cx="155" cy="190" r="1.6" fill="rgba(255,255,255,0.75)"/><circle cx="211" cy="190" r="1.6" fill="rgba(255,255,255,0.75)"/>
       `;
     }
 
     let outfitMarkup = '';
     if (av.outfit === 'sailor') {
       outfitMarkup = `
-        <path d="M124 252 L236 252 L254 364 L106 364 Z" fill="url(#fabricWhite)" stroke="rgba(0,0,0,0.22)" stroke-width="1.5"/>
-        <path d="M132 252 L180 294 L228 252 Z" fill="url(#outGrad)"/>
-        <circle cx="180" cy="289" r="8" fill="#fb7185"/>
+        <path d="M124 252 L236 252 L254 364 L106 364 Z" fill="url(#fabricWhite)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+        <path d="M130 252 L180 296 L230 252 Z" fill="url(#outGrad)"/>
+        <path d="M138 258 L180 290 L222 258" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+        <polygon points="180,290 169,310 191,310" fill="#fb7185"/>
       `;
     } else if (av.outfit === 'hoodie') {
       outfitMarkup = `
         <rect x="116" y="250" width="128" height="114" rx="28" fill="url(#outGrad)"/>
-        <rect x="148" y="302" width="64" height="34" rx="12" fill="rgba(0,0,0,0.18)"/>
+        <rect x="148" y="304" width="64" height="34" rx="12" fill="rgba(0,0,0,0.18)"/>
         <line x1="168" y1="256" x2="168" y2="286" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
         <line x1="192" y1="256" x2="192" y2="286" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       `;
@@ -247,13 +262,15 @@
         <rect x="122" y="252" width="116" height="112" rx="18" fill="url(#fabricWhite)"/>
         <rect x="134" y="286" width="92" height="78" rx="12" fill="url(#outGrad)"/>
         <rect x="142" y="252" width="14" height="38" fill="url(#outGrad)"/><rect x="204" y="252" width="14" height="38" fill="url(#outGrad)"/>
+        <circle cx="149" cy="288" r="3" fill="#fde047"/><circle cx="211" cy="288" r="3" fill="#fde047"/>
         <text x="180" y="330" font-size="22" fill="#fde047" text-anchor="middle">★</text>
       `;
     } else if (av.outfit === 'kimono') {
       outfitMarkup = `
         <path d="M112 252 L248 252 L258 364 L102 364 Z" fill="url(#outGrad)"/>
         <path d="M150 252 L180 302 L210 252" fill="none" stroke="#fff5fa" stroke-width="10"/>
-        <rect x="130" y="304" width="100" height="22" fill="#fb7185"/>
+        <rect x="130" y="304" width="100" height="22" rx="4" fill="#fb7185"/>
+        <circle cx="180" cy="315" r="7" fill="#fde047"/>
       `;
     } else {
       outfitMarkup = `
@@ -264,17 +281,29 @@
     }
 
     let headMarkup = '';
-    if (av.headwear === 'cat') headMarkup = `<polygon points="116,136 108,82 152,118" fill="#f8fafc" stroke="#f472b6" stroke-width="3.5"/><polygon points="244,136 252,82 208,118" fill="#f8fafc" stroke="#f472b6" stroke-width="3.5"/>`;
-    else if (av.headwear === 'bunny') headMarkup = `<ellipse cx="144" cy="78" rx="15" ry="42" fill="#f8fafc" stroke="#f472b6" stroke-width="3.5"/><ellipse cx="216" cy="78" rx="15" ry="42" fill="#f8fafc" stroke="#f472b6" stroke-width="3.5"/><ellipse cx="144" cy="82" rx="7" ry="26" fill="#fbcfe8"/><ellipse cx="216" cy="82" rx="7" ry="26" fill="#fbcfe8"/>`;
-    else if (av.headwear === 'beret') headMarkup = `<ellipse cx="184" cy="108" rx="68" ry="24" transform="rotate(-10 184 108)" fill="#fb7185"/><rect x="178" y="80" width="8" height="14" rx="4" fill="#be185d"/>`;
-    else if (av.headwear === 'crown') headMarkup = `<polygon points="142,118 152,82 180,104 208,82 218,118" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><circle cx="180" cy="104" r="6" fill="#f43f5e"/>`;
-    else if (av.headwear === 'bow') headMarkup = `<polygon points="180,110 132,84 138,128" fill="#f43f5e"/><polygon points="180,110 228,84 222,128" fill="#f43f5e"/><circle cx="180" cy="110" r="10" fill="#fda4af"/>`;
+    if (av.headwear === 'cat') headMarkup = `<polygon points="118,142 110,90 152,122" fill="#f8fafc" stroke="#f472b6" stroke-width="3.2"/><polygon points="242,142 250,90 208,122" fill="#f8fafc" stroke="#f472b6" stroke-width="3.2"/>`;
+    else if (av.headwear === 'bunny') headMarkup = `<ellipse cx="144" cy="84" rx="15" ry="40" fill="#f8fafc" stroke="#f472b6" stroke-width="3.2"/><ellipse cx="216" cy="84" rx="15" ry="40" fill="#f8fafc" stroke="#f472b6" stroke-width="3.2"/><ellipse cx="144" cy="88" rx="7" ry="24" fill="#fbcfe8"/><ellipse cx="216" cy="88" rx="7" ry="24" fill="#fbcfe8"/>`;
+    else if (av.headwear === 'beret') headMarkup = `<ellipse cx="182" cy="115" rx="64" ry="21" transform="rotate(-9 182 115)" fill="#fb7185" stroke="#be185d" stroke-width="2"/><rect x="178" y="90" width="7" height="12" rx="3.5" fill="#9d174d"/>`;
+    else if (av.headwear === 'crown') headMarkup = `<polygon points="142,122 152,88 180,108 208,88 218,122" fill="#fbbf24" stroke="#b45309" stroke-width="2.8"/><circle cx="180" cy="108" r="6" fill="#f43f5e"/>`;
+    else if (av.headwear === 'bow') headMarkup = `<polygon points="180,116 134,90 140,132" fill="#f43f5e"/><polygon points="180,116 226,90 220,132" fill="#f43f5e"/><circle cx="180" cy="116" r="10" fill="#fda4af"/>`;
 
     let propMarkup = '';
     if (av.prop === 'boba') propMarkup = `<rect x="266" y="256" width="42" height="58" rx="10" fill="#fbcfe8" stroke="#9d174d" stroke-width="2.5"/><line x1="287" y1="226" x2="294" y2="262" stroke="#f43f5e" stroke-width="5.5" stroke-linecap="round"/><circle cx="279" cy="302" r="4" fill="#311022"/><circle cx="294" cy="304" r="4" fill="#311022"/><circle cx="286" cy="293" r="4" fill="#311022"/>`;
     else if (av.prop === 'wand') propMarkup = `<line x1="284" y1="322" x2="300" y2="230" stroke="#c084fc" stroke-width="7" stroke-linecap="round"/><text x="301" y="232" font-size="34" fill="#fde047" text-anchor="middle">★</text>`;
     else if (av.prop === 'gamepad') propMarkup = `<rect x="252" y="268" width="76" height="44" rx="20" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.5"/><circle cx="274" cy="290" r="7" fill="#fff"/><circle cx="308" cy="285" r="4" fill="#f43f5e"/><circle cx="308" cy="296" r="4" fill="#fde047"/>`;
     else if (av.prop === 'bear') propMarkup = `<circle cx="274" cy="258" r="9" fill="#b47b4e"/><circle cx="304" cy="258" r="9" fill="#b47b4e"/><circle cx="289" cy="276" r="24" fill="#d99f72"/><circle cx="281" cy="274" r="3" fill="#1e1b2e"/><circle cx="297" cy="274" r="3" fill="#1e1b2e"/><ellipse cx="289" cy="284" rx="8" ry="6" fill="#fff5eb"/>`;
+
+    const leftArm = state.pose === 'wave'
+      ? `<ellipse cx="98" cy="236" rx="15" ry="28" transform="rotate(-38 98 236)" fill="url(#skinGrad)"/>`
+      : state.pose === 'idol'
+        ? `<ellipse cx="96" cy="264" rx="15" ry="28" transform="rotate(-22 96 264)" fill="url(#skinGrad)"/>`
+        : `<ellipse cx="106" cy="296" rx="16" ry="28" transform="rotate(14 106 296)" fill="url(#skinGrad)"/>`;
+
+    const rightArm = state.pose === 'idol'
+      ? `<ellipse cx="264" cy="252" rx="15" ry="28" transform="rotate(28 264 252)" fill="url(#skinGrad)"/>`
+      : `<ellipse cx="254" cy="296" rx="16" ry="28" transform="rotate(-14 254 296)" fill="url(#skinGrad)"/>`;
+
+    const poseRot = state.pose === 'wave' ? 'rotate(-1.5 180 260)' : state.pose === 'idol' ? 'rotate(1.8 180 260)' : '';
 
     els.svg.innerHTML = `
       <defs>
@@ -287,32 +316,35 @@
           <stop offset="0%" stop-color="${skin.hex}"/><stop offset="100%" stop-color="${skin.shadow}"/>
         </radialGradient>
         <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${av.hairColor}"/><stop offset="100%" stop-color="#1e152c" stop-opacity="0.35"/>
+          <stop offset="0%" stop-color="${av.hairColor}"/><stop offset="100%" stop-color="#1e152c" stop-opacity="0.45"/>
         </linearGradient>
         <linearGradient id="outGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${av.outfitColor}"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.38"/>
+          <stop offset="0%" stop-color="${av.outfitColor}"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.42"/>
         </linearGradient>
         <linearGradient id="fabricWhite" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
         </linearGradient>
       </defs>
       <rect width="360" height="400" rx="22" fill="url(#stageBg)"/>
-      <circle cx="180" cy="180" r="145" fill="${bg.light}" opacity="0.14"/>
-      <ellipse cx="180" cy="368" rx="94" ry="16" fill="rgba(0,0,0,0.42)"/>
-      ${hairBack}
-      <rect x="166" y="226" width="28" height="32" rx="10" fill="${skin.shadow}"/>
-      ${outfitMarkup}
-      <ellipse cx="106" cy="296" rx="16" ry="28" transform="rotate(14 106 296)" fill="url(#skinGrad)"/>
-      <ellipse cx="254" cy="296" rx="16" ry="28" transform="rotate(-14 254 296)" fill="url(#skinGrad)"/>
-      <ellipse cx="180" cy="176" rx="68" ry="64" fill="url(#skinGrad)"/>
-      <ellipse cx="136" cy="202" rx="12" ry="7" fill="rgba(244,114,182,0.4)"/>
-      <ellipse cx="224" cy="202" rx="12" ry="7" fill="rgba(244,114,182,0.4)"/>
-      ${eyesMarkup}
-      <path d="M172 206 Q180 214 188 206" stroke="#c95b7f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      ${hairFront}
-      <path d="M138 142 Q180 120 222 142" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="5" stroke-linecap="round"/>
-      ${headMarkup}
-      ${propMarkup}
+      <circle cx="180" cy="180" r="145" fill="${bg.light}" opacity="0.16"/>
+      <ellipse cx="180" cy="368" rx="112" ry="18" fill="rgba(0,0,0,0.45)"/>
+      <ellipse cx="180" cy="366" rx="92" ry="11" fill="none" stroke="${bg.light}" stroke-opacity="0.35" stroke-width="2"/>
+      <g transform="${poseRot}">
+        ${hairBack}
+        <rect x="166" y="226" width="28" height="32" rx="10" fill="${skin.shadow}"/>
+        ${outfitMarkup}
+        ${leftArm}
+        ${rightArm}
+        <ellipse cx="180" cy="176" rx="68" ry="64" fill="url(#skinGrad)"/>
+        <ellipse cx="136" cy="202" rx="12" ry="7" fill="rgba(244,114,182,0.42)"/>
+        <ellipse cx="224" cy="202" rx="12" ry="7" fill="rgba(244,114,182,0.42)"/>
+        ${eyesMarkup}
+        <path d="M172 206 Q180 214 188 206" stroke="#c95b7f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${hairFront}
+        <path d="M138 142 Q180 120 222 142" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="5" stroke-linecap="round"/>
+        ${headMarkup}
+        ${propMarkup}
+      </g>
     `;
   }
 
@@ -393,8 +425,14 @@
     els.hudRound.textContent = isChallenge ? `${state.roundIndex + 1} / ${CHALLENGES.length}` : 'Free';
     els.hudTimer.textContent = isChallenge ? `${state.timeLeft}s` : '∞';
     els.hudHearts.textContent = isChallenge ? ('❤️'.repeat(state.hearts) || '💔') : '✨';
-    els.hudScore.textContent = String(state.score);
-    els.hudBest.textContent = String(state.bestScore);
+    if (studio) {
+      studio.animateCounter(els.hudScore, state.score);
+      studio.animateCounter(els.hudBest, state.bestScore);
+    } else {
+      els.hudScore.textContent = String(state.score);
+      els.hudBest.textContent = String(state.bestScore);
+    }
+    if (els.menuBestPill) els.menuBestPill.textContent = `🏆 Best Score: ${state.bestScore}`;
     els.btnStartPause.textContent = !state.started ? 'Start' : state.paused ? 'Resume' : 'Pause';
   }
 
@@ -505,6 +543,11 @@
     startOrResume(); refreshAll();
   }
 
+  els.poseBtns.forEach(b => b.addEventListener('click', () => {
+    state.pose = b.dataset.pose;
+    els.poseBtns.forEach(x => x.classList.toggle('is-active', x === b));
+    renderAvatar();
+  }));
   els.btnOverlayStart.addEventListener('click', startOrResume);
   els.btnStartPause.addEventListener('click', () => {
     if (!state.started) return startOrResume();

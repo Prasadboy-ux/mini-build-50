@@ -111,6 +111,12 @@ body {
 }
 .end-stats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
 .end-chip { padding: 5px 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--border); border-radius: 10px; font-weight: 700; font-size: 0.82rem; }
+.rank-medal {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; margin: 4px auto 6px;
+  font-size: 1.8rem; font-weight: 900; color: #1a1004;
+  background: radial-gradient(circle at 30% 28%, #fef9c3, #f59e0b);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
+}
 .overlay-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 
 .lane-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 8px auto 0; }

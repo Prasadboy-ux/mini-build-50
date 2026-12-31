@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mini Farm Life — 2.5D countryside raised-bed homestead simulation with rich loam soil, custom SVG crops, villager orders & persistent farm saves.">
+  <meta name="description" content="Mini Farm Life — 2.5D countryside raised-bed homestead simulation with barn horizon, wet/dry loam soil, botanical SVGs, villager orders & persistent saves.">
   <title>56 · Mini Farm Life — 2.5D Homestead Sim · MiniBuild_60</title>
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
@@ -45,23 +45,50 @@
 
         <div class="seed-bar" id="seedBar" role="group" aria-label="Crop seeds"></div>
 
-        <div class="plot-stage" id="plotStage">
+        <div class="plot-stage season-spring" id="plotStage">
           <div class="farm-horizon" aria-hidden="true">
             <span class="horizon-sun"></span>
+            <span class="horizon-cloud c1"></span>
+            <span class="horizon-cloud c2"></span>
             <span class="horizon-hills"></span>
+            <div class="barn-silhouette">
+              <span class="barn-silo"></span>
+              <span class="barn-body"></span>
+              <span class="barn-roof"></span>
+            </div>
             <span class="timber-fence"></span>
           </div>
+
           <div class="plot-grid" id="plotGrid" role="grid" aria-label="4 by 4 raised loam plots"></div>
+          <div class="farm-fx" id="farmFx" aria-hidden="true"></div>
 
           <div class="overlay-card" id="startOverlay">
-            <div class="overlay-badge">Volume 6 · 2.5D Homestead</div>
-            <h2>Mini Farm Life</h2>
+            <div class="v6-menu-hero">
+              <div class="v6-menu-emblem">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <path d="M12 34 L32 16 L52 34 V52 H12 Z" fill="#dc2626" stroke="#fef3c7" stroke-width="2"/>
+                  <rect x="24" y="36" width="16" height="16" fill="#78350f"/>
+                  <path d="M24 36 L40 52 M40 36 L24 52" stroke="#fef3c7" stroke-width="1.5"/>
+                  <circle cx="49" cy="15" r="6" fill="#fde047"/>
+                </svg>
+              </div>
+              <div class="overlay-badge">Volume 6 · 2.5D Homestead</div>
+              <h2 class="v6-menu-title">Mini Farm Life</h2>
+            </div>
             <p>Sow botanical crops inside timber loam beds, water sprouts for rapid growth, fulfill Villager Harvest Orders, and upgrade your valley estate!</p>
+            <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestPill">🏆 Best Score: 0</span></div>
             <ul class="instruction-list">
               <li><strong>Win Goal:</strong> Reach <strong>Farm Rank Lv 5</strong> (900 Score) before letting 3 villager orders expire.</li>
               <li><strong>Controls:</strong> Click/Tap plots (or <kbd>Arrow</kbd> + <kbd>Enter</kbd>), <kbd>1–4</kbd> Tools, <kbd>Space</kbd> Pause.</li>
             </ul>
-            <button type="button" class="cta-btn" id="btnOverlayStart">Start Farming ★</button>
+            <div class="v6-menu-actions">
+              <button type="button" class="v6-continue-btn" id="btnMenuContinue" hidden>Continue Homestead →</button>
+              <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Start Farming ★</button>
+            </div>
+            <div class="v6-menu-utils">
+              <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+              <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
+            </div>
             <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
           </div>
 

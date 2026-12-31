@@ -1,55 +1,51 @@
-# Testing & QA Report — MiniBuild_50
+# Testing & QA Report — MiniBuild_60
 
-Verification combines per-project Python `pytest` suites, `ruff` static analysis, and an automated headless Chromium Playwright suite across responsive viewports (`1920×1080`, `1440×900`, `1280×800`, `768×1024`, `390×844`, `360×800`).
-
-For every browser target and viewport, automated QA asserted:
-1. `scrollWidth - clientWidth <= 1` (zero horizontal overflow).
-2. Zero broken visible `<img>` elements (`complete && naturalWidth > 0`, checked across all lazy-loaded cards after full-page scroll).
-3. Zero `console.error`, zero uncaught `pageerror`, and zero HTTP `>= 400` asset or API errors.
+**Last Verified:** Current post-overhaul session  
+**Creator:** Created & Developed by P. Prasad
 
 ---
 
-## 1. Python Lint & Full `pytest` Suite (`01`–`10`)
+## 1. Python Lint, TypeScript Contracts & Full `pytest` Suite (`01`–`10`)
 
-- **Static Analysis (`ruff check backend_core tools projects`):** `All checks passed!` (`exit=0`)
-- **Enterprise Backend & Security Suite (`pytest -q`):** **`203 passed, 0 failed`** across all 10 Flask applications (`+7` new CSV RBAC & formula-injection tests added on `01, 02, 03, 04, 07, 08, 09` over the prior 196 baseline):
-
-| # | Application | `pytest` Result | Highlights Covered |
-| :---: | :--- | :---: | :--- |
-| 01 | `01-cafe-brand` | **18 passed** | Storefront CMS, inquiry intake, `/api/admin/inquiries/export.csv` RBAC + formula safety |
-| 02 | `02-digital-menu` | **31 passed** | Menu modifiers, server totals, PII redaction, KDS, `/api/admin/orders/export.csv` |
-| 03 | `03-reservations` | **27 passed** | Table zoning, conflict locks, `/api/admin/reservations/export.csv` |
-| 04 | `04-loyalty` | **28 passed** | Atomic vouchers, points ledger, `/api/loyalty/export.csv` & admin CSV export |
-| 05 | `05-pos` | **26 passed** | Promo chips, half-up cent tax, formula-safe CSV closing |
-| 06 | `06-inventory` | **22 passed** | Negative-stock guards, purchase receiving, CSV ledger |
-| 07 | `07-subscription` | **13 passed** | Ownership-checked subscriptions, `/api/admin/subscriptions/export.csv` |
-| 08 | `08-events` | **13 passed** | `BEGIN IMMEDIATE` capacity locks, `/api/admin/registrations/export.csv` |
-| 09 | `09-catering` | **13 passed** | Quote builder, 5-stage tracker, `/api/admin/quotes/export.csv` |
-| 10 | `10-analytics` | **12 passed** | SQL KPIs, date range queries, formula-safe CSV export |
+- **Python Lint (`ruff 0.17.5`):**  
+  `ruff check backend_core tools projects` -> **0 errors** (`All checks passed!`)
+- **TypeScript Strict Type Verification (`tsc 7.0.2`):**  
+  `npx --no-install tsc -p projects/shared/tsconfig.json --noEmit` -> **0 errors** (exit `0`)
+- **Volume 1 Flask Backend & Security Test Suites (`pytest` across `projects/01`–`10`):**  
+  **203 tests passed, 0 failed, 0 skipped** across all 10 Flask apps (`test_app.py` + `test_security_enterprise.py`):
+  - `01-cafe-brand`: **18 passed**
+  - `02-digital-menu`: **31 passed**
+  - `03-reservations`: **27 passed**
+  - `04-loyalty`: **28 passed**
+  - `05-pos`: **26 passed**
+  - `06-inventory`: **22 passed**
+  - `07-subscription`: **13 passed**
+  - `08-events`: **13 passed**
+  - `09-catering`: **13 passed**
+  - `10-analytics`: **12 passed**
 
 ---
 
 ## 2. Playwright Chromium Verification Results
 
-### Root Showcase (`index.html`, `404.html`) — 6 Viewports
-- **Viewports Verified:** `1920×1080`, `1440×900`, `1280×800`, `768×1024`, `390×844`, `360×800` — **`0` horizontal overflow** on every viewport.
-- **Verified Flows:**
-  - All **60 project cards** (`20 Completed` across Vol 1 & Vol 6 + `40 Planned` across Vol 2–5) render cleanly with `0` broken images after scroll.
-  - Status filters (`All=60`, `Completed=20`, `Planned=40`), Category filter (`Gaming & Cute Animation Studio=10`), Clear Filters, `/` keyboard search shortcut & live filter, Sort selector, and Grid/List toggle.
-  - Dark/light theme toggle & reload persistence via `localStorage`.
-  - Contact section wired to `js/site-config.js` (`P. Prasad` branding, `https://github.com/Prasadboy-ux`, Copy Email interaction).
-  - Detail routes (`#/project/01-cafe-brand`, `#/project/11-sprint-board` planned indicator, `#/project/51-pixel-pet-world`), unknown hash `#/project/99-invalid-slot` (`#notFoundView`), and standalone `404.html`.
+### Root Showcase (`index.html`, `404.html`)
 
-### Volume 6 Gaming & Cute Animation Studio (`51`–`60`)
-All 10 games were verified in Chromium across `1440×900`, `768×1024`, `390×844`, and `360×800` with **`0` horizontal overflow**, `0` console/page/HTTP errors, `0` broken images, Graphics Quality (`low`/`medium`/`high`) persistence (`mb50_gfx_quality`), Settings modal toggles, Start/Pause/Resume & Mute (`aria-pressed`) toggles, saved-state persistence (`51, 54, 56, 59`), **active `WebGL2` context verification** on `54, 58, 60`, `rAF` frame rate (`45–63 FPS`) & `10 MB` heap checks, and BEFORE/AFTER captures stored under [`docs/screenshots/volume6-before/`](screenshots/volume6-before/) and [`docs/screenshots/volume6-after/`](screenshots/volume6-after/) (with Showcase thumbnails updated in `assets/screenshots/games/`):
-- **True WebGL2 3D:** `54-tiny-aquarium` (`45 FPS`) · `58-bubble-pop-galaxy` (`47 FPS`) · `60-rhythm-star` (`63 FPS`).
-- **Physical 2.5D / CSS 3D:** `51-pixel-pet-world` (`59 FPS`) · `52-kawaii-match-puzzle` (`62 FPS`) · `53-little-adventure-run` (`61 FPS`) · `55-kawaii-character-studio` (`61 FPS`) · `56-mini-farm-life` (`62 FPS`) · `57-memory-magic` (`61 FPS`) · `59-dream-room-designer` (`62 FPS`).
-- See [`docs/VOLUME6_VISUAL_AUDIT.md`](VOLUME6_VISUAL_AUDIT.md) for the complete rendering matrix and BEFORE/AFTER visual comparison.
+- **Console Errors / Page Errors / HTTP `>= 400`:** `0 / 0 / 0`
+- **Responsive Overflow (`1440×900` & `390×844`):** `0 px`
+- **Portfolio Image Assets (`index.html` scrolled eagerly):** `64 / 64` `<img>` elements loaded cleanly (`broken: []`)
 
-### Live Flask Applications (`01`–`10` at `/` & `/demo/index.html`)
-All 10 Flask apps booted against isolated SQLite instances seeded via `ensure_users()` + `seed_domain()` and were verified in Chromium across `1440×900` (`/`), `390×844` (`/`), and `1440×900` (`/demo/index.html`):
-- **`0` horizontal overflow**, `0` console/CSP/page/HTTP errors, `0` broken images, and verified P. Prasad attribution in live rendered DOM.
+### Volume 6 Gaming Studio (`51`–`60`)
 
----
+Verified in headless Chromium (`1440×900`, `768×1024`, `390×844`, `360×800`) against a local Python `ThreadingHTTPServer`:
 
-**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*
+- **Launch & Errors:** All 10 games (`51`–`60`) launched with **0 console errors**, **0 uncaught page errors**, **0 HTTP `>= 400` responses**, and **0 broken images**.
+- **Responsive Layout:** **0 px horizontal overflow** across all 4 tested viewports (`1440`, `768`, `390`, `360`) for all 10 games. Start buttons (`clip = False`) and Game `53` mobile Pause/Game Over overlays (`clippedBottom: False`) stay fully unclipped.
+- **WebGL2 Verification:** `54-tiny-aquarium` (`841×516`), `58-bubble-pop-galaxy` (`486×579`), and `60-rhythm-star` (`516×536`) verified active `WebGL2RenderingContext` rendering (`webgl2: true`).
+- **Interactive Flows Verified:**
+  - Shared `#v6SettingsModal` (`Low`/`Medium`/`High` quality & Reduced Motion toggle `mb50_reduce_motion`) opens cleanly and persists across reload (`mb50_gfx_quality`).
+  - Mute toggle updates `aria-pressed` (`"false" -> "true" -> "false"`).
+  - Pause, Resume, and Restart flows verified across all 10 games.
+  - Game-specific gameplay exercised: pet care (`51`), match tile swap (`52`), jump/slide keyboard + touch (`53`), feed/clean/tank click (`54`), randomize/pose/save/submit (`55`), plant/water (`56`), card flip/peek (`57`), aim/swap/fire (`58`), catalog place + slot save + async PNG download `dream-room-*.png` (`59`), track switch + DFJK pads/keys (`60`).
+  - Save / Continue persistence verified after reload on stateful games (`51`, `54`, `56`, `59`).
+  - Attribution (`"P. Prasad"`) verified present on all 10 games.
+- **Visual Baselines:** BEFORE (`docs/screenshots/volume6-before/`) and AFTER (`docs/screenshots/volume6-after/` + `assets/screenshots/games/`) PNGs captured and visually inspected.

@@ -1,4 +1,4 @@
-/* Little Adventure Run — 2.5D Layered Wilderness Endless Runner (Vanilla ES6+)
+/* Little Adventure Run — 2.5D Atmospheric Wilderness Endless Runner (Vanilla ES6+)
  * Preserves biome progression, jump/double-jump/slide mechanics, items & localStorage best score.
  * Created & Developed by P. Prasad — "Designed, Built & Developed with passion by P. Prasad."
  */
@@ -14,16 +14,17 @@
   const BEST_KEY = 'mb50_runner_best_v1';
 
   const BIOMES = [
-    { name: 'Lv 1 · Pinewood', minScore: 0, skyTop: '#31577a', skyBot: '#d9c6a5', sun: '#fef08a', mtnFar: '#3d5a73', mtnNear: '#2d4a4c', trees: '#1f3b36', soil: '#593e2b', grass: '#3a7a4f' },
-    { name: 'Lv 2 · Amber Dusk', minScore: 600, skyTop: '#4a2545', skyBot: '#f4a261', sun: '#fde047', mtnFar: '#5e3850', mtnNear: '#46263d', trees: '#2c182b', soil: '#4c2c24', grass: '#8a4c3e' },
-    { name: 'Lv 3 · Moonlit Ridge', minScore: 1400, skyTop: '#0f172a', skyBot: '#312e81', sun: '#e2e8f0', mtnFar: '#1e293b', mtnNear: '#1e1b4b', trees: '#111827', soil: '#272343', grass: '#3b4d82' },
-    { name: 'Lv 4 · Alpine Dawn', minScore: 2400, skyTop: '#164e63', skyBot: '#fde68a', sun: '#ffffff', mtnFar: '#2c6878', mtnNear: '#1f4e5c', trees: '#123842', soil: '#4e392d', grass: '#2d9c82' }
+    { name: 'Lv 1 · Pinewood', minScore: 0, skyTop: '#244564', skyMid: '#5c849f', skyBot: '#e3cba8', sun: '#fff5b8', mist: 'rgba(227, 203, 168, 0.24)', mtnFar: '#39556d', mtnNear: '#274446', ridgeRim: '#7ca2b8', trees: '#1b3530', soil: '#523826', grass: '#3a7a4f' },
+    { name: 'Lv 2 · Amber Dusk', minScore: 600, skyTop: '#3e1e3e', skyMid: '#944b5a', skyBot: '#f4a261', sun: '#fde047', mist: 'rgba(244, 162, 97, 0.24)', mtnFar: '#543249', mtnNear: '#3d2136', ridgeRim: '#e08972', trees: '#271526', soil: '#462820', grass: '#854738' },
+    { name: 'Lv 3 · Moonlit Ridge', minScore: 1400, skyTop: '#0b1326', skyMid: '#1f2854', skyBot: '#383b74', sun: '#eef2ff', mist: 'rgba(129, 140, 248, 0.16)', mtnFar: '#1c2742', mtnNear: '#15183a', ridgeRim: '#6d82bf', trees: '#0e1324', soil: '#23203d', grass: '#364a7e' },
+    { name: 'Lv 4 · Alpine Dawn', minScore: 2400, skyTop: '#134659', skyMid: '#488894', skyBot: '#fde68a', sun: '#ffffff', mist: 'rgba(253, 230, 138, 0.24)', mtnFar: '#285f6f', mtnNear: '#1a4552', ridgeRim: '#9be0e8', trees: '#10313a', soil: '#483428', grass: '#2d9c82' }
   ];
 
   const studio = window.Vol6Studio ? window.Vol6Studio.initStudio({
     num: 53,
     slug: '53-little-adventure-run',
     title: 'Little Adventure Run',
+    backend: 'canvas-2.5d',
     backendLabel: '2.5D Wilderness',
     controlsHint: 'Jump / Double Jump: Space, ↑ or Tap · Slide: ↓ or S · P Pause · M Mute'
   }) : null;
@@ -53,6 +54,12 @@
   let obstacles = [];
   let items = [];
   let particles = [];
+  const clouds = Array.from({ length: 6 }, (_, i) => ({
+    x: i * 190 + 40,
+    y: 44 + (i % 3) * 34,
+    w: 96 + (i % 2) * 42,
+    spd: 0.08 + (i % 3) * 0.03
+  }));
 
   function sfx(freq, dur = 0.08, type = 'triangle') {
     if (muted) return;
@@ -93,7 +100,7 @@
       player.jumps += 1;
       player.sliding = false;
       sfx(player.jumps === 1 ? 520 : 680, 0.09);
-      emitParticles(player.x + 20, player.y, '#e7d8c9', 6);
+      emitParticles(player.x + 20, player.y, '#e7d8c9', 7);
     }
   }
 
@@ -103,6 +110,7 @@
     if (active) {
       player.slideTimer = 0.65;
       if (player.y < GROUND_Y) player.vy = Math.max(player.vy, 450);
+      emitParticles(player.x + 14, GROUND_Y - 2, '#b08968', 4);
     }
   }
 
@@ -132,23 +140,45 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  function showOverlay(title, text, btnLabel, handler) {
+  function showOverlay(title, text, btnLabel, handler, isMainMenu = false) {
     $('#overlay').hidden = false;
+    const emblem = `
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><radialGradient id="hareBadge" cx="38%" cy="30%"><stop offset="0%" stop-color="#fff8f0"/><stop offset="100%" stop-color="#e3b79c"/></radialGradient></defs>
+        <ellipse cx="24" cy="18" rx="5.5" ry="13" transform="rotate(-12 24 18)" fill="url(#hareBadge)"/>
+        <ellipse cx="38" cy="18" rx="5.5" ry="13" transform="rotate(10 38 18)" fill="url(#hareBadge)"/>
+        <ellipse cx="32" cy="39" rx="16" ry="15" fill="url(#hareBadge)"/>
+        <path d="M16 42 Q8 46 6 52" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="37" cy="36" r="2.6" fill="#1e293b"/>
+      </svg>`;
     $('#overlayCard').innerHTML = `
-      <span class="v6-menu-kicker">Volume 6 · 2.5D Wilderness</span>
-      <h2>${title}</h2>
+      <div class="v6-menu-hero">
+        ${isMainMenu ? `<div class="v6-menu-emblem">${emblem}</div>` : ''}
+        <span class="v6-menu-kicker">Volume 6 · 2.5D Wilderness</span>
+        <h2 class="${isMainMenu ? 'v6-menu-title' : ''}">${title}</h2>
+      </div>
       <p>${text}</p>
-      <button class="pill pill--mint" id="ovBtn" type="button" style="min-height:42px;padding:8px 24px">${btnLabel}</button>
+      <div class="v6-menu-stats"><span class="v6-best-pill">🏆 Best Score: ${best}</span></div>
+      <div class="v6-menu-actions">
+        <button class="pill pill--mint ${isMainMenu ? 'v6-play-pulse' : ''}" id="ovBtn" type="button" style="min-height:42px;padding:8px 26px">${btnLabel}</button>
+      </div>
+      ${isMainMenu ? `
+      <div class="v6-menu-utils">
+        <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+        <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="${muted}">${muted ? '🔇 Sound: Off' : '🔊 Sound: On'}</button>
+        <button type="button" class="v6-util-btn" id="menuHelpTrigger">❓ Controls</button>
+      </div>` : ''}
       <div class="menu-credit" style="margin-top:10px;font-size:11px;color:#98b8b0">Created &amp; Developed by P. Prasad</div>
     `;
     $('#ovBtn').addEventListener('click', handler);
+    $('#menuHelpTrigger')?.addEventListener('click', () => $('#helpBtn').click());
   }
 
   function spawnObstacle() {
     const r = Math.random();
-    if (r < 0.45) obstacles.push({ kind: 'slime', x: W + 30, y: GROUND_Y, w: 44, h: 36, hop: 0 });
-    else if (r < 0.78) obstacles.push({ kind: 'bush', x: W + 30, y: GROUND_Y, w: 50, h: 46 });
-    else obstacles.push({ kind: 'owl', x: W + 30, y: GROUND_Y - 56, w: 44, h: 34, wing: 0 });
+    if (r < 0.45) obstacles.push({ kind: 'slime', x: W + 30, y: GROUND_Y, w: 46, h: 36, hop: 0 });
+    else if (r < 0.78) obstacles.push({ kind: 'bush', x: W + 30, y: GROUND_Y, w: 52, h: 46 });
+    else obstacles.push({ kind: 'owl', x: W + 30, y: GROUND_Y - 56, w: 46, h: 34, wing: 0 });
   }
 
   function spawnItem() {
@@ -173,9 +203,11 @@
       emitParticles(player.x + 20, player.y - 30, '#fde047', 18);
     }
 
+    const wasAir = player.y < GROUND_Y - 2;
     player.vy += 1750 * dt;
     player.y += player.vy * dt;
     if (player.y >= GROUND_Y) {
+      if (wasAir) emitParticles(player.x + 18, GROUND_Y, '#c9a684', 5);
       player.y = GROUND_Y;
       player.vy = 0;
       player.jumps = 0;
@@ -218,7 +250,7 @@
           sfx(180, 0.25, 'sawtooth');
           emitParticles(player.x + 24, player.y - 24, '#fb7185', 20);
           const wonMsg = wonCelebrated ? '🏆 Alpine Summit Reached! ' : '';
-          showOverlay('Expedition Ended!', `${wonMsg}Score: <strong>${Math.floor(score)}</strong> · Stars: <strong>${starsCount}</strong> · Best: <strong>${best}</strong>`, 'Run Again ↻', resetGame);
+          showOverlay('Expedition Ended!', `${wonMsg}Score: <strong>${Math.floor(score)}</strong> · Stars: <strong>${starsCount}</strong>`, 'Run Again ↻', resetGame);
         }
       }
     });
@@ -240,7 +272,7 @@
           starsCount += 1;
           score += 50;
           sfx(840, 0.07);
-          emitParticles(it.x, it.y, '#fbbf24', 7);
+          emitParticles(it.x, it.y, '#fbbf24', 8);
         } else if (it.kind === 'shield') {
           player.shield = true;
           sfx(620, 0.14);
@@ -262,82 +294,130 @@
     particles = particles.filter(pt => pt.life > 0);
   }
 
+  function drawOrganicRidge(yBase, amp, freq, shift, fill, rimColor) {
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    for (let x = 0; x <= W; x += 24) {
+      const wx = x + shift;
+      const h = yBase + Math.sin(wx * freq) * amp + Math.cos(wx * freq * 2.3 + 1.1) * (amp * 0.45);
+      ctx.lineTo(x, GROUND_Y - Math.max(24, h));
+    }
+    ctx.lineTo(W, GROUND_Y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (rimColor) {
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = 0.25;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawLayeredCedar(tx, scale, color) {
+    const h = 112 * scale;
+    const w = 44 * scale;
+    ctx.fillStyle = color;
+    ctx.fillRect(tx - 4 * scale, GROUND_Y - 26 * scale, 8 * scale, 26 * scale);
+    for (let tier = 0; tier < 3; tier++) {
+      const ty = GROUND_Y - 22 * scale - tier * (h * 0.24);
+      const tw = w * (1 - tier * 0.22);
+      const th = h * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - th);
+      ctx.quadraticCurveTo(tx + tw * 0.55, ty - th * 0.2, tx + tw, ty);
+      ctx.quadraticCurveTo(tx, ty + 6 * scale, tx - tw, ty);
+      ctx.quadraticCurveTo(tx - tw * 0.55, ty - th * 0.2, tx, ty - th);
+      ctx.fill();
+    }
+  }
+
   function draw() {
     const bio = currentBiome();
     const q = studio ? studio.getQuality() : 'high';
 
-    // 1. Atmospheric Sky + Halo
+    // 1. Multi-stop Atmospheric Sky & Solar Halo
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     sky.addColorStop(0, bio.skyTop);
+    sky.addColorStop(0.58, bio.skyMid);
     sky.addColorStop(1, bio.skyBot);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    const sunGrad = ctx.createRadialGradient(780, 92, 10, 780, 92, 120);
+    const sunGrad = ctx.createRadialGradient(780, 88, 12, 780, 88, 145);
     sunGrad.addColorStop(0, bio.sun);
-    sunGrad.addColorStop(0.28, `${bio.sun}55`);
+    sunGrad.addColorStop(0.24, `${bio.sun}66`);
     sunGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = sunGrad;
-    ctx.beginPath(); ctx.arc(780, 92, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(780, 88, 145, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Far Mountain Ridges (0.12x parallax)
-    ctx.fillStyle = bio.mtnFar;
-    const mShift = (bgOffset * 0.12) % 320;
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    for (let x = -320; x <= W + 320; x += 160) {
-      const peakH = ((Math.abs(Math.round(x / 160)) % 2) === 0 ? 150 : 105);
-      ctx.lineTo(x - mShift + 80, GROUND_Y - peakH);
-      ctx.lineTo(x - mShift + 160, GROUND_Y);
-    }
-    ctx.fill();
+    // Soft drifting clouds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    clouds.forEach(c => {
+      const cx = ((c.x - bgOffset * c.spd) % (W + 240) + (W + 240)) % (W + 240) - 120;
+      ctx.beginPath();
+      ctx.ellipse(cx, c.y, c.w * 0.5, 14, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - c.w * 0.22, c.y + 5, c.w * 0.3, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + c.w * 0.24, c.y + 5, c.w * 0.28, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-    // 3. Midground Forest Silhouette Ridge (0.30x)
-    ctx.fillStyle = bio.mtnNear;
-    const tShift = (bgOffset * 0.30) % 240;
-    ctx.beginPath();
-    for (let x = -240; x <= W + 240; x += 120) {
-      ctx.moveTo(x - tShift, GROUND_Y);
-      ctx.quadraticCurveTo(x - tShift + 60, GROUND_Y - 108, x - tShift + 120, GROUND_Y);
-    }
-    ctx.fill();
+    // 2. Far Organic Alpine Ridges (0.12x) + Mist Band
+    drawOrganicRidge(115, 42, 0.0065, bgOffset * 0.12, bio.mtnFar, bio.ridgeRim);
+    const mistGrad = ctx.createLinearGradient(0, GROUND_Y - 120, 0, GROUND_Y);
+    mistGrad.addColorStop(0, 'transparent');
+    mistGrad.addColorStop(1, bio.mist);
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, GROUND_Y - 120, W, 120);
 
-    // 4. Conifer Treeline + Volumetric Light Shafts (0.52x)
+    // 3. Midground Forest Hills (0.28x)
+    drawOrganicRidge(72, 26, 0.011, bgOffset * 0.28, bio.mtnNear, null);
+
+    // 4. Volumetric Light Shafts + Layered Cedar Silhouettes (0.50x)
     if (q !== 'low') {
-      ctx.fillStyle = 'rgba(255, 245, 210, 0.08)';
+      ctx.fillStyle = 'rgba(255, 245, 210, 0.07)';
       for (let i = 0; i < 3; i++) {
         ctx.beginPath();
-        const bx = 220 + i * 260;
-        ctx.moveTo(bx, 0); ctx.lineTo(bx + 75, 0); ctx.lineTo(bx - 60, GROUND_Y); ctx.lineTo(bx - 165, GROUND_Y);
+        const bx = 260 + i * 240;
+        ctx.moveTo(bx, 0); ctx.lineTo(bx + 84, 0); ctx.lineTo(bx - 75, GROUND_Y); ctx.lineTo(bx - 180, GROUND_Y);
         ctx.closePath(); ctx.fill();
       }
     }
-    ctx.fillStyle = bio.trees;
-    const pShift = (bgOffset * 0.52) % 90;
-    for (let x = -90; x <= W + 90; x += 90) {
+    const pShift = (bgOffset * 0.50) % 140;
+    for (let x = -140, i = 0; x <= W + 140; x += 140, i++) {
       const tx = x - pShift;
-      ctx.beginPath();
-      ctx.moveTo(tx + 35, GROUND_Y - 96);
-      ctx.lineTo(tx + 8, GROUND_Y - 18);
-      ctx.lineTo(tx + 62, GROUND_Y - 18);
-      ctx.closePath(); ctx.fill();
+      drawLayeredCedar(tx + 40, 0.85 + (i % 3) * 0.16, bio.trees);
+      drawLayeredCedar(tx + 108, 0.65 + ((i + 1) % 2) * 0.14, bio.trees);
     }
 
-    // 5. Textured Foreground Terrain (1.0x)
+    // 5. Textured Foreground Trail + Grass Blades (1.0x)
     const gGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
     gGrad.addColorStop(0, bio.grass);
-    gGrad.addColorStop(0.18, bio.soil);
-    gGrad.addColorStop(1, '#1d130e');
+    gGrad.addColorStop(0.16, bio.soil);
+    gGrad.addColorStop(1, '#1a110c');
     ctx.fillStyle = gGrad;
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.fillRect(0, GROUND_Y, W, 3);
     const gShift = bgOffset % 64;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    for (let x = -64; x <= W + 64; x += 64) {
-      ctx.fillRect(x - gShift + 12, GROUND_Y + 24, 18, 5);
-      ctx.fillRect(x - gShift + 40, GROUND_Y + 46, 12, 4);
+    for (let x = -64, k = 0; x <= W + 64; x += 64, k++) {
+      const gx = x - gShift;
+      ctx.fillStyle = bio.grass;
+      ctx.beginPath();
+      ctx.moveTo(gx + 10, GROUND_Y);
+      ctx.lineTo(gx + 14, GROUND_Y - 11);
+      ctx.lineTo(gx + 19, GROUND_Y);
+      ctx.lineTo(gx + 24, GROUND_Y - 8);
+      ctx.lineTo(gx + 28, GROUND_Y);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(gx + 18, GROUND_Y + 26, 10, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(gx + 46, GROUND_Y + 46, 7, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Collectibles with specular glint
@@ -346,8 +426,14 @@
       ctx.save();
       ctx.translate(it.x, y);
       if (it.kind === 'star') {
-        const sg = ctx.createRadialGradient(-3, -3, 2, 0, 0, 16);
-        sg.addColorStop(0, '#fef9c3'); sg.addColorStop(1, '#d97706');
+        const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 24);
+        aura.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+
+        const sg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16);
+        sg.addColorStop(0, '#fffbeb'); sg.addColorStop(0.5, '#fbbf24'); sg.addColorStop(1, '#b45309');
         ctx.fillStyle = sg;
         ctx.beginPath();
         for (let i = 0; i < 5; i++) {
@@ -356,7 +442,11 @@
         }
         ctx.closePath(); ctx.fill();
       } else {
-        ctx.fillStyle = it.kind === 'shield' ? '#38bdf8' : '#f472b6';
+        const og = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16);
+        og.addColorStop(0, '#ffffff');
+        og.addColorStop(0.4, it.kind === 'shield' ? '#38bdf8' : '#f472b6');
+        og.addColorStop(1, it.kind === 'shield' ? '#0369a1' : '#9d174d');
+        ctx.fillStyle = og;
         ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(it.kind === 'shield' ? '🛡' : '🧲', 0, 1);
@@ -364,75 +454,115 @@
       ctx.restore();
     });
 
-    // Obstacles (shaded stone slimes, bramble boulders, twilight owls)
+    // Obstacles (glossy slimes, mossy rune stones, feathered twilight owls)
     obstacles.forEach(o => {
       const y = o.y - (o.hop || 0);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath(); ctx.ellipse(o.x + o.w / 2, GROUND_Y + 4, o.w * 0.44, 5, 0, 0, Math.PI * 2); ctx.fill();
       if (o.kind === 'slime') {
-        const sl = ctx.createRadialGradient(o.x + 14, y - 22, 3, o.x + 22, y - 16, 26);
-        sl.addColorStop(0, '#ddd6fe'); sl.addColorStop(1, '#6d28d9');
+        const sl = ctx.createRadialGradient(o.x + 15, y - 24, 3, o.x + 23, y - 16, 26);
+        sl.addColorStop(0, '#ede9fe'); sl.addColorStop(0.55, '#8b5cf6'); sl.addColorStop(1, '#4c1d95');
         ctx.fillStyle = sl;
         ctx.beginPath();
         ctx.ellipse(o.x + o.w / 2, y - o.h / 2 + 4, o.w / 2, o.h / 2, 0, Math.PI, 0);
         ctx.lineTo(o.x + o.w, y); ctx.lineTo(o.x, y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.ellipse(o.x + 14, y - 24, 5, 2.5, -0.35, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(o.x + 16, y - 14, 2.5, 0, Math.PI * 2); ctx.arc(o.x + 28, y - 14, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(o.x + 17, y - 14, 2.6, 0, Math.PI * 2); ctx.arc(o.x + 29, y - 14, 2.6, 0, Math.PI * 2); ctx.fill();
       } else if (o.kind === 'bush') {
-        ctx.fillStyle = '#64748b';
+        const rk = ctx.createLinearGradient(o.x, y - 46, o.x + o.w, y);
+        rk.addColorStop(0, '#94a3b8'); rk.addColorStop(1, '#334155');
+        ctx.fillStyle = rk;
         ctx.beginPath();
-        ctx.arc(o.x + 15, y - 16, 16, 0, Math.PI * 2);
-        ctx.arc(o.x + 27, y - 26, 18, 0, Math.PI * 2);
-        ctx.arc(o.x + 39, y - 16, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#475569';
-        ctx.beginPath(); ctx.arc(o.x + 30, y - 18, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(o.x + 4, y);
+        ctx.lineTo(o.x + 12, y - 34);
+        ctx.lineTo(o.x + 28, y - 46);
+        ctx.lineTo(o.x + 44, y - 30);
+        ctx.lineTo(o.x + o.w - 2, y);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.ellipse(o.x + 24, y - 41, 10, 4, -0.2, 0, Math.PI * 2); ctx.fill();
       } else {
-        ctx.fillStyle = '#475569';
-        ctx.beginPath(); ctx.ellipse(o.x + 22, y - 16, 18, 13, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#cbd5e1';
-        const flap = Math.sin(o.wing) * 8;
-        ctx.beginPath(); ctx.ellipse(o.x + 22, y - 18 + flap, 12, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+        const og = ctx.createRadialGradient(o.x + 20, y - 20, 4, o.x + 23, y - 16, 22);
+        og.addColorStop(0, '#94a3b8'); og.addColorStop(1, '#334155');
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.ellipse(o.x + 23, y - 16, 18, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        const flap = Math.sin(o.wing) * 9;
+        ctx.beginPath(); ctx.ellipse(o.x + 20, y - 18 + flap, 13, 5.5, 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(o.x + 13, y - 18, 2.4, 0, Math.PI * 2); ctx.fill();
       }
     });
 
-    // Grounded dynamic shadow shrinking with jump altitude
+    // Grounded dynamic shadow shrinking with altitude
     const alt = Math.max(0, GROUND_Y - player.y);
     const shScale = Math.max(0.35, 1 - alt / 260);
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.35 * shScale})`;
-    ctx.beginPath(); ctx.ellipse(player.x + player.w / 2, GROUND_Y + 5, 24 * shScale, 6 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.38 * shScale})`;
+    ctx.beginPath(); ctx.ellipse(player.x + player.w / 2, GROUND_Y + 5, 25 * shScale, 6.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Volumetric Hare Companion with scarf ribbon
+    // Articulated Volumetric Hare Companion
     const pH = player.sliding ? 28 : player.h;
     const py = player.y - pH;
+    const bounceY = (!player.sliding && player.y >= GROUND_Y - 1) ? Math.abs(Math.sin(player.runPhase)) * 3 : 0;
+    const drawY = py - bounceY;
+
     if (player.shield) {
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-      ctx.beginPath(); ctx.arc(player.x + player.w / 2, py + pH / 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.beginPath(); ctx.arc(player.x + player.w / 2, drawY + pH / 2, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    // Fluttering explorer scarf
-    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+
+    // Fluttering two-tone explorer scarf
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(player.x + 12, py + 24);
-    ctx.quadraticCurveTo(player.x - 10, py + 20 + Math.sin(player.runPhase) * 6, player.x - 22, py + 26 - Math.sin(player.runPhase) * 4);
+    ctx.moveTo(player.x + 12, drawY + 24);
+    ctx.quadraticCurveTo(player.x - 10, drawY + 19 + Math.sin(player.runPhase) * 6, player.x - 24, drawY + 26 - Math.sin(player.runPhase) * 4);
     ctx.stroke();
 
-    const bodyGrad = ctx.createLinearGradient(player.x, py, player.x + player.w, py + pH);
-    bodyGrad.addColorStop(0, '#fff5eb');
-    bodyGrad.addColorStop(1, '#e6b89c');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath(); ctx.roundRect(player.x, py, player.w, pH, 16); ctx.fill();
-
+    // Animated running legs
     if (!player.sliding) {
+      const stride = Math.sin(player.runPhase) * 8;
+      ctx.fillStyle = '#d4a383';
       ctx.beginPath();
-      ctx.ellipse(player.x + 13, py - 8, 6, 13, -0.25, 0, Math.PI * 2);
-      ctx.ellipse(player.x + 33, py - 8, 6, 13, 0.18, 0, Math.PI * 2);
+      ctx.ellipse(player.x + 16 - stride * 0.5, player.y - 4, 7, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(player.x + 34 + stride * 0.5, player.y - 4, 7, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    const bodyGrad = ctx.createRadialGradient(player.x + 20, drawY + 16, 4, player.x + 24, drawY + pH / 2, 36);
+    bodyGrad.addColorStop(0, '#fffaf5');
+    bodyGrad.addColorStop(0.6, '#f6d5c1');
+    bodyGrad.addColorStop(1, '#d89f7e');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath(); ctx.roundRect(player.x, drawY, player.w, pH - 2, 18); ctx.fill();
+
+    if (!player.sliding) {
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(player.x + 14, drawY - 9, 6.5, 15, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(player.x + 33, drawY - 9, 6.5, 15, 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath();
+      ctx.ellipse(player.x + 14, drawY - 8, 3, 9, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(player.x + 33, drawY - 8, 3, 9, 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cheek blush & specular eyes
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
+    ctx.beginPath(); ctx.ellipse(player.x + 28, drawY + (player.sliding ? 15 : 24), 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.arc(player.x + 30, py + (player.sliding ? 11 : 18), 3.2, 0, Math.PI * 2);
-    ctx.arc(player.x + 40, py + (player.sliding ? 11 : 18), 3.2, 0, Math.PI * 2);
+    ctx.arc(player.x + 31, drawY + (player.sliding ? 11 : 18), 3.4, 0, Math.PI * 2);
+    ctx.arc(player.x + 41, drawY + (player.sliding ? 11 : 18), 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(player.x + 32, drawY + (player.sliding ? 10 : 17), 1.2, 0, Math.PI * 2);
+    ctx.arc(player.x + 42, drawY + (player.sliding ? 10 : 17), 1.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Particles
@@ -449,6 +579,9 @@
     $('#hudBest').textContent = String(best);
     const pw = [player.shield ? 'Shield' : '', player.magnetTimer > 0 ? `Magnet (${Math.ceil(player.magnetTimer)}s)` : ''].filter(Boolean).join(' + ');
     $('#hudPower').textContent = pw || 'None';
+    const pct = Math.min(100, Math.round((score / 2400) * 100));
+    if ($('#biomeFill')) $('#biomeFill').style.width = `${pct}%`;
+    if ($('#biomePct')) $('#biomePct').textContent = `${pct}%`;
   }
 
   function loop(now) {
@@ -515,5 +648,5 @@
   });
 
   draw();
-  showOverlay('Little Adventure Run', `Dash through 4 atmospheric wilderness biomes, dodge boulders &amp; owls, and beat your High Score: <strong>${best}</strong>`, 'Start Running ★', resetGame);
+  showOverlay('Little Adventure Run', 'Dash through 4 atmospheric wilderness biomes, dodge slimes, rune boulders &amp; owls!', 'Start Running ★', resetGame, true);
 })();

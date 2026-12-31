@@ -5,20 +5,20 @@
   const SLOTS_KEY = 'mb50_dream_room_slots_v1';
 
   const FURNITURE = [
-    { id: 'bed', name: 'Oak Platform Bed', emoji: '🛏️', cost: 130, x: 25, y: 68 },
-    { id: 'sofa', name: 'Bouclé Sofa', emoji: '🛋️', cost: 110, x: 35, y: 74 },
-    { id: 'desk', name: 'Studio Desk', emoji: '🖥️', cost: 140, x: 74, y: 66 },
-    { id: 'plant', name: 'Monstera Planter', emoji: '🪴', cost: 45, x: 14, y: 72 },
-    { id: 'lamp', name: 'Brass Floor Lamp', emoji: '🏮', cost: 55, x: 86, y: 72 },
-    { id: 'books', name: 'Walnut Bookcase', emoji: '📚', cost: 75, x: 20, y: 54 },
-    { id: 'cat', name: 'Calico Cat', emoji: '🐈', cost: 65, x: 54, y: 80 },
-    { id: 'lights', name: 'Edison Garland', emoji: '🪩', cost: 60, x: 50, y: 24 },
-    { id: 'beanbag', name: 'Corduroy Lounger', emoji: '🪑', cost: 70, x: 64, y: 80 },
-    { id: 'music', name: 'Turntable Console', emoji: '🎵', cost: 80, x: 80, y: 54 },
-    { id: 'tea', name: 'Tea Coffee Table', emoji: '🫖', cost: 50, x: 46, y: 82 },
-    { id: 'art', name: 'Brass Wall Art', emoji: '🖼️', cost: 40, x: 28, y: 34 },
-    { id: 'boba', name: 'Chill Mini Fridge', emoji: '🧃', cost: 85, x: 86, y: 62 },
-    { id: 'bear', name: 'Mohair Plush', emoji: '🧸', cost: 55, x: 42, y: 64 }
+    { id: 'bed', name: 'Oak Platform Bed', emoji: '🛏️', cost: 130, x: 25, y: 68, small: false },
+    { id: 'sofa', name: 'Bouclé Sofa', emoji: '🛋️', cost: 110, x: 35, y: 74, small: false },
+    { id: 'desk', name: 'Studio Desk', emoji: '🖥️', cost: 140, x: 74, y: 66, small: false },
+    { id: 'plant', name: 'Monstera Planter', emoji: '🪴', cost: 45, x: 14, y: 72, small: true },
+    { id: 'lamp', name: 'Brass Floor Lamp', emoji: '🏮', cost: 55, x: 86, y: 72, small: false },
+    { id: 'books', name: 'Walnut Bookcase', emoji: '📚', cost: 75, x: 20, y: 54, small: false },
+    { id: 'cat', name: 'Calico Cat', emoji: '🐈', cost: 65, x: 54, y: 80, small: true },
+    { id: 'lights', name: 'Edison Garland', emoji: '🪩', cost: 60, x: 50, y: 24, small: false },
+    { id: 'beanbag', name: 'Corduroy Lounger', emoji: '🪑', cost: 70, x: 64, y: 80, small: true },
+    { id: 'music', name: 'Turntable Console', emoji: '🎵', cost: 80, x: 80, y: 54, small: false },
+    { id: 'tea', name: 'Tea Coffee Table', emoji: '🫖', cost: 50, x: 46, y: 82, small: true },
+    { id: 'art', name: 'Brass Wall Art', emoji: '🖼️', cost: 40, x: 28, y: 34, small: true },
+    { id: 'boba', name: 'Chill Mini Fridge', emoji: '🧃', cost: 85, x: 86, y: 62, small: true },
+    { id: 'bear', name: 'Mohair Plush', emoji: '🧸', cost: 55, x: 42, y: 64, small: true }
   ];
 
   const BRIEFS = [
@@ -254,8 +254,9 @@
     els.roomCanvas.className = `room-canvas wall-${state.wall} light-${state.light}`;
     els.itemsLayer.innerHTML = '';
     state.items.forEach((it, idx) => {
+      const furMeta = FURNITURE.find(f => f.id === it.id);
       const el = document.createElement('div');
-      el.className = 'placed-item';
+      el.className = `placed-item${furMeta?.small ? ' is-small' : ''}`;
       if (it.uid === state.selectedUid) el.classList.add('is-selected');
       if (it.flipped) el.classList.add('is-flipped');
       el.style.left = `${it.x}%`;
@@ -305,6 +306,8 @@
 
     els.hudScore.textContent = String(state.score);
     els.hudBest.textContent = String(state.bestScore);
+    const mb = document.getElementById('menuBestPill');
+    if (mb) mb.textContent = `🏆 Best Score: ${state.bestScore}`;
     els.btnStartPause.textContent = !state.started ? 'Start' : state.paused ? 'Resume' : 'Pause';
     els.btnStartPause.setAttribute('aria-pressed', String(state.started && !state.paused));
   }
@@ -400,7 +403,17 @@
     updateHud();
   }
 
-  function exportSnapshot() {
+  function loadSvgAsImage(svgMarkup) {
+    return new Promise(resolve => {
+      const fullSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 80 64">${svgMarkup.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fullSvg)}`;
+    });
+  }
+
+  async function exportSnapshot() {
     const c = document.createElement('canvas');
     c.width = 880;
     c.height = 540;
@@ -426,17 +439,26 @@
       g.fillRect(0, 0, 880, 540);
     }
 
-    state.items.forEach(it => {
+    const loadedImgs = await Promise.all(
+      state.items.map((it, idx) => loadSvgAsImage(furnitureSvg(it.id, `exp_${idx}`)))
+    );
+
+    state.items.forEach((it, idx) => {
       const ix = (it.x / 100) * 880;
       const iy = (it.y / 100) * 540;
       g.fillStyle = 'rgba(20, 14, 10, 0.25)';
       g.beginPath();
-      g.ellipse(ix, iy + 20, 26, 8, 0, 0, Math.PI * 2);
+      g.ellipse(ix, iy + 28, 32, 9, 0, 0, Math.PI * 2);
       g.fill();
-      g.font = '44px sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(it.emoji, ix, iy);
+      const img = loadedImgs[idx];
+      if (img) {
+        g.drawImage(img, ix - 48, iy - 48, 96, 96);
+      } else {
+        g.font = '44px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(it.emoji, ix, iy);
+      }
     });
 
     g.fillStyle = 'rgba(24, 18, 28, 0.78)';
@@ -446,10 +468,20 @@
     g.textAlign = 'left';
     g.fillText('Dream Room Designer · MiniBuild_60 · P. Prasad', 28, 510);
 
+    const filename = `dream-room-${Date.now()}.png`;
+    const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+    const href = blob ? URL.createObjectURL(blob) : c.toDataURL('image/png');
     const a = document.createElement('a');
-    a.download = `dream-room-${Date.now()}.png`;
-    a.href = c.toDataURL('image/png');
+    a.download = filename;
+    a.href = href;
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => {
+      a.remove();
+      if (blob) URL.revokeObjectURL(href);
+    }, 1500);
+    if (els.statusLine) els.statusLine.textContent = `Exported PNG snapshot (${filename})!`;
   }
 
   function startOrResume() {

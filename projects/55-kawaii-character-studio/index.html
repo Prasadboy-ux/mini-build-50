@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Kawaii Character Studio — 2.5D portrait lighting studio with rim-lit SVG layering, timed Style Challenge, Lookbook saves & framed PNG export.">
+  <meta name="description" content="Kawaii Character Studio — 2.5D portrait lighting studio with rim-lit SVG layering, animated poses, timed Style Challenge, Lookbook saves & framed PNG export.">
   <title>55 · Kawaii Character Studio — 2.5D Portrait Studio · MiniBuild_60</title>
   <link rel="stylesheet" href="../shared/vol6-studio.css">
   <link rel="stylesheet" href="style.css">
@@ -44,15 +44,38 @@
         <div class="avatar-viewport" id="avatarViewport">
           <svg id="chibiSvg" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D shaded character portrait preview"></svg>
 
+          <div class="pose-dock" role="group" aria-label="Character studio poses">
+            <button type="button" class="pose-btn is-active" data-pose="stand">Stand</button>
+            <button type="button" class="pose-btn" data-pose="wave">Wave</button>
+            <button type="button" class="pose-btn" data-pose="idol">Idol</button>
+          </div>
+
           <div class="overlay-card" id="startOverlay">
-            <div class="overlay-badge">Volume 6 · 2.5D Portrait Stage</div>
-            <h2>Kawaii Character Studio</h2>
-            <p>Craft rim-lit characters inside a dark photography cyclorama! Complete 5 timed <strong>Style Challenge</strong> runway briefs or design freely and export framed PNGs.</p>
+            <div class="v6-menu-hero">
+              <div class="v6-menu-emblem">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="30" r="16" fill="#fde0d2" stroke="#f472b6" stroke-width="2.5"/>
+                  <polygon points="18,22 16,8 28,16" fill="#f9a8d4"/><polygon points="46,22 48,8 36,16" fill="#f9a8d4"/>
+                  <circle cx="26" cy="30" r="2.5" fill="#1e1b2e"/><circle cx="38" cy="30" r="2.5" fill="#1e1b2e"/>
+                  <path d="M27 36 Q32 40 37 36" fill="none" stroke="#c95b7f" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="overlay-badge">Volume 6 · 2.5D Portrait Stage</div>
+              <h2 class="v6-menu-title">Kawaii Character Studio</h2>
+            </div>
+            <p>Craft rim-lit characters inside a studio lighting cyclorama! Complete 5 timed <strong>Style Challenge</strong> runway briefs or design freely and export framed PNGs.</p>
+            <div class="v6-menu-stats"><span class="v6-best-pill" id="menuBestPill">🏆 Best Score: 0</span></div>
             <ul class="instruction-list">
               <li><strong>Runway Challenge:</strong> Match all 3 traits across 5 rounds to earn the S-Rank Stylist Trophy.</li>
               <li><strong>Controls:</strong> <kbd>1–6</kbd> Tabs · <kbd>R</kbd> Randomize · <kbd>Enter</kbd> Submit · <kbd>Space</kbd> Pause.</li>
             </ul>
-            <button type="button" class="cta-btn" id="btnOverlayStart">Enter Lighting Studio ★</button>
+            <div class="v6-menu-actions">
+              <button type="button" class="cta-btn v6-play-pulse" id="btnOverlayStart">Enter Lighting Studio ★</button>
+            </div>
+            <div class="v6-menu-utils">
+              <button type="button" class="v6-util-btn" data-v6-open-settings>⚙ Settings</button>
+              <button type="button" class="v6-util-btn" data-v6-toggle-mute aria-pressed="false">🔊 Sound: On</button>
+            </div>
             <div class="menu-credit">Created &amp; Developed by P. Prasad</div>
           </div>
 

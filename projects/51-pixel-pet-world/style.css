@@ -85,92 +85,187 @@ body {
   background: rgba(12, 16, 26, 0.72); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; text-align: center;
 }
 .hud-chip span { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.09em; color: var(--muted); }
-.hud-chip strong { font-size: 13px; font-weight: 800; color: #ffffff; }
+.hud-chip strong { font-size: 13px; font-weight: 800; color: #ffffff; display: inline-block; }
 .hud-chip--gold { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.38); }
 .hud-chip--gold strong { color: #fde68a; }
 
-/* 2.5D Realistic Timber Interior Stage */
+/* 2.5D Cozy Furnished Timber Studio */
 .pet-viewport {
   position: relative;
-  min-height: 360px;
+  min-height: 410px;
   border-radius: 16px;
-  border: 2px solid rgba(255, 224, 185, 0.28);
-  box-shadow: inset 0 18px 36px rgba(0, 0, 0, 0.32);
+  border: 2px solid rgba(255, 224, 185, 0.32);
+  box-shadow: inset 0 18px 38px rgba(0, 0, 0, 0.36);
   overflow: hidden;
   display: grid;
   place-items: center;
 }
+.pet-viewport:has(.stage-overlay:not([hidden])) {
+  min-height: 500px;
+}
 .room-backdrop { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .room-wall {
   position: absolute; inset: 0 0 36% 0;
-  background: linear-gradient(180deg, #dfcfb8 0%, #ede0cd 65%, #d6c2a8 100%);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 248, 232, 0.45), transparent 56%),
+    linear-gradient(180deg, #e7d8c3 0%, #efe4d2 62%, #d5bfa3 100%);
+  box-shadow: inset 24px 0 36px rgba(42, 26, 14, 0.14), inset -24px 0 36px rgba(42, 26, 14, 0.14);
 }
+.wall-wainscot {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
+  background:
+    repeating-linear-gradient(90deg, rgba(130, 96, 66, 0.12) 0 2px, transparent 2px 34px),
+    linear-gradient(180deg, #d7c3a8, #c3ab8c);
+  border-top: 3px solid #9d7e5f;
+}
+
+.wall-shelf {
+  position: absolute; top: 38px; right: 11%; width: 92px; height: 9px;
+  border-radius: 4px; background: linear-gradient(180deg, #9f6d43, #714826);
+  box-shadow: 0 6px 12px rgba(24, 14, 6, 0.28);
+}
+.shelf-book { position: absolute; bottom: 9px; width: 10px; border-radius: 2px 2px 0 0; }
+.shelf-book.b1 { left: 10px; height: 26px; background: #e07a5f; }
+.shelf-book.b2 { left: 22px; height: 22px; background: #3d5a80; }
+.shelf-book.b3 { left: 34px; height: 24px; background: #f2cc8f; transform: rotate(6deg); }
+.shelf-pot {
+  position: absolute; bottom: 9px; right: 12px; width: 18px; height: 15px;
+  border-radius: 3px 3px 8px 8px; background: linear-gradient(180deg, #d97757, #a44a2f);
+}
+.shelf-pot::before {
+  content: ""; position: absolute; top: -11px; left: 2px; width: 14px; height: 12px;
+  border-radius: 50%; background: radial-gradient(circle, #6ee7b7, #15803d);
+}
+
+.hanging-plant { position: absolute; top: 0; left: 10%; width: 42px; height: 84px; }
+.plant-rope { position: absolute; left: 50%; top: 0; width: 2px; height: 34px; background: #8c6a4a; }
+.plant-pot {
+  position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
+  width: 30px; height: 22px; border-radius: 4px 4px 12px 12px;
+  background: linear-gradient(180deg, #e09f7d, #a55b3c); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+.plant-leaf {
+  position: absolute; width: 15px; height: 10px; border-radius: 12px 2px;
+  background: linear-gradient(135deg, #4ade80, #166534);
+}
+.plant-leaf.l1 { top: 24px; left: 2px; transform: rotate(-28deg); }
+.plant-leaf.l2 { top: 22px; right: 2px; transform: rotate(28deg) scaleX(-1); }
+.plant-leaf.l3 { top: 44px; left: 1px; transform: rotate(-54deg); }
+
 .room-window {
   position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-  width: 156px; height: 108px; border-radius: 12px;
-  border: 6px solid #7d583a;
-  box-shadow: 0 10px 24px rgba(34, 20, 8, 0.28), inset 0 0 12px rgba(255, 255, 255, 0.5);
-  overflow: hidden;
+  width: 172px; height: 118px; border-radius: 12px;
+  border: 7px solid #6b462b;
+  box-shadow: 0 12px 26px rgba(34, 20, 8, 0.34), inset 0 0 12px rgba(255, 255, 255, 0.55);
+  overflow: visible;
 }
 .win-sky {
-  display: block; width: 100%; height: 100%;
-  background: radial-gradient(circle at 75% 24%, #fff7d6 0%, #a5dcf9 48%, #77bae8 100%);
+  display: block; width: 100%; height: 100%; border-radius: 5px;
+  background: radial-gradient(circle at 75% 24%, #fff9db 0%, #99d6f7 45%, #65aee2 100%);
   transition: filter 0.4s ease;
+}
+.win-trees {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+  background:
+    radial-gradient(circle at 22% 85%, #2d6a4f 22px, transparent 23px),
+    radial-gradient(circle at 52% 92%, #40916c 26px, transparent 27px),
+    radial-gradient(circle at 82% 85%, #2d6a4f 24px, transparent 25px);
+  opacity: 0.9;
 }
 .win-panes {
   position: absolute; inset: 0;
-  border-right: 0;
-  background: linear-gradient(90deg, transparent 48%, #7d583a 48% 52%, transparent 52%),
-              linear-gradient(180deg, transparent 48%, #7d583a 48% 52%, transparent 52%);
+  background: linear-gradient(90deg, transparent 48%, #6b462b 48% 52%, transparent 52%),
+              linear-gradient(180deg, transparent 48%, #6b462b 48% 52%, transparent 52%);
 }
+.win-sill {
+  position: absolute; left: -10px; right: -10px; bottom: -10px; height: 10px;
+  border-radius: 4px; background: linear-gradient(180deg, #9a6c48, #6b462b);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+}
+
 .sunlight-beam {
-  position: absolute; top: 122px; left: 50%; transform: translateX(-34%);
-  width: 280px; height: 260px;
-  background: linear-gradient(180deg, rgba(255, 245, 200, 0.34), rgba(255, 236, 175, 0.04));
+  position: absolute; top: 132px; left: 50%; transform: translateX(-34%);
+  width: 310px; height: 260px;
+  background: linear-gradient(180deg, rgba(255, 245, 200, 0.36), rgba(255, 236, 175, 0.03));
   clip-path: polygon(18% 0, 82% 0, 100% 100%, 0% 100%);
 }
+
+.floor-lamp { position: absolute; right: 8%; top: 96px; width: 44px; height: 158px; }
+.lamp-halo {
+  position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+  width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.22), transparent 68%);
+  transition: opacity 0.4s ease;
+}
+.lamp-shade {
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+  width: 34px; height: 22px; border-radius: 14px 14px 4px 4px;
+  background: linear-gradient(180deg, #fef3c7, #f59e0b);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+}
+.lamp-stem { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); width: 4px; height: 116px; background: #9a6b38; }
+.lamp-base { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 28px; height: 10px; border-radius: 50%; background: #6b451f; }
+
 .room-baseboard {
   position: absolute; top: 64%; left: 0; right: 0; height: 12px;
-  background: linear-gradient(180deg, #b89778, #8e6c4e);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(180deg, #c7a789, #8e6c4e);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 .room-floor {
   position: absolute; inset: calc(64% + 12px) 0 0 0;
   background:
-    repeating-linear-gradient(90deg, rgba(96, 56, 28, 0.14) 0 2px, transparent 2px 72px),
+    repeating-linear-gradient(90deg, rgba(96, 56, 28, 0.16) 0 2px, transparent 2px 72px),
     repeating-linear-gradient(0deg, rgba(96, 56, 28, 0.12) 0 1px, transparent 1px 28px),
-    linear-gradient(180deg, #b98354 0%, #9b673c 58%, #7a4d29 100%);
+    linear-gradient(180deg, #bd8858 0%, #9b673c 58%, #774b28 100%);
 }
 .woven-rug {
-  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
-  width: 240px; height: 64px; border-radius: 50%;
-  background: radial-gradient(ellipse at center, #e6ccb2 0%, #c68b59 68%, #9c6644 100%);
-  border: 3px dashed rgba(255, 248, 235, 0.55);
-  box-shadow: 0 8px 18px rgba(42, 22, 10, 0.35);
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: 262px; height: 68px; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, #ebd4ba 0%, #cc9362 66%, #99613e 100%);
+  border: 3px dashed rgba(255, 248, 235, 0.58);
+  box-shadow: 0 10px 22px rgba(36, 18, 8, 0.38);
 }
+.pet-cushion {
+  position: absolute; left: 11%; bottom: 26px; width: 78px; height: 30px; border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, #fbcfe8, #db2777);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 14px rgba(24, 12, 6, 0.34);
+}
+.scratch-post { position: absolute; left: 15%; top: 152px; width: 34px; height: 82px; }
+.post-base { position: absolute; bottom: 0; left: 0; right: 0; height: 10px; border-radius: 5px; background: #7b4f2b; }
+.post-rope {
+  position: absolute; bottom: 10px; left: 10px; width: 14px; height: 62px; border-radius: 4px;
+  background: repeating-linear-gradient(0deg, #e7c9a2 0 4px, #c29b6c 4px 8px);
+}
+.post-top { position: absolute; top: 4px; left: 2px; right: 2px; height: 8px; border-radius: 4px; background: #9a653a; }
 
 .dust-mote {
   position: absolute; width: 4px; height: 4px; border-radius: 50%;
-  background: rgba(255, 248, 210, 0.72);
+  background: rgba(255, 248, 210, 0.78);
   animation: moteFloat 5s ease-in-out infinite;
 }
 .d1 { left: 42%; top: 44%; }
 .d2 { left: 58%; top: 36%; animation-delay: 1.5s; }
 .d3 { left: 49%; top: 58%; animation-delay: 3s; }
+.d4 { left: 64%; top: 52%; animation-delay: 0.8s; }
 @keyframes moteFloat {
   0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; }
-  50% { transform: translateY(-16px) translateX(8px); opacity: 0.9; }
+  50% { transform: translateY(-16px) translateX(8px); opacity: 0.92; }
 }
 
 .pet-viewport.is-night .room-wall { background: linear-gradient(180deg, #32394e 0%, #242b3d 100%); }
+.pet-viewport.is-night .wall-wainscot { background: linear-gradient(180deg, #272d3f, #1d2232); border-color: #414b66; }
 .pet-viewport.is-night .win-sky { background: radial-gradient(circle at 72% 28%, #fef3c7 0%, #1e293b 48%, #0f172a 100%); }
-.pet-viewport.is-night .sunlight-beam { background: linear-gradient(180deg, rgba(165, 180, 252, 0.16), rgba(30, 41, 59, 0.02)); }
+.pet-viewport.is-night .win-trees { opacity: 0.45; }
+.pet-viewport.is-night .sunlight-beam { background: linear-gradient(180deg, rgba(165, 180, 252, 0.14), rgba(30, 41, 59, 0.02)); }
+.pet-viewport.is-night .lamp-halo { width: 155px; height: 155px; background: radial-gradient(circle, rgba(253, 224, 71, 0.45), transparent 68%); }
 .pet-viewport.is-night .room-floor { filter: brightness(0.68) saturate(0.85); }
 
 .pet-sprite {
-  position: relative; z-index: 3; width: 174px; height: 174px; border: 0; background: transparent;
+  position: relative; z-index: 3; width: 184px; height: 184px; border: 0; background: transparent;
   cursor: pointer; padding: 0; transform-origin: bottom center;
-  margin-top: 72px;
+  margin-top: 76px;
   animation: petIdle 3.2s ease-in-out infinite;
 }
 @keyframes petIdle {
@@ -230,17 +325,17 @@ body {
 }
 
 .stage-overlay {
-  position: absolute; inset: 0; z-index: 12; background: rgba(10, 14, 24, 0.72); backdrop-filter: blur(8px);
-  display: grid; place-items: center; padding: 16px;
+  position: absolute; inset: 0; z-index: 12; background: rgba(10, 14, 24, 0.74); backdrop-filter: blur(8px);
+  display: grid; place-items: center; padding: 12px; overflow-y: auto;
 }
 .overlay-card {
-  width: min(440px, 100%); background: linear-gradient(160deg, #1d253b 0%, #13192b 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 20px;
+  width: min(460px, 100%); background: linear-gradient(160deg, #1d253b 0%, #13192b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 14px 18px;
   text-align: center; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55); color: #f4f6fc;
 }
-.overlay-card h2 { margin: 4px 0 6px; font-size: 1.38rem; color: #fff; }
-.overlay-card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.48; }
-.species-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 10px 0; }
+.overlay-card h2 { margin: 2px 0 4px; font-size: 1.32rem; color: #fff; }
+.overlay-card p { margin: 0 0 8px; font-size: 12.4px; color: var(--muted); line-height: 1.44; }
+.species-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 8px 0; }
 .species-btn {
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 6px;
   font-size: 11.5px; font-weight: 800; color: var(--ink); cursor: pointer; font-family: inherit;
@@ -251,11 +346,9 @@ body {
 .name-input {
   width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px;
   background: rgba(10, 14, 24, 0.75); color: #fff;
-  font: inherit; font-weight: 700; text-align: center; margin-bottom: 10px;
+  font: inherit; font-weight: 700; text-align: center; margin-bottom: 8px;
 }
-.menu-credit {
-  margin-top: 10px; font-size: 11px; color: #94a3b8;
-}
+.menu-credit { margin-top: 10px; font-size: 11px; color: #94a3b8; }
 
 .status-line {
   margin: 0; text-align: center; font-size: 12.5px; font-weight: 700; color: #cbd5f5;
@@ -309,9 +402,12 @@ body {
 @media (max-width: 560px) {
   .shell { width: calc(100% - 16px); }
   .hud-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pet-viewport { min-height: 290px; }
-  .pet-sprite { width: 146px; height: 146px; margin-top: 56px; }
-  .woven-rug { width: 196px; height: 50px; }
+  .pet-viewport { min-height: 310px; }
+  .pet-viewport:has(.stage-overlay:not([hidden])) { min-height: 520px; }
+  .overlay-card { padding: 12px 14px; }
+  .pet-sprite { width: 150px; height: 150px; margin-top: 62px; }
+  .woven-rug { width: 204px; height: 52px; }
+  .pet-cushion, .scratch-post, .hanging-plant, .wall-shelf { transform: scale(0.82); }
   .action-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

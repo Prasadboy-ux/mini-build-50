@@ -56,10 +56,10 @@ body {
 .hud-gold { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); }
 .hud-gold .hud-val { color: #fde68a; }
 .hud-label { display: block; font-family: ui-monospace, monospace; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
-.hud-val { font-size: 1rem; font-weight: 800; color: #fff; }
+.hud-val { font-size: 1rem; font-weight: 800; color: #fff; display: inline-block; }
 .coin-val { color: #fcd34d; }
 
-.farm-grid-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.farm-grid-layout { display: grid; grid-template-columns: minmax(0, 1fr) 325px; gap: 16px; align-items: start; }
 .meadow-card, .panel-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
   padding: 14px; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45); min-width: 0;
@@ -78,44 +78,69 @@ body {
 kbd { padding: 1px 4px; border-radius: 4px; font-size: 0.74em; background: rgba(255,255,255,0.14); font-family: ui-monospace, monospace; }
 
 .plot-stage {
-  position: relative; border-radius: 16px; padding: 66px 14px 14px; overflow: hidden;
-  background: linear-gradient(180deg, #3c6e47 0%, #2d5436 100%);
-  border: 3px solid #6b4c35; box-shadow: inset 0 8px 22px rgba(0,0,0,0.35); min-height: 400px;
+  position: relative; border-radius: 16px; padding: 102px 16px 16px; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(134, 239, 172, 0.14), transparent 65%),
+    linear-gradient(180deg, #3b6d46 0%, #2a5233 65%, #1d3c24 100%);
+  border: 3px solid #6b4c35; box-shadow: inset 0 8px 22px rgba(0,0,0,0.35);
 }
 .farm-horizon {
-  position: absolute; top: 0; left: 0; right: 0; height: 64px;
-  background: linear-gradient(180deg, #38bdf8 0%, #fef08a 100%); pointer-events: none;
+  position: absolute; top: 0; left: 0; right: 0; height: 92px;
+  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 58%, #fef3c7 100%);
+  pointer-events: none; transition: background 0.6s ease;
 }
+.plot-stage.season-sunset .farm-horizon { background: linear-gradient(180deg, #7c3aed 0%, #f43f5e 45%, #fde047 100%); }
+.plot-stage.season-autumn .farm-horizon { background: linear-gradient(180deg, #0284c7 0%, #fdba74 75%, #fef08a 100%); }
+.plot-stage.season-starlight .farm-horizon { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 65%, #4338ca 100%); }
+
 .horizon-sun {
-  position: absolute; right: 32px; top: 10px; width: 32px; height: 32px; border-radius: 50%;
-  background: radial-gradient(circle, #ffffff, #fde047); box-shadow: 0 0 22px #fde047;
+  position: absolute; right: 34px; top: 12px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff, #fde047); box-shadow: 0 0 26px #fde047;
 }
+.horizon-cloud {
+  position: absolute; top: 16px; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.65);
+}
+.horizon-cloud.c1 { left: 18%; width: 58px; }
+.horizon-cloud.c2 { left: 54%; top: 24px; width: 44px; opacity: 0.72; }
+
 .horizon-hills {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
-  background: radial-gradient(ellipse at 25% 100%, #2d5a3b 45%, transparent 46%),
-              radial-gradient(ellipse at 75% 100%, #214a2f 52%, transparent 53%);
+  position: absolute; left: 0; right: 0; bottom: 0; height: 38px;
+  background: radial-gradient(ellipse at 22% 100%, #2d5a3b 46%, transparent 47%),
+              radial-gradient(ellipse at 74% 100%, #214a2f 54%, transparent 55%);
 }
+.barn-silhouette { position: absolute; left: 26px; bottom: 8px; width: 58px; height: 34px; }
+.barn-body { position: absolute; bottom: 0; left: 0; width: 38px; height: 22px; background: #b91c1c; border: 1px solid #fef2f2; }
+.barn-roof {
+  position: absolute; bottom: 21px; left: -3px; width: 0; height: 0;
+  border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 14px solid #7f1d1d;
+}
+.barn-silo { position: absolute; bottom: 0; right: 4px; width: 14px; height: 29px; border-radius: 7px 7px 0 0; background: #cbd5e1; border: 1px solid #64748b; }
+
 .timber-fence {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
-  background: repeating-linear-gradient(90deg, #8b5a2b 0 14px, transparent 14px 48px);
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: repeating-linear-gradient(90deg, #8b5a2b 0 12px, transparent 12px 46px);
   border-top: 3px solid #6b4423;
 }
 
-.plot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; position: relative; z-index: 2; }
+.plot-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  max-width: 520px; margin: 0 auto; position: relative; z-index: 2;
+}
 .soil-tile {
-  aspect-ratio: 1 / 1; border-radius: 14px; padding: 6px; position: relative; cursor: pointer;
+  aspect-ratio: 1 / 1; border-radius: 14px; padding: 5px; position: relative; cursor: pointer;
   border: 3px solid #6e482c;
   background:
     repeating-linear-gradient(180deg, rgba(0,0,0,0.12) 0 4px, transparent 4px 12px),
     radial-gradient(circle at 32% 28%, #9c6b43, #6b4426);
-  box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0,0,0,0.28);
+  box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0,0,0,0.32);
   display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 .soil-tile.is-watered {
   background:
     repeating-linear-gradient(180deg, rgba(0,0,0,0.18) 0 4px, transparent 4px 12px),
-    radial-gradient(circle at 32% 28%, #634025, #3d2412);
+    radial-gradient(circle at 32% 28%, #5b3a20, #382010);
+  box-shadow: inset 0 5px 14px rgba(14, 165, 233, 0.25), 0 4px 10px rgba(0,0,0,0.32);
 }
 .soil-tile:hover, .soil-tile.is-focused {
   transform: translateY(-2px); border-color: #fde68a; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65);
@@ -123,27 +148,34 @@ kbd { padding: 1px 4px; border-radius: 4px; font-size: 0.74em; background: rgba(
 .soil-tile.is-ripe { border-color: #fbbf24; animation: ripeGlow 1.5s ease-in-out infinite; }
 @keyframes ripeGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 
-.tile-svg { width: 58%; height: 58%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35)); }
+.tile-svg { width: 62%; height: 62%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35)); }
 .tile-meta {
-  font-size: 0.68rem; font-weight: 800; margin-top: 3px; padding: 1px 6px; border-radius: 999px;
-  background: rgba(15, 18, 14, 0.72); color: #f8fafc;
+  font-size: 0.64rem; font-weight: 800; margin-top: 2px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(34, 22, 12, 0.56); border: 1px solid rgba(255, 236, 200, 0.18); color: #f8efd8;
 }
-.tile-water-dot { position: absolute; top: 5px; right: 6px; font-size: 0.78rem; }
+.tile-water-dot { position: absolute; top: 4px; right: 5px; font-size: 0.76rem; }
+
+.farm-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.farm-pop {
+  position: absolute; font-weight: 900; font-size: 0.9rem; color: #fde68a;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); animation: farmFloat 0.9s ease-out forwards;
+}
+@keyframes farmFloat { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -36px); } }
 
 .overlay-card {
-  position: absolute; inset: 0; z-index: 6; background: rgba(10, 17, 13, 0.85); backdrop-filter: blur(8px);
+  position: absolute; inset: 0; z-index: 6; background: rgba(10, 17, 13, 0.86); backdrop-filter: blur(8px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   padding: 18px; overflow-y: auto;
 }
 .overlay-badge {
   font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em;
   padding: 4px 11px; border-radius: 999px; background: rgba(52, 211, 153, 0.2); color: #6ee7b7;
-  border: 1px solid rgba(52, 211, 153, 0.45); margin-bottom: 6px;
+  border: 1px solid rgba(52, 211, 153, 0.45); margin-bottom: 4px;
 }
 .overlay-card h2 { margin: 0 0 6px; font-size: 1.35rem; color: #fff; }
-.overlay-card p { margin: 0 0 10px; max-width: 440px; font-size: 0.86rem; color: var(--text-muted); }
+.overlay-card p { margin: 0 0 8px; max-width: 440px; font-size: 0.84rem; color: var(--text-muted); }
 .instruction-list {
-  text-align: left; margin: 0 0 12px; padding: 9px 12px 9px 24px;
+  text-align: left; margin: 4px 0 10px; padding: 9px 12px 9px 24px;
   background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 12px;
   font-size: 0.78rem; line-height: 1.45; max-width: 440px;
 }
@@ -193,12 +225,15 @@ kbd { padding: 1px 4px; border-radius: 4px; font-size: 0.74em; background: rgba(
   .hud-card { padding: 5px 3px; }
   .hud-label { font-size: 7.5px; }
   .hud-val { font-size: 0.8rem; }
-  .plot-stage { padding: 52px 8px 8px; min-height: 310px; }
-  .farm-horizon { height: 48px; }
+  .toolbar-row, .seed-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .tool-group { flex-wrap: nowrap; }
+  .tool-btn, .seed-btn { white-space: nowrap; flex-shrink: 0; }
+  .plot-stage { padding: 66px 8px 8px; }
+  .farm-horizon { height: 60px; }
   .plot-grid { gap: 6px; }
   .tile-meta { font-size: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .soil-tile.is-ripe { animation: none; }
+  .soil-tile.is-ripe, .farm-pop { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
