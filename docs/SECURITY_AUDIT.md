@@ -1,4 +1,4 @@
-# Security Audit — MiniBuild 50 (Volume One & Premium Edition)
+﻿# Security Audit — MiniBuild 50 (Volume One & Premium Edition)
 
 ## Scope
 
@@ -37,3 +37,6 @@ Comprehensive application-security inspection of the root static Showcase (`inde
 | Member self-service (`04 /api/loyalty/*`, `07 /api/subscriptions/*`) | **401** | Own records only (`403` otherwise) | View/Manage (`403` restricted admin) | Full | `@login_required` + explicit `sub.user_id == current_user().id` ownership guard |
 | Staff operations (`01`–`10` order status, loyalty earn/use voucher, POS till/closing, inventory ledger/PO, event roster, catering stage, analytics sales) | **401** | **403** | Allow | Allow | `@roles_required("admin", "staff")` |
 | Admin catalog & configuration (`01`–`10` `/api/admin/products`, `categories`, `modifiers`, `rewards`, `discounts`, `suppliers`, `ingredients`, `plans`, `events`, `packages`, `tables`, `void` sales) | **401** | **403** | **403** | Allow | `@roles_required("admin")` |
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

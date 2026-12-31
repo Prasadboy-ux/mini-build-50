@@ -3,11 +3,30 @@ from flask import Blueprint, request
 
 from .auth import current_user, roles_required
 from .domain_models import (
-    ALLOWED_IMAGES, STAGES, AddOn, Customer, Package, Quote, QuoteItem, StageLog,
+    ALLOWED_IMAGES,
+    STAGES,
+    AddOn,
+    Customer,
+    Package,
+    Quote,
+    QuoteItem,
+    StageLog,
 )
 from .extensions import db
-from .quoting import allowed_transitions, build_breakdown, make_quote_code, parse_quote_request
-from .security import ValidationError, api_error, json_body, rate_limit, validate
+from .quoting import (
+    allowed_transitions,
+    build_breakdown,
+    make_quote_code,
+    parse_quote_request,
+)
+from .security import (
+    ValidationError,
+    api_error,
+    csv_response,
+    json_body,
+    rate_limit,
+    validate,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -158,6 +177,33 @@ def admin_quotes():
         query = query.filter_by(stage=stage)
     items = query.order_by(Quote.updated_at.desc(), Quote.id.desc()).all()
     return {"items": [q.to_dict(include_details=True) for q in items], "stages": list(STAGES)}
+
+
+@api_bp.get("/admin/quotes/export.csv")
+@roles_required("admin", "staff")
+def export_quotes_csv():
+    items = Quote.query.order_by(Quote.updated_at.desc(), Quote.id.desc()).all()
+    rows = [
+        [
+            q.code,
+            q.event_date,
+            q.guests,
+            q.package.name if q.package else "",
+            q.customer.name if q.customer else "",
+            q.customer.email if q.customer else "",
+            q.customer.company if q.customer else "",
+            q.stage,
+            f"{q.subtotal_cents / 100:.2f}",
+            f"{q.setup_cents / 100:.2f}",
+            f"{q.total_cents / 100:.2f}",
+        ]
+        for q in items
+    ]
+    return csv_response(
+        ["Quote Code", "Event Date", "Guests", "Package", "Client", "Email", "Company", "Stage", "Subtotal", "Setup", "Total"],
+        rows,
+        "grand-table-quotes.csv",
+    )
 
 
 @api_bp.get("/admin/quotes/<int:quote_id>")

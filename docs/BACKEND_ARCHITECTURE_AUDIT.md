@@ -1,4 +1,4 @@
-# Backend Architecture Audit — MiniBuild 50
+﻿# Backend Architecture Audit — MiniBuild 50
 
 ## Architectural Overview
 
@@ -24,3 +24,6 @@ Each of the ten applications (`01`–`10`) runs as an isolated Flask 3.1 applica
 - **Rate Limiter Storage:** `_BUCKETS` in `app/security.py` is an in-process thread-safe dictionary (with stale-bucket pruning at `>= 1000` keys). Multi-worker WSGI deployments (`gunicorn -w 4`) do not share buckets unless backed by Redis/reverse-proxy rate limits.
 - **SQLite Concurrency:** Default SQLite DB fits local development and low-concurrency single-instance demos (`BEGIN IMMEDIATE` locks in `08-events`); high-write multi-worker production requires `DATABASE_URL` pointed at PostgreSQL.
 - **Runtime Dependencies:** `gunicorn` / `waitress` are not pre-installed in the local offline Python environment (WSGI entry points `wsgi.py` are provided and verified syntactically).
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

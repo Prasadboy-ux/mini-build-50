@@ -6,10 +6,24 @@ from sqlalchemy.exc import IntegrityError
 
 from .auth import current_user, roles_required
 from .domain_models import (
-    ORDER_STATUSES, Category, ModifierGroup, ModifierOption, Order, OrderItem, OrderItemModifier, Product,
+    ORDER_STATUSES,
+    Category,
+    ModifierGroup,
+    ModifierOption,
+    Order,
+    OrderItem,
+    OrderItemModifier,
+    Product,
 )
 from .extensions import db
-from .security import ValidationError, api_error, json_body, rate_limit, validate
+from .security import (
+    ValidationError,
+    api_error,
+    csv_response,
+    json_body,
+    rate_limit,
+    validate,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -219,6 +233,31 @@ def track_order(code):
 def admin_orders():
     orders = Order.query.order_by(Order.created_at.desc(), Order.id.desc()).all()
     return {"items": [o.to_dict() for o in orders], "statuses": ORDER_STATUSES}
+
+
+@api_bp.get("/admin/orders/export.csv")
+@roles_required("admin", "staff")
+def export_orders_csv():
+    orders = Order.query.order_by(Order.created_at.desc(), Order.id.desc()).all()
+    rows = [
+        [
+            o.code,
+            o.created_at.isoformat() + "Z",
+            o.customer_name,
+            o.customer_email,
+            o.status,
+            f"{o.subtotal_cents / 100:.2f}",
+            f"{o.tax_cents / 100:.2f}",
+            f"{o.total_cents / 100:.2f}",
+            o.notes,
+        ]
+        for o in orders
+    ]
+    return csv_response(
+        ["Order Code", "Created UTC", "Customer", "Email", "Status", "Subtotal", "Tax", "Total", "Notes"],
+        rows,
+        "verde-orders.csv",
+    )
 
 
 @api_bp.patch("/admin/orders/<int:order_id>")

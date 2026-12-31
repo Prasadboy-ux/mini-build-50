@@ -550,6 +550,7 @@
   });
 
   // Auth
+  $('#printStockBtn')?.addEventListener('click', () => window.print());
   $('#authOpenBtn').addEventListener('click', () => $('#authDialog').showModal());
   $('#bannerSignInBtn').addEventListener('click', () => $('#authDialog').showModal());
   $$('[data-demo-role]').forEach((btn) => btn.addEventListener('click', () => {

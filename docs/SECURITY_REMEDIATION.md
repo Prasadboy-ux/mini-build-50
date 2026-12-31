@@ -1,4 +1,4 @@
-# Security Remediation Log — MiniBuild 50
+﻿# Security Remediation Log — MiniBuild 50
 
 All remediations below were implemented directly in `backend_core/`, synchronized via `tools/setup_core.py`, applied to individual project applications (`01`–`10`), and verified by automated `pytest` and Playwright suites.
 
@@ -14,3 +14,6 @@ All remediations below were implemented directly in `backend_core/`, synchronize
 | **SEC-08** (Validation & Rate Limits) | `backend_core/security.py`, `backend_core/auth.py`, `projects/{01,02,03,08,09,10}/app/routes.py` | Rejected `\x00` null bytes across all string inputs, added `not_blank` validation rejecting whitespace-only passwords at registration, added stale-bucket pruning in `rate_limit()`, rate-limited `/api/auth/register` (`10/60s`) plus public submission/lookup endpoints across `01`, `02`, `03`, `08`, `09`, `10`. | `pytest` (`test_register_validation_rate_limit_and_logout`, `test_event_registration_lookup_and_rate_limit`) |
 | **SEC-09** (`/demo` assets & Readiness) | `backend_core/__init__.py` | Added allowlisted `/assets/images/<filename>` alias pointing to `media()` so preserved Volume One demos under `/demo/index.html` load all images cleanly; added `/health/ready` running `SELECT 1` without changing `/health` contract. | Playwright `/demo/index.html` (all 10 apps HTTP 200 images) & `pytest` (`test_health_and_readiness_endpoints`) |
 | **SEC-11** (Hygiene) | Root workspace & `.gitignore` | Removed stale `debug.log` and expanded `.gitignore` (`*.sqlite*`, `.env.*` excluding `!.env.example`, `playwright-report/`, `test-results/`). | Verified clean filesystem |
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

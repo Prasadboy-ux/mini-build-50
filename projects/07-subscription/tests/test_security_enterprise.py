@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -152,3 +151,24 @@ def test_csv_safe_neutralizes_spreadsheet_formulas():
     assert csv_safe("  =1+1") == "'  =1+1"
     assert csv_safe(42) == 42
     assert csv_safe("Espresso") == "Espresso"
+
+
+def test_invoices_csv_export_rbac_and_formula_safety(sec_app, sec_client):
+    from app.domain_seed import seed_domain
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        seed_domain()
+        cust = db.session.query(User).filter_by(role="customer").first()
+        cust.name = "=1+1"
+        db.session.commit()
+
+    assert sec_client.get("/api/admin/invoices/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    assert sec_client.get("/api/admin/invoices/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    res = sec_client.get("/api/admin/invoices/export.csv")
+    assert res.status_code == 200
+    assert "'=1+1" in res.data.decode("utf-8")

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MiniBuild 50 — ten independent full-stack café business applications built with HTML5, CSS3, Vanilla JS, Python, Flask and SQLite.">
+  <meta name="description" content="MiniBuild_50 — Full-Stack Development Portfolio by P. Prasad featuring 10 Flask + SQLite hospitality systems, 40 planned roadmap builds across Volumes 2-5, and 10 playable Volume 6 HTML5/CSS3/Vanilla JS games.">
+  <meta name="author" content="P. Prasad">
   <meta name="theme-color" content="#110F0D">
-  <title>MiniBuild 50 — Portfolio Showcase · Ten Full-Stack Café Applications</title>
+  <title>MiniBuild_50 — Full-Stack Development Portfolio · P. Prasad</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23110F0D' stroke='%23D68B56' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='22' fill='%23EFC195'%3EMB%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -15,21 +16,23 @@
 
   <header class="nav" id="nav">
     <div class="container nav__in">
-      <a class="brand" href="#top" aria-label="MiniBuild 50 home">
+      <a class="brand" href="#top" aria-label="MiniBuild_50 home">
         <span class="brand__mark" aria-hidden="true">MB<span>50</span></span>
-        <span class="brand__text">MiniBuild<em>50</em><small>FULL-STACK PORTFOLIO</small></span>
+        <span class="brand__text">MiniBuild<em>_50</em><small>BY P. PRASAD · PORTFOLIO</small></span>
       </a>
 
       <nav class="nav__links" id="navLinks" aria-label="Primary navigation">
         <a href="#top" data-nav="top">Home</a>
+        <a href="#volumes" data-nav="volumes">Volumes</a>
         <a href="#collection" data-nav="collection">Projects</a>
         <a href="#categories" data-nav="categories">Categories</a>
         <a href="#about" data-nav="about">About</a>
+        <a href="#contact" data-nav="contact">Contact</a>
         <span class="nav__indicator" id="navIndicator" aria-hidden="true"></span>
       </nav>
 
       <div class="nav__right">
-        <span class="nav__count" id="navBuildCount">10 / 50 BUILDS</span>
+        <span class="nav__count" id="navBuildCount">20 LIVE · 60 SLOTS</span>
         <button class="icon-btn nav__search-btn" id="navSearchBtn" type="button" aria-label="Search projects">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
           <span class="nav__search-label">Search</span>
@@ -52,50 +55,78 @@
       <div class="hero__scrim" aria-hidden="true"></div>
       <div class="container hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow" data-reveal>MINIBUILD-50 · 10 IMPLEMENTED HOSPITALITY BUILDS</p>
-          <h1 id="heroTitle" class="hero__title" data-reveal>Ten cafés.<br><em>Ten real backends.</em></h1>
-          <p class="hero__lead" data-reveal>A commercial-grade showcase of ten standalone full-stack café web applications — spanning editorial CMS, digital ordering, table reservations, loyalty ledgers, POS checkout, stock control, subscriptions, workshops, catering quotes, and SQL analytics. Built purely with HTML5, CSS3, ES6+ Vanilla JS, Python, Flask, and SQLite.</p>
-          <div class="hero__actions" data-reveal>
-            <a class="btn btn--accent" href="#collection">Explore Projects <span aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" id="heroGithubBtn" href="https://github.com/Prasadboy-ux/mini-build-50" target="_blank" rel="noopener">View GitHub <span aria-hidden="true">↗</span></a>
+          <p class="eyebrow" data-hero-stagger>CREATED &amp; DEVELOPED BY P. PRASAD · MINIBUILD_50</p>
+          <h1 id="heroTitle" class="hero__title" data-hero-stagger>Sixty-build vision.<br><em>Twenty live apps &amp; games.</em></h1>
+          <p class="hero__lead" data-hero-stagger>Full-Stack Development Portfolio by <strong>P. Prasad</strong>: ten standalone Flask + SQLite hospitality systems (Volume 1), forty transparently mapped roadmap blueprints (Volumes 2–5), and ten playable pastel &amp; pixel-art experiences in the Volume 6 Gaming &amp; Cute Animation Studio (51–60).</p>
+          <div class="hero__actions" data-hero-stagger>
+            <a class="btn btn--accent" href="#collection">Explore 60 Projects <span aria-hidden="true">→</span></a>
+            <button class="btn btn--pastel" type="button" id="heroPlayGamesBtn">Play Volume 6 Games ★</button>
+            <a class="btn btn--ghost" id="heroGithubBtn" href="https://github.com/Prasadboy-ux/mini-build-50" target="_blank" rel="noopener noreferrer">GitHub Repo <span aria-hidden="true">↗</span></a>
           </div>
-          <dl class="hero__stats" data-reveal>
-            <div><dt>IMPLEMENTED</dt><dd><span class="counter" data-target="10">10</span></dd></div>
-            <div><dt>CATEGORIES</dt><dd><span class="counter" data-target="5">5</span></dd></div>
-            <div><dt>JS FRAMEWORKS</dt><dd><span class="counter" data-target="0">0</span></dd></div>
-            <div><dt>VIEWPORTS TESTED</dt><dd><span class="counter" data-target="5">5</span></dd></div>
+          <dl class="hero__stats" data-hero-stagger>
+            <div><dt>TOTAL SLOTS</dt><dd><span class="counter" data-counter="60">60</span></dd></div>
+            <div><dt>IMPLEMENTED LIVE</dt><dd><span class="counter" data-counter="20">20</span></dd></div>
+            <div><dt>VOLUMES</dt><dd><span class="counter" data-counter="6">6</span></dd></div>
+            <div><dt>JS FRAMEWORKS</dt><dd><span class="counter" data-counter="0">0</span></dd></div>
           </dl>
         </div>
 
-        <aside class="hero__visual" aria-label="Featured applications quick index">
-          <div class="hero-deck">
+        <aside class="hero__visual" aria-label="Featured live applications and games">
+          <div class="hero-deck glass-card" data-hero-stagger>
             <div class="hero-deck__head">
-              <span>PORTFOLIO ARCHITECTURE · 01–10</span>
-              <span class="hero-deck__pill"><i class="dot dot--live"></i> FLASK + SQLITE</span>
+              <span>FEATURED LIVE BUILDS · VOL 1 &amp; VOL 6</span>
+              <span class="hero-deck__pill"><i class="dot dot--live"></i> 20 RUNNABLE</span>
             </div>
             <div class="hero-deck__list" id="heroDeckList"></div>
+            <div class="hero-deck__sig">Designed, Built &amp; Developed with passion by P. Prasad.</div>
           </div>
         </aside>
       </div>
       <div class="container hero__foot">
-        <span>VANILLA FRONTEND · PYTHON / FLASK / SQLITE · VOLUME ONE STATIC DEMOS PRESERVED</span>
+        <span>HTML5 · CSS3 · VANILLA ES6+ JS · PYTHON / FLASK / SQLITE · CANVAS 2D &amp; SVG</span>
         <span class="hero__foot-line" aria-hidden="true"></span>
-        <span>01 — 10 OF 50</span>
+        <span>VOLUMES 01–06 · HONEST STATUS TRACKING</span>
       </div>
     </section>
 
-    <div class="ticker" aria-label="Implemented café brands">
+    <div class="ticker" aria-label="Implemented apps and games">
       <div class="ticker__track" id="tickerTrack"></div>
     </div>
+
+    <section class="section volumes" id="volumes" aria-labelledby="volumesTitle">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow">PORTFOLIO DASHBOARD &amp; TELEMETRY</p>
+            <h2 id="volumesTitle" class="display">Six volumes, <em>zero fabricated status.</em></h2>
+          </div>
+          <div class="section-head__actions">
+            <button class="btn btn--ghost btn--sm" id="exportCatalogCsv" type="button">Export Catalog CSV ↗</button>
+            <button class="btn btn--ghost btn--sm" id="printPortfolioBtn" type="button">Print / PDF Summary</button>
+          </div>
+        </div>
+
+        <div class="telemetry-strip glass-card" data-reveal>
+          <div class="telemetry-summary">
+            <div class="telemetry-metric"><span>Implemented Full-Stack (Vol 1)</span><strong>10 / 10</strong><small>Flask 3 + SQLite + Alembic + pytest</small></div>
+            <div class="telemetry-metric"><span>Playable Gaming Studio (Vol 6)</span><strong>10 / 10</strong><small>Canvas 2D + Sprites + Web Audio + localStorage</small></div>
+            <div class="telemetry-metric"><span>Planned Roadmap (Vol 2–5)</span><strong>40 / 40</strong><small>Explicitly tagged Planned — no fake demos</small></div>
+          </div>
+          <div class="telemetry-chart" id="telemetryChart" aria-label="Completion breakdown bar"></div>
+        </div>
+
+        <div class="volume-grid" id="volumeGrid"></div>
+      </div>
+    </section>
 
     <section class="section categories" id="categories" aria-labelledby="categoriesTitle">
       <div class="container">
         <div class="section-head" data-reveal>
           <div>
             <p class="eyebrow">BY DISCIPLINE</p>
-            <h2 id="categoriesTitle" class="display">Five hospitality <em>domains.</em></h2>
+            <h2 id="categoriesTitle" class="display">Engineering &amp; <em>creative domains.</em></h2>
           </div>
-          <p class="section-head__note">Choose a category to jump straight to the matching full-stack café applications and preserved Volume One builds.</p>
+          <p class="section-head__note">Jump directly to live hospitality systems, the Gaming &amp; Cute Animation Studio, or planned roadmap categories.</p>
         </div>
         <div class="category-grid" id="categoryGrid"></div>
       </div>
@@ -105,20 +136,34 @@
       <div class="container">
         <div class="section-head" data-reveal>
           <div>
-            <p class="eyebrow">PROJECT SHOWCASE</p>
-            <h2 id="collectionTitle" class="display">Ten implemented builds.</h2>
+            <p class="eyebrow">INTERACTIVE PROJECT SHOWCASE</p>
+            <h2 id="collectionTitle" class="display">All 60 portfolio builds.</h2>
           </div>
-          <p class="section-head__note">Search by feature, stack, or brand; switch between Grid and List layouts; inspect both the Premium Flask Edition and preserved Volume One UI.</p>
+          <p class="section-head__note">Filter by Volume, Status, or Category; search across features and tech tags; switch between Grid and List layouts.</p>
         </div>
 
-        <div class="toolbar" role="search" aria-label="Filter and sort projects">
+        <div class="toolbar glass-card" role="search" aria-label="Filter and sort projects">
+          <div class="toolbar__filter-groups">
+            <div class="filter-group">
+              <span class="filter-label">Volume</span>
+              <div class="chips" id="volumeFilters" role="group" aria-label="Filter by volume"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Status</span>
+              <div class="chips" id="statusFilters" role="group" aria-label="Filter by status"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Category</span>
+              <div class="chips" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+            </div>
+          </div>
+
           <div class="toolbar__row">
-            <div class="chips" id="categoryFilters" role="group" aria-label="Filter by category"></div>
             <div class="toolbar__controls">
               <label class="search">
                 <span class="sr-only">Search projects</span>
                 <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-                <input type="search" id="projectSearch" placeholder="Search brand, feature, tech…" autocomplete="off">
+                <input type="search" id="projectSearch" placeholder="Search name, volume, status, tech stack…" autocomplete="off">
                 <button class="search__clear" id="searchClear" type="button" aria-label="Clear search text" hidden>×</button>
                 <kbd aria-hidden="true">/</kbd>
               </label>
@@ -126,10 +171,11 @@
               <label class="sort-label">
                 <span>Sort</span>
                 <select class="sort-select" id="projectSort" aria-label="Sort projects">
-                  <option value="num">Build # (01–10)</option>
+                  <option value="liveFirst">Live &amp; Playable First</option>
+                  <option value="num">Build # (01–60)</option>
+                  <option value="volume">Volume (01–06)</option>
                   <option value="brand">Brand (A–Z)</option>
                   <option value="title">Title (A–Z)</option>
-                  <option value="category">Category</option>
                 </select>
               </label>
 
@@ -145,6 +191,7 @@
               </div>
             </div>
           </div>
+
           <div class="toolbar__meta">
             <span class="result-count" id="resultCount" aria-live="polite"></span>
             <button class="btn btn--ghost btn--sm" id="clearFilters" type="button" hidden>Clear filters</button>
@@ -160,43 +207,49 @@
         <div class="project-grid" id="projectGrid"></div>
 
         <div class="empty-state" id="emptyState" hidden>
-          <h3>No matching projects</h3>
-          <p id="emptyMessage">No implemented builds match the current filters or search terms.</p>
+          <h3>No matching builds</h3>
+          <p id="emptyMessage">No projects match the current filters or search terms.</p>
           <button class="btn btn--accent" id="emptyResetBtn" type="button">Reset all filters</button>
         </div>
       </div>
     </section>
 
     <section class="section about" id="about" aria-labelledby="aboutTitle">
+      <div class="container developer-profile glass-card" data-reveal id="developerProfile"></div>
+
       <div class="container about__grid">
         <div class="about__intro" data-reveal>
-          <p class="eyebrow">ABOUT &amp; ARCHITECTURE</p>
-          <h2 id="aboutTitle" class="display">Real software,<br><em>standalone by design.</em></h2>
-          <p>Ten projects of the fifty-build MiniBuild-50 roadmap are currently implemented in this workspace (`01-cafe-brand` through `10-analytics`). Each project is an independent Flask + SQLite application with migrations, scrypt session auth, CSRF protection, server-side validation, seeded fixture data, and a pytest suite.</p>
-          <p class="about__note">Every business identity, price, ledger entry, reservation, stock balance, and metric shown in the showcase is simulated demonstration data. No external payment processor or mail server is wired.</p>
+          <p class="eyebrow">ARCHITECTURE &amp; ENGINEERING STANDARDS</p>
+          <h2 id="aboutTitle" class="display">Real software,<br><em>honestly presented.</em></h2>
+          <p>Twenty standalone builds are currently complete and runnable across Volume 1 (<code>01-cafe-brand</code> through <code>10-analytics</code> in Flask + SQLite) and Volume 6 (<code>51-pixel-pet-world</code> through <code>60-rhythm-star</code> in HTML5/CSS3/Vanilla JS). Volumes 2 through 5 (<code>11–50</code>) are cleanly mapped as Planned roadmap slots with zero fabricated demos.</p>
+          <p class="about__note">Every hospitality record, order, reservation, loyalty point, inventory figure, and game leaderboard score is demonstration/local data. Zero external CDNs or third-party JS frameworks are used.</p>
           <div class="legend" aria-label="Status badge legend">
-            <span class="legend__item"><i class="dot dot--live"></i> Live Flask server reachable on its local port (5101–5110)</span>
-            <span class="legend__item"><i class="dot dot--demo"></i> Standby Flask server — start locally via Python/Flask</span>
-            <span class="legend__item"><i class="dot dot--shot"></i> Static Volume One edition works directly without Python</span>
+            <span class="legend__item"><i class="dot dot--live"></i> Completed &amp; Runnable (Flask :5101–5110 or Playable HTML5 Game 51–60)</span>
+            <span class="legend__item"><i class="dot dot--demo"></i> Standby Flask server — start locally via Python/Flask (Vol 1)</span>
+            <span class="legend__item"><i class="dot dot--shot"></i> Planned Roadmap Slot (Vol 2–5 · 11–50) — Blueprint Only</span>
           </div>
         </div>
         <div class="pillars" data-reveal>
-          <article class="pillar"><span class="pillar__num">01</span><h3>Strict vanilla frontend</h3><p>Semantic HTML5, modular CSS3 custom property tokens, ES6+ JavaScript, and custom SVG charts — zero React, Vue, Tailwind, Bootstrap, or build tools.</p></article>
-          <article class="pillar"><span class="pillar__num">02</span><h3>Domain visual identities</h3><p>Each of the ten applications carries its own palette, typography hierarchy, and workflow UI fitted to hospitality, POS, warehouse stock, or BI analytics.</p></article>
-          <article class="pillar"><span class="pillar__num">03</span><h3>Authoritative backends</h3><p>SQLAlchemy ORM queries, atomic stock/loyalty deductions, server-computed totals, Alembic migrations, and per-project SQLite isolation.</p></article>
-          <article class="pillar"><span class="pillar__num">04</span><h3>Preserved Volume One</h3><p>All ten original static `localStorage` implementations stay untouched inside `projects/&lt;slug&gt;/index.html` and are served at `/demo/index.html`.</p></article>
+          <article class="pillar"><span class="pillar__num">01</span><h3>Strict vanilla frontend</h3><p>Semantic HTML5, modular CSS3 custom property tokens, ES6+ JavaScript, Canvas 2D, Web Audio, and SVG — zero React, Vue, Tailwind, or bundlers.</p></article>
+          <article class="pillar"><span class="pillar__num">02</span><h3>Authoritative Python backends</h3><p>Volume 1 apps feature SQLAlchemy ORM, Alembic migrations, scrypt auth, CSRF protection, rate limiting, formula-safe CSV exports, and pytest suites.</p></article>
+          <article class="pillar"><span class="pillar__num">03</span><h3>Playable Volume 6 arcade</h3><p>Projects 51–60 deliver real interactive gameplay: animation loops, keyboard/touch controls, sound synthesis with mute, levels, and persistent high scores.</p></article>
+          <article class="pillar"><span class="pillar__num">04</span><h3>Preserved Volume One demos</h3><p>Original static <code>localStorage</code> builds remain intact in <code>projects/01..10/index.html</code> and are served at <code>/demo/index.html</code>.</p></article>
         </div>
       </div>
 
       <div class="container start-panel" data-reveal>
         <div>
           <p class="eyebrow">LOCAL QUICK START</p>
-          <h3>Run any application server locally</h3>
-          <p>Each build binds its own port (<code>5101</code>–<code>5110</code>) and creates its own <code>instance/&lt;slug&gt;.db</code> database.</p>
+          <h3>Run showcase, Flask apps, or Volume 6 games</h3>
+          <p>Serve the static root for instant access to the Showcase and all 10 playable games (<code>51–60</code>), or start any Volume 1 Flask app (<code>5101</code>–<code>5110</code>).</p>
           <button class="btn btn--ghost btn--sm" id="copyStartBtn" type="button">Copy startup commands</button>
         </div>
         <div class="start-panel__code">
-          <pre><code id="startCmdCode">cd projects/01-cafe-brand
+          <pre><code id="startCmdCode"># 1. Showcase + Volume 6 Games (51-60)
+python -m http.server 8000
+
+# 2. Any Volume 1 Flask App (01-10)
+cd projects/01-cafe-brand
 python -m flask --app app db upgrade
 python -m flask --app app seed
 python app.py   # http://127.0.0.1:5101</code></pre>
@@ -207,30 +260,35 @@ python app.py   # http://127.0.0.1:5101</code></pre>
         <div data-reveal>
           <p class="eyebrow">DOCUMENTATION &amp; SOURCE</p>
           <h2 id="repoTitle" class="display">Open source,<br><em>fully verifiable.</em></h2>
-          <p>Browse technical architecture, security posture, pytest coverage, and per-project design documentation directly alongside the code.</p>
+          <p>Inspect architecture reports, security test suites, API contracts, testing results, changelog, and source code.</p>
           <div class="repo__links" id="repoLinks"></div>
           <div class="repo__status" id="repoStatus"></div>
         </div>
         <div class="filetree" data-reveal aria-label="Workspace directory map">
           <p class="filetree__title">REPOSITORY STRUCTURE</p>
           <pre><code>mini-build-50/
-├── index.html · 404.html     Portfolio showcase &amp; error page
-├── css/ · js/                Design tokens &amp; interactive router
+├── index.html · 404.html     Portfolio dashboard &amp; error page
+├── css/ · js/                Design tokens, site-config, motion &amp; router
 ├── projects/
-│   ├── 01-cafe-brand/        Aurelia Coffee House (:5101)
-│   ├── 02-digital-menu/      Verde Kitchen &amp; Coffee (:5102)
-│   ├── 03-reservations/      The Marble Room (:5103)
-│   ├── 04-loyalty/           Kin &amp; Kettle (:5104)
-│   ├── 05-pos/               Counter OS (:5105)
-│   ├── 06-inventory/         Mill &amp; Stock (:5106)
-│   ├── 07-subscription/      Solstice Roast Club (:5107)
-│   ├── 08-events/            Atelier Pour (:5108)
-│   ├── 09-catering/          Grand Table Catering (:5109)
-│   └── 10-analytics/         Sable &amp; Ember (:5110)
-├── assets/                   16 curated images &amp; QA captures
-├── backend_core/             Shared Flask auth, CSRF &amp; error core
-└── docs/                     Architecture, QA, security &amp; catalog</code></pre>
+│   ├── 01-cafe-brand/ .. 10-analytics/   Vol 1 Flask + SQLite (:5101-5110)
+│   └── 51-pixel-pet-world/ .. 60-rhythm-star/  Vol 6 Playable Games
+├── assets/                   Curated café photos &amp; QA screenshots
+├── backend_core/             Shared Flask auth, CSRF, csv_safe &amp; errors
+└── docs/                     Audit, architecture, QA, API &amp; changelog</code></pre>
         </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contactTitle">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow">CONNECT WITH THE DEVELOPER</p>
+            <h2 id="contactTitle" class="display">Get in touch with <em>P. Prasad.</em></h2>
+          </div>
+          <p class="section-head__note">All contact &amp; social details are managed centrally in <code>js/site-config.js</code> for clean single-source updates.</p>
+        </div>
+        <div class="contact-card glass-card" id="contactGrid" data-reveal></div>
       </div>
     </section>
 
@@ -255,16 +313,16 @@ python app.py   # http://127.0.0.1:5101</code></pre>
 
         <div class="detail__specs">
           <div class="spec-card">
-            <h3>Capabilities</h3>
+            <h3 id="detailFeaturesTitle">Capabilities</h3>
             <ul id="detailFeatures"></ul>
           </div>
           <div class="spec-card">
-            <h3>Project files</h3>
+            <h3 id="detailFilesTitle">Project files</h3>
             <ul id="detailFiles"></ul>
           </div>
           <div class="spec-card">
-            <h3>Demo accounts &amp; runtime</h3>
-            <p id="detailCredsIntro">Run Flask migrations, seed sample data, and launch the local server to sign in with seeded role accounts:</p>
+            <h3 id="detailRuntimeTitle">Runtime &amp; credentials</h3>
+            <p id="detailCredsIntro"></p>
             <ul id="detailCreds"></ul>
           </div>
         </div>
@@ -273,22 +331,22 @@ python app.py   # http://127.0.0.1:5101</code></pre>
           <div class="preview__bar">
             <div>
               <span class="preview__dot" id="previewDot" aria-hidden="true"></span>
-              <strong id="previewLabel">SERVER STANDBY</strong>
+              <strong id="previewLabel">PREVIEW</strong>
               <span class="preview__url" id="previewUrl"></span>
             </div>
             <div class="preview__bar-actions">
-              <button class="btn btn--ghost btn--sm" id="previewLoad" type="button">Load live app preview</button>
-              <a class="btn btn--accent btn--sm" id="previewOpen" href="#" target="_blank" rel="noopener">Open live app ↗</a>
+              <button class="btn btn--ghost btn--sm" id="previewLoad" type="button">Load interactive preview</button>
+              <a class="btn btn--accent btn--sm" id="previewOpen" href="#" target="_blank" rel="noopener noreferrer">Open live app ↗</a>
             </div>
           </div>
           <iframe id="previewFrame" title="Live application preview" loading="lazy" hidden></iframe>
           <div class="preview__fallback" id="previewFallback">
-            <p id="previewFallbackText">Start this project's Flask server on its local port, then choose “Load live app preview” to interact inside this frame — or open the preserved static Volume One demo immediately without Python.</p>
-            <img id="fallbackImg" src="assets/screenshots/01-cafe-brand-1440.png" alt="Captured application screenshot">
+            <p id="previewFallbackText"></p>
+            <img id="fallbackImg" src="assets/screenshots/01-cafe-brand-1440.png" alt="Captured application preview">
           </div>
         </div>
 
-        <div class="shots" aria-labelledby="shotsTitle">
+        <div class="shots" id="detailShots" aria-labelledby="shotsTitle">
           <h3 id="shotsTitle">Captured responsive views</h3>
           <div class="shots__grid">
             <figure>
@@ -300,6 +358,11 @@ python app.py   # http://127.0.0.1:5101</code></pre>
               <figcaption>Mobile capture · 390px viewport</figcaption>
             </figure>
           </div>
+        </div>
+
+        <div class="detail__dev-credit glass-card">
+          <span><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_50 Full-Stack Portfolio</span>
+          <em>Designed, Built &amp; Developed with passion by P. Prasad.</em>
         </div>
 
         <nav class="detail__nav" aria-label="Adjacent project navigation">
@@ -314,10 +377,10 @@ python app.py   # http://127.0.0.1:5101</code></pre>
         <p class="eyebrow">ROUTE NOT FOUND</p>
         <div class="notfound__code">404</div>
         <h2 id="notFoundHeading" class="display">That build isn't in the index.</h2>
-        <p id="notFoundDetail">Only builds 01 through 10 are currently implemented in MiniBuild-50. Return to the showcase or browse the ten completed applications.</p>
+        <p id="notFoundDetail">Only builds 01 through 60 exist in the MiniBuild_50 catalog (with 01–10 and 51–60 live, and 11–50 planned). Return to the showcase or browse the available projects.</p>
         <div class="notfound__actions">
           <a class="btn btn--accent" href="#top" id="notFoundHomeBtn">Back to Home</a>
-          <a class="btn btn--ghost" href="#collection" id="notFoundProjectsBtn">Browse 10 Projects</a>
+          <a class="btn btn--ghost" href="#collection" id="notFoundProjectsBtn">Browse Projects</a>
         </div>
       </div>
     </section>
@@ -325,13 +388,21 @@ python app.py   # http://127.0.0.1:5101</code></pre>
 
   <footer class="footer">
     <div class="container footer__in">
-      <div>
+      <div class="footer__brand-col">
         <span class="brand__mark" aria-hidden="true">MB<span>50</span></span>
-        <p>MiniBuild-50 Showcase: ten implemented café full-stack applications using semantic HTML5, CSS3 design tokens, ES6+ Vanilla JS, Flask, and SQLite.</p>
+        <p><strong>Created &amp; Developed by P. Prasad</strong> · MiniBuild_50 Full-Stack Development Portfolio. Built cleanly with HTML5, CSS3, ES6+ Vanilla JS, Python, Flask, SQLite &amp; Canvas 2D.</p>
+        <p class="footer__signature">Designed, Built &amp; Developed with passion by P. Prasad.</p>
       </div>
       <div class="footer__meta">
-        <span>All businesses and transaction records are fictional demonstrations.</span>
-        <span>10 Implemented Builds · Zero Frontend Frameworks</span>
+        <span>20 Live Builds (Vol 1 &amp; Vol 6) · 40 Planned Slots (Vol 2–5)</span>
+        <span>All businesses, records &amp; scores are local demonstrations.</span>
+        <div class="footer__links">
+          <a href="#volumes">Volumes</a>
+          <a href="#collection">Projects</a>
+          <a href="#about">About P. Prasad</a>
+          <a href="#contact">Contact</a>
+          <a href="https://github.com/Prasadboy-ux" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
       </div>
     </div>
   </footer>
@@ -342,7 +413,9 @@ python app.py   # http://127.0.0.1:5101</code></pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/site-config.js"></script>
   <script src="js/projects-data.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

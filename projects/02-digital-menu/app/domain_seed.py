@@ -1,6 +1,12 @@
 """Idempotent menu and sample-order seed for Verde Kitchen & Coffee."""
 from .domain_models import (
-    Category, ModifierGroup, ModifierOption, Order, OrderItem, OrderItemModifier, Product,
+    Category,
+    ModifierGroup,
+    ModifierOption,
+    Order,
+    OrderItem,
+    OrderItemModifier,
+    Product,
 )
 from .extensions import db
 from .routes import compute_tax

@@ -1,12 +1,14 @@
 """Validation, rate limiting and consistent API error handling."""
+import csv
 import functools
+import io
 import logging
 import re
 import threading
 import time
 from datetime import date
 
-from flask import current_app, has_app_context, jsonify, request
+from flask import Response, current_app, has_app_context, jsonify, request
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 _LOCK = threading.Lock()
@@ -55,6 +57,21 @@ def csv_safe(value):
     if text.lstrip().startswith(_CSV_FORMULA_PREFIXES):
         return "'" + text
     return text
+
+
+def csv_response(headers, rows, filename):
+    """Build a formula-safe CSV attachment response with nosniff semantics."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(headers)
+    for row in rows:
+        writer.writerow([csv_safe(cell) for cell in row])
+    safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", str(filename)).strip("-") or "export.csv"
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
+    )
 
 
 class ValidationError(Exception):

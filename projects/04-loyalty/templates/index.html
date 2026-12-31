@@ -136,7 +136,10 @@
       <div class="shell">
         <div class="section-head section-head-split">
           <div><p class="eyebrow">POINTS &amp; STAMPS</p><h2 id="ledgerTitle">Your activity ledger.</h2></div>
-          <p class="section-note" id="ledgerCount"></p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <p class="section-note" id="ledgerCount"></p>
+            <a class="btn btn-ghost" href="/api/loyalty/export.csv">Export CSV ↗</a>
+          </div>
         </div>
         <div class="table-wrap"><table class="data-table" id="ledgerTable">
           <thead><tr><th scope="col">When</th><th scope="col">Activity</th><th scope="col">Type</th><th scope="col">Change</th><th scope="col">Balance</th></tr></thead>
@@ -166,9 +169,10 @@
   <footer class="site-foot">
     <div class="shell foot-inner">
       <p class="foot-brand"><svg class="icon" aria-hidden="true"><use href="#i-cup"></use></svg> KIN &amp; KETTLE</p>
-      <p class="foot-meta">Fictional neighbourhood café loyalty · points, stamps and vouchers stored in SQLite</p>
+      <p class="foot-meta">Fictional neighbourhood café loyalty · Created &amp; Developed by P. Prasad</p>
       <p class="foot-links"><a href="/demo/index.html">Volume One static demo</a> · <a href="/health">Service health</a></p>
     </div>
+    <div class="shell" style="margin-top:8px;font-size:12px;opacity:.78">Designed, Built &amp; Developed with passion by P. Prasad.</div>
   </footer>
 
   <dialog id="authDialog" class="modal" aria-labelledby="authTitle">

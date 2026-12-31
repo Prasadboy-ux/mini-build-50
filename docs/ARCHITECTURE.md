@@ -94,9 +94,15 @@ Configuration precedence: environment variables (`MINIBUILD_SECRET_KEY`, `DATABA
 - API client handles CSRF handshake, 401/403/429 responses, field-level validation messages, and explicit loading, empty, error and success states.
 - Mobile-first CSS with `prefers-reduced-motion`, visible focus rings, skip links, labelled controls and `aria-live` status regions.
 
-## Showcase architecture
+## Showcase & Volume 6 architecture
 
-Root `index.html`, `css/` and `js/` form a standalone static showcase. `js/projects-data.js` is the catalog: ports, live app URLs, preserved static demo paths, screenshots, tech badges, feature summaries and documentation links. Cards explicitly label **Live App**, **Static Demo** and **Screenshot**; detail pages default to a clearly labelled screenshot and load the live Flask application in an iframe only when the visitor clicks *Load live app preview*.
+Root `index.html`, `404.html`, `css/` and `js/` form a standalone static portfolio dashboard:
+- `js/site-config.js` centralizes P. Prasad's branding, GitHub link (`https://github.com/Prasadboy-ux`), and customizable contact placeholders (`[INSERT YOUR EMAIL]`, `[INSERT YOUR LINKEDIN PROFILE URL]`, `[INSERT YOUR PORTFOLIO URL]`).
+- `js/motion.js` implements GPU-composited Web Animations API stagger reveals, numeric counters, and subtle depth interactions gated on `prefers-reduced-motion`.
+- `js/projects-data.js` defines `VOLUMES` 1–6 across **60 entries**: 10 completed Volume 1 Flask apps (`01`–`10`), 40 clearly labeled **Planned** builds (`11`–`50`) across Volumes 2–5, and 10 completed Volume 6 games (`51`–`60` under `projects/51`–`60/`, each self-contained with `index.html`, `style.css`, `script.js`, and `README.md` using Canvas 2D / SVG / CSS keyframes / `requestAnimationFrame` / Web Audio SFX / `localStorage`).
+- `js/main.js` renders live Volume telemetry, multi-axis filtering (volume, status, category, search, sort, grid/list), catalog CSV export (`csvSafe`), print support, interactive contact/copy-email actions, detail views, and custom 404 views.
+
+**Created & Developed by P. Prasad.** — *"Designed, Built & Developed with passion by P. Prasad."*
 
 ## Deployment scope (honest status)
 

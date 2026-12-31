@@ -440,6 +440,7 @@
   });
 
   // Auth
+  $('#printAnalyticsBtn')?.addEventListener('click', () => window.print());
   $('#authOpenBtn').addEventListener('click', () => $('#authDialog').showModal());
   $$('[data-demo]').forEach((btn) => btn.addEventListener('click', () => {
     const [email, password] = DEMO_CREDS[btn.dataset.demo];

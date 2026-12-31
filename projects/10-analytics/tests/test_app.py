@@ -4,12 +4,10 @@ import io
 from datetime import date, timedelta
 
 import pytest
-
 from app import create_app
 from app.config import TestConfig
 from app.domain_seed import seed_domain
 from app.extensions import db
-from app.models import Product, Sale
 from app.security import _BUCKETS
 from app.seed import ensure_users
 

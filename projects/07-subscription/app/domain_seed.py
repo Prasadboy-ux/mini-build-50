@@ -6,7 +6,6 @@ from .domain_models import CoffeeProduct, Invoice, Order, Plan, Subscription
 from .extensions import db
 from .routes import compute_amount_cents, unique_code
 
-
 PRODUCTS = [
     ("Huila Reserve", "Colombia · Huila", "Dark chocolate, toasted almond, cane sugar", 250, 1600, "coffee-beans.jpg", 1),
     ("Nyeri AA", "Kenya · Nyeri", "Blackcurrant, hibiscus, grapefruit", 250, 2100, "coffee-flatlay.jpg", 2),
@@ -79,8 +78,7 @@ def seed_domain():
         index = 0
         while period_start < next_billing:
             period_end = period_start + timedelta(days=plan.cadence_days)
-            if period_end > next_billing:
-                period_end = next_billing
+            period_end = min(period_end, next_billing)
             invoice = Invoice(
                 invoice_no=unique_code(Invoice, "invoice_no", "INV"),
                 subscription_id=sub.id,

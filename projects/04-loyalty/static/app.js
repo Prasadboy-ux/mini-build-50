@@ -354,7 +354,8 @@
     }
 
     if (tab === 'members') {
-      host.innerHTML = state.console.members.length ? `<h3>Members &amp; recent ledger</h3><div class="console-list">${
+      const exportBar = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Members &amp; recent ledger</h3><a class="btn btn-ghost" href="/api/admin/members/export.csv">Export Members CSV ↗</a></div>';
+      host.innerHTML = state.console.members.length ? `${exportBar}<div class="console-list">${
         state.console.members.map((m) => {
           const recent = (m.recent_entries || []).slice(0, 3).map((e) => (
             `<span>${esc(dateText(e.created_at))} · ${esc(e.reason)} (${e.delta >= 0 ? '+' : ''}${e.delta} ${esc(e.kind)})</span>`

@@ -1,14 +1,19 @@
 """Backend test suite for Kin & Kettle (Premium Edition)."""
 import pytest
-
 from app import create_app
 from app.config import TestConfig
-from app.domain_models import LoyaltyAccount, PointsEntry, Reward, Voucher, tier_for_points
+from app.domain_models import (
+    LoyaltyAccount,
+    PointsEntry,
+    Reward,
+    Voucher,
+    tier_for_points,
+)
 from app.domain_seed import seed_domain
 from app.extensions import db
 from app.models import User
-from app.seed import ensure_users
 from app.security import _BUCKETS
+from app.seed import ensure_users
 
 
 @pytest.fixture

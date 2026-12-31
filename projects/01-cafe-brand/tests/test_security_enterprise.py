@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -152,3 +151,27 @@ def test_csv_safe_neutralizes_spreadsheet_formulas():
     assert csv_safe("  =1+1") == "'  =1+1"
     assert csv_safe(42) == 42
     assert csv_safe("Espresso") == "Espresso"
+
+
+def test_inquiries_csv_export_rbac_and_formula_safety(sec_app, sec_client):
+    from app.domain_models import Inquiry
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        db.session.add(Inquiry(
+            name="=CMD|'calc'!A0", email="evil@example.com",
+            topic="General", message="Testing CSV formula escaping.", status="new",
+        ))
+        db.session.commit()
+
+    assert sec_client.get("/api/admin/inquiries/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    assert sec_client.get("/api/admin/inquiries/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    res = sec_client.get("/api/admin/inquiries/export.csv")
+    assert res.status_code == 200
+    assert "text/csv" in res.headers["Content-Type"]
+    assert res.headers["X-Content-Type-Options"] == "nosniff"
+    assert "'=CMD" in res.data.decode("utf-8")

@@ -1,4 +1,4 @@
-# Accessibility Report (WCAG 2.2 AA Review) — MiniBuild 50
+﻿# Accessibility Report (WCAG 2.2 AA Review) — MiniBuild 50
 
 ## Methodology & Scope
 
@@ -31,3 +31,6 @@ Automated DOM accessibility inspections were executed in headless Playwright Chr
 - **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` stylesheets across Showcase and apps suppress scroll transitions, ticker loops, and card hover tilt.
 - **Touch Target Note:** Compact mobile header drawer toggles in apps `05`–`10` measure `40 × 40 px` and `02` measures `101 × 38 px` (cleanly above `24 × 24 px` WCAG 2.2 AA SC 2.5.8 minimum; if targeting `44 × 44 px` enhanced AAA spacing in a future pass, padding on `.nav-toggle` can be nudged by `4px`).
 - **Compliance Boundary:** Formal third-party screen-reader (NVDA/JAWS/VoiceOver) certification has not been conducted; claims are strictly scoped to the automated Playwright Chromium DOM assertions, CSS contrast checks, and keyboard navigation checks performed.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

@@ -56,3 +56,9 @@ Global guarantees enforced across showcase and Premium applications:
 | 08 | Atelier Pour | Linen `#F6F0E6` | Clay `#A9623F` | Live workshop search, capacity meters, roster |
 | 09 | Grand Table Catering | Olive `#23291E` / Linen `#F6F3EB` | Gold `#C4A157` | Custom range builder, 5-stage visual quote rail |
 | 10 | Sable & Ember | Ink Navy `#0D1217` | Mint `#7ED8C5` | Keyboard/focus-accessible interactive SVG charts |
+
+## Volume 6 — Kawaii & Pastel Gaming Palette (`51`–`60`)
+
+Games `51`–`60` expand the system with playful pastel grounds (`#FFF4FA`, `#E8F8FF`, `#F3ECFF`, `#F1FCE8`), rounded card geometry (`14px`–`22px` radii, `999px` pill controls), soft elevated shadows, Web Audio feedback with explicit Mute toggles, and `@media (prefers-reduced-motion: reduce)` guards on keyframe/sprite animations.
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

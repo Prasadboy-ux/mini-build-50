@@ -148,3 +148,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+@media print {
+  .site-head, .site-foot, .nav-toggle, .range-controls, #ledgerOps { display: none !important; }
+  body { background: #fff; color: #111; }
+  .panel, .kpi-card { break-inside: avoid; border-color: #ccc; background: #fff; color: #111; }
+}

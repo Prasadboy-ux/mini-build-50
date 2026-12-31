@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -171,3 +170,30 @@ def test_event_registration_lookup_and_rate_limit(sec_app, sec_client):
         sec_client.post("/api/registrations/NOPE/cancel", json={"email": "guest@example.com"})
     throttled = sec_client.post("/api/registrations/NOPE/cancel", json={"email": "guest@example.com"})
     assert throttled.status_code == 429
+
+
+def test_registrations_csv_export_rbac_and_formula_safety(sec_app, sec_client):
+    from app.domain_models import Event, Registration
+    from app.domain_seed import seed_domain
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        seed_domain()
+        ev = Event.query.first()
+        db.session.add(Registration(
+            code="AP-CSV-1", event_id=ev.id, name="+FORMULA", email="guest@example.com",
+            seats=1, dietary_notes="@ALERT", status="confirmed",
+        ))
+        db.session.commit()
+
+    assert sec_client.get("/api/admin/registrations/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    assert sec_client.get("/api/admin/registrations/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    res = sec_client.get("/api/admin/registrations/export.csv")
+    assert res.status_code == 200
+    body = res.data.decode("utf-8")
+    assert "'+FORMULA" in body
+    assert "'@ALERT" in body

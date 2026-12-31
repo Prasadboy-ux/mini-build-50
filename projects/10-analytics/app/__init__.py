@@ -3,12 +3,24 @@ import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from flask import Flask, jsonify, redirect, render_template, request, send_from_directory
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+)
 from flask_wtf.csrf import generate_csrf
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
-from .config import BASE_DIR, ProductionConfig, get_config_class, validate_production_config
+from .config import (
+    BASE_DIR,
+    ProductionConfig,
+    get_config_class,
+    validate_production_config,
+)
 from .extensions import csrf, db, migrate
 from .security import ValidationError, api_error
 

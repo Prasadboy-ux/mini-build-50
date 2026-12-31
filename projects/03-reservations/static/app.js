@@ -476,6 +476,7 @@
         <div class="filter-row">
           <label class="field">Date <input id="adminDateFilter" type="date" value="${esc(state.adminDate)}"></label>
           <button type="button" class="btn-line" id="clearAdminDate">All dates</button>
+          <a class="btn-line" href="/api/admin/reservations/export.csv${state.adminDate ? `?date=${encodeURIComponent(state.adminDate)}` : ''}">Export CSV ↗</a>
         </div>
         <p class="section-note" style="margin-top:14px">Change a status in the schedule to seat, complete or cancel a booking. Reactivating a cancelled booking checks for table conflicts.</p>`;
       $('#adminDateFilter').addEventListener('change', (e) => { state.adminDate = e.target.value; loadAdminTab(); });

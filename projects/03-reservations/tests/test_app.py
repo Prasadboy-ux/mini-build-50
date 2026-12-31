@@ -2,7 +2,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from app import create_app
 from app.config import TestConfig
 from app.extensions import db

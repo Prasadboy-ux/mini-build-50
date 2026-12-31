@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -176,3 +175,26 @@ def test_voucher_cannot_be_used_twice_atomically(sec_app, sec_client):
         with pytest.raises(LoyaltyError) as exc:
             use_voucher("KK-ATOMIC-1")
         assert exc.value.status == 409
+
+
+def test_loyalty_csv_exports_rbac_and_formula_safety(sec_app, sec_client):
+    from app.domain_models import credit_account, ensure_account
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        cust = db.session.query(User).filter_by(role="customer").first()
+        acc = ensure_account(cust)
+        credit_account(acc, 50, 1, "=HYPERLINK(\"http://evil\")")
+        db.session.commit()
+
+    assert sec_client.get("/api/loyalty/export.csv").status_code == 401
+    assert sec_client.get("/api/admin/members/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    own = sec_client.get("/api/loyalty/export.csv")
+    assert own.status_code == 200
+    assert "'=HYPERLINK" in own.data.decode("utf-8")
+    assert sec_client.get("/api/admin/members/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    assert sec_client.get("/api/admin/members/export.csv").status_code == 200

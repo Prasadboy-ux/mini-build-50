@@ -1,4 +1,4 @@
-# Security Documentation — MiniBuild 50 Premium Edition
+﻿# Security Documentation — MiniBuild 50 Premium Edition
 
 ## Controls implemented
 
@@ -34,3 +34,6 @@ Never commit real secrets. `instance/` and `.env` are gitignored. Demo credentia
 - Email delivery, payment processing and external integrations remain simulated; dependency scanning (`pip-audit`/`bandit`) requires an online CI pipeline or dedicated security scanner.
 
 Security claims in this repository are limited to the controls listed above and the automated tests executed in `docs/TESTING.md`.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

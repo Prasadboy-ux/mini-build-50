@@ -1,5 +1,5 @@
 """Sable & Ember Analytics - transactional sales, product and inventory models."""
-from .core_models import utcnow  # noqa: F401
+from .core_models import utcnow
 from .extensions import db
 
 
@@ -104,7 +104,7 @@ class InventorySnapshot(db.Model):
 
     @property
     def valuation_cents(self):
-        return int(round(self.stock_qty * self.unit_cost_cents))
+        return round(self.stock_qty * self.unit_cost_cents)
 
     def to_dict(self):
         return {

@@ -6,8 +6,6 @@ Create Date: 2026-12-29 19:08:12.922103
 
 """
 from alembic import op
-import sqlalchemy as sa
-
 
 # revision identifiers, used by Alembic.
 revision = 'b0fa4ed6aef1'

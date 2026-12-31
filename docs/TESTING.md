@@ -1,62 +1,53 @@
-# Testing & QA Report — MiniBuild 50
+# Testing & QA Report — MiniBuild_50
 
-Verification combined per-project `pytest` backend suites and an automated headless Chromium Playwright suite across five responsive viewports:
+Verification combines per-project Python `pytest` suites, `ruff` static analysis, and an automated headless Chromium Playwright suite across responsive viewports (`1920×1080`, `1440×900`, `1280×800`, `768×1024`, `390×844`, `360×800`).
 
-- `1440 × 900` (Desktop)
-- `1280 × 800` (Laptop)
-- `768 × 1024` (Tablet)
-- `390 × 844` (Mobile)
-- `360 × 800` (Small mobile)
-
-For every rendered target and viewport, automated browser QA asserted:
+For every browser target and viewport, automated QA asserted:
 1. `scrollWidth - clientWidth <= 1` (zero horizontal overflow).
-2. Zero broken visible `<img>` elements (`complete && naturalWidth > 0`).
-3. Zero `console.error`, zero uncaught `pageerror`, zero failed HTTP `>= 400` local/static asset responses.
+2. Zero broken visible `<img>` elements (`complete && naturalWidth > 0`, checked across all lazy-loaded cards after full-page scroll).
+3. Zero `console.error`, zero uncaught `pageerror`, and zero HTTP `>= 400` asset or API errors.
 
 ---
 
-## Showcase & Volume One Static Verification (Playwright Chromium)
+## 1. Python Lint & Full `pytest` Suite (`01`–`10`)
 
-| Target | Viewports Verified | Overflow / Broken Assets / Console Errors | Verified Flows |
-| :--- | :--- | :--- | :--- |
-| Showcase (`index.html`, `404.html`) | `1440`, `1280`, `768`, `390`, `360` | `0` overflow, `0` broken images, `0` console/page/HTTP errors | Dark/light theme toggle & reload persistence, brand sort (`Atelier Pour` first), Grid/List toggle & reload persistence, category card jump filter (`3 OF 10`), `/` shortcut synchronous search focus, search clear & empty-state reset, `#/project/01-cafe-brand` detail & breadcrumbs (`hero` & preview `iframe` hidden until requested), back-to-top button, unknown hash 404 panel (`#notFoundView`), standalone `404.html` |
-| Volume One Static (`projects/01`–`10/index.html`) | `1440`, `390` | `0` overflow, `0` broken images, `0` console errors (offline-safe), `0` `opacity: 0` trapped `[data-reveal]` elements | Verified all 10 static demos load cleanly offline with visible content |
+- **Static Analysis (`ruff check backend_core tools projects`):** `All checks passed!` (`exit=0`)
+- **Enterprise Backend & Security Suite (`pytest -q`):** **`203 passed, 0 failed`** across all 10 Flask applications (`+7` new CSV RBAC & formula-injection tests added on `01, 02, 03, 04, 07, 08, 09` over the prior 196 baseline):
 
----
-
-## Premium Edition Live Flask Apps & `pytest` Verification
-
-Each application (`01`–`10`) was migrated (`flask --app app db upgrade`), seeded (`flask --app app seed`) into an isolated SQLite database, served over Werkzeug, and exercised end-to-end across all five viewports (`1440`, `1280`, `768`, `390`, `360`). All routes returned `0` console/page/HTTP errors, `0` broken images, `0` horizontal overflow, properly hidden `[hidden]` controls (`#logoutBtn` hidden while logged out), valid mobile `.nav-toggle` dimensions (`>= 34×34px`), and styled HTTP `404` responses on invalid paths.
-
-| # | Project | `pytest` Result | Playwright Live Checks |
-| :--- | :--- | :--- | :--- |
-| 01 | `01-cafe-brand` | **10 passed** | 5 viewports (`0` overflow), gallery lightbox open/next/Escape close, branded `404` |
-| 02 | `02-digital-menu` | **22 passed** | 5 viewports (`0` overflow), live menu search filter & empty clear CTA, quick-add cart increment, branded `404` |
-| 03 | `03-reservations` | **18 passed** | 5 viewports (`0` overflow), quick date chip selection & floor-plan render, branded `404` |
-| 04 | `04-loyalty` | **19 passed** | 5 viewports (`0` overflow), high-contrast `#heroAuthBtn`, customer sign-in/sign-out session flow & `[hidden]` guard, branded `404` |
-| 05 | `05-pos` | **18 passed** | 5 viewports (`0` overflow), tile click + promo chip (`#estDiscountRow` visibility toggle), branded `404` |
-| 06 | `06-inventory` | **14 passed** | 5 viewports (`0` overflow), par-level meter rendering, search empty state reset button, branded `404` |
-| 07 | `07-subscription` | **5 passed** | 5 viewports (`0` overflow), cadence plan selection & live quote recalculation, branded `404` |
-| 08 | `08-events` | **4 passed** | 5 viewports (`0` overflow), workshop search filter & reset, branded `404` |
-| 09 | `09-catering` | **4 passed** | 5 viewports (`0` overflow), quote code tracker (`GT-2026-1004`) 5-step stage rail, branded `404` |
-| 10 | `10-analytics` | **4 passed** | 5 viewports (`0` overflow), keyboard focus updates on SVG revenue points & hourly bars, mobile drawer toggle at `390px`, branded `404` |
-
-**Combined Backend Suite Total:** `118 passed`, `0 failed` across all 10 applications.
+| # | Application | `pytest` Result | Highlights Covered |
+| :---: | :--- | :---: | :--- |
+| 01 | `01-cafe-brand` | **18 passed** | Storefront CMS, inquiry intake, `/api/admin/inquiries/export.csv` RBAC + formula safety |
+| 02 | `02-digital-menu` | **31 passed** | Menu modifiers, server totals, PII redaction, KDS, `/api/admin/orders/export.csv` |
+| 03 | `03-reservations` | **27 passed** | Table zoning, conflict locks, `/api/admin/reservations/export.csv` |
+| 04 | `04-loyalty` | **28 passed** | Atomic vouchers, points ledger, `/api/loyalty/export.csv` & admin CSV export |
+| 05 | `05-pos` | **26 passed** | Promo chips, half-up cent tax, formula-safe CSV closing |
+| 06 | `06-inventory` | **22 passed** | Negative-stock guards, purchase receiving, CSV ledger |
+| 07 | `07-subscription` | **13 passed** | Ownership-checked subscriptions, `/api/admin/subscriptions/export.csv` |
+| 08 | `08-events` | **13 passed** | `BEGIN IMMEDIATE` capacity locks, `/api/admin/registrations/export.csv` |
+| 09 | `09-catering` | **13 passed** | Quote builder, 5-stage tracker, `/api/admin/quotes/export.csv` |
+| 10 | `10-analytics` | **12 passed** | SQL KPIs, date range queries, formula-safe CSV export |
 
 ---
 
-## Reproducing Locally
+## 2. Playwright Chromium Verification Results
 
-```bash
-# 1. Serve showcase statically from repo root
-python -m http.server 8000
+### Root Showcase (`index.html`, `404.html`) — 6 Viewports
+- **Viewports Verified:** `1920×1080`, `1440×900`, `1280×800`, `768×1024`, `390×844`, `360×800` — **`0` horizontal overflow** on every viewport.
+- **Verified Flows:**
+  - All **60 project cards** (`20 Completed` across Vol 1 & Vol 6 + `40 Planned` across Vol 2–5) render cleanly with `0` broken images after scroll.
+  - Status filters (`All=60`, `Completed=20`, `Planned=40`), Category filter (`Gaming & Cute Animation Studio=10`), Clear Filters, `/` keyboard search shortcut & live filter, Sort selector, and Grid/List toggle.
+  - Dark/light theme toggle & reload persistence via `localStorage`.
+  - Contact section wired to `js/site-config.js` (`P. Prasad` branding, `https://github.com/Prasadboy-ux`, Copy Email interaction).
+  - Detail routes (`#/project/01-cafe-brand`, `#/project/11-sprint-board` planned indicator, `#/project/51-pixel-pet-world`), unknown hash `#/project/99-invalid-slot` (`#notFoundView`), and standalone `404.html`.
 
-# 2. Optional: initialize & run any Flask app (ports 5101-5110)
-cd projects/01-cafe-brand
-python -m flask --app app db upgrade
-python -m flask --app app seed
-python app.py
+### Volume 6 Gaming & Cute Animation Studio (`51`–`60`)
+All 10 games were verified in Chromium at `1440×900`, `390×844`, and `360×800` with **`0` horizontal overflow**, `0` console/page/HTTP errors, Start/Pause/Resume & Mute (`aria-pressed`) toggles, interactive controls, and real desktop + mobile screenshots captured under `assets/screenshots/games/`:
+- `51-pixel-pet-world` · `52-kawaii-match-puzzle` · `53-little-adventure-run` · `54-tiny-aquarium` · `55-kawaii-character-studio` · `56-mini-farm-life` · `57-memory-magic` · `58-bubble-pop-galaxy` · `59-dream-room-designer` · `60-rhythm-star`.
 
-# 3. Run backend tests inside any project directory
-python -m pytest -q
-```
+### Live Flask Applications (`01`–`10` at `/` & `/demo/index.html`)
+All 10 Flask apps booted against isolated SQLite instances seeded via `ensure_users()` + `seed_domain()` and were verified in Chromium across `1440×900` (`/`), `390×844` (`/`), and `1440×900` (`/demo/index.html`):
+- **`0` horizontal overflow**, `0` console/CSP/page/HTTP errors, `0` broken images, and verified P. Prasad attribution in live rendered DOM.
+
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

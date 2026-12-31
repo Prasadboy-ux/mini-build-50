@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db

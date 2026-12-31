@@ -1,7 +1,7 @@
 """Idempotent demo room, guest list and reservation seed for The Marble Room."""
 from datetime import date, timedelta
 
-from .domain_models import Customer, DiningTable, Reservation, DEFAULT_DURATION
+from .domain_models import DEFAULT_DURATION, Customer, DiningTable, Reservation
 
 
 def _add(obj):

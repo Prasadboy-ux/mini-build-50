@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -178,3 +177,25 @@ def test_anonymous_quote_tracker_omits_client_pii(sec_app, sec_client):
     assert staff.status_code == 200
     assert staff.get_json()["quote"]["customer"] is not None
     assert staff.get_json()["quote"]["customer"]["email"]
+
+
+def test_quotes_csv_export_rbac_and_formula_safety(sec_app, sec_client):
+    from app.domain_models import Quote
+    from app.domain_seed import seed_domain
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        seed_domain()
+        q = Quote.query.first()
+        q.customer.company = "=SUM(A1:A5)"
+        db.session.commit()
+
+    assert sec_client.get("/api/admin/quotes/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    assert sec_client.get("/api/admin/quotes/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    res = sec_client.get("/api/admin/quotes/export.csv")
+    assert res.status_code == 200
+    assert "'=SUM(A1:A5)" in res.data.decode("utf-8")

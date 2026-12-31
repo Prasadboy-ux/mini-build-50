@@ -1,11 +1,17 @@
 """Backend test suite for Verde Kitchen & Coffee (Premium Edition)."""
 import pytest
-
 from app import create_app
 from app.config import TestConfig
 from app.extensions import db
 from app.models import (
-    Category, ModifierGroup, ModifierOption, Order, OrderItem, OrderItemModifier, Product, User,
+    Category,
+    ModifierGroup,
+    ModifierOption,
+    Order,
+    OrderItem,
+    OrderItemModifier,
+    Product,
+    User,
 )
 from app.security import _BUCKETS
 from app.seed import ensure_users

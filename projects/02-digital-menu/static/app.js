@@ -671,11 +671,12 @@
 
   function renderOrdersBoard() {
     const pane = $('#workspacePane');
+    const exportBar = '<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><a class="btn-outline" href="/api/admin/orders/export.csv">Export Orders CSV ↗</a></div>';
     if (!state.orders.length) {
-      pane.innerHTML = '<p class="empty-note">No orders yet. New checkout orders appear here immediately.</p>';
+      pane.innerHTML = exportBar + '<p class="empty-note">No orders yet. New checkout orders appear here immediately.</p>';
       return;
     }
-    pane.innerHTML = `<div class="orders-board">${STATUSES.map((status) => {
+    pane.innerHTML = `${exportBar}<div class="orders-board">${STATUSES.map((status) => {
       const items = state.orders.filter((o) => o.status === status);
       return `<section class="order-column" aria-label="${STATUS_LABELS[status]} orders">
         <div class="column-head">${STATUS_LABELS[status]}<span>${items.length}</span></div>

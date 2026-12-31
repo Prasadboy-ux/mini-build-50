@@ -20,7 +20,7 @@ from .domain_models import (
 )
 from .extensions import db
 from .models import User
-from .security import api_error, json_body, validate
+from .security import api_error, csv_response, json_body, validate
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -63,6 +63,23 @@ def loyalty_me():
         "ledger": [e.to_dict() for e in ledger],
         "vouchers": [v.to_dict() for v in vouchers],
     }
+
+
+@api_bp.get("/loyalty/export.csv")
+@login_required
+def export_my_ledger_csv():
+    user = current_user()
+    account = ensure_account(user)
+    ledger = PointsEntry.query.filter_by(account_id=account.id).order_by(PointsEntry.id.desc()).all()
+    rows = [
+        [e.created_at.isoformat() + "Z", account.member_code, e.kind, e.delta, e.balance_after, e.reason]
+        for e in ledger
+    ]
+    return csv_response(
+        ["Created UTC", "Member Code", "Type", "Delta", "Balance After", "Reason"],
+        rows,
+        f"kin-kettle-ledger-{account.member_code}.csv",
+    )
 
 
 @api_bp.post("/loyalty/earn")
@@ -145,6 +162,29 @@ def admin_members():
         })
     items.sort(key=lambda m: (-m["account"]["points_balance"], m["user"]["id"]))
     return {"members": items}
+
+
+@api_bp.get("/admin/members/export.csv")
+@roles_required("admin", "staff")
+def export_members_csv():
+    users = User.query.order_by(User.id).all()
+    accounts = {a.user_id: a for a in LoyaltyAccount.query.all()}
+    rows = []
+    for user in users:
+        account = accounts.get(user.id) or ensure_account(user)
+        rows.append([
+            account.member_code,
+            user.name,
+            user.email,
+            tier_for_points(account.points_balance),
+            account.points_balance,
+            account.stamps,
+        ])
+    return csv_response(
+        ["Member Code", "Name", "Email", "Tier", "Points", "Stamps"],
+        rows,
+        "kin-kettle-members.csv",
+    )
 
 
 @api_bp.get("/admin/vouchers")

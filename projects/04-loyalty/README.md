@@ -1,4 +1,4 @@
-# 04 — Kin & Kettle · Café Loyalty Program
+﻿# 04 — Kin & Kettle · Café Loyalty Program
 
 A tactile digital loyalty card for a **fictional** neighbourhood café. Members simulate purchases to earn points and coffee stamps, climb tiers, redeem rewards and track all activity.
 
@@ -89,3 +89,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

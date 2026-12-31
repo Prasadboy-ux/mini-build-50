@@ -1,4 +1,4 @@
-# Frontend Engineering Audit — MiniBuild 50
+﻿# Frontend Engineering Audit — MiniBuild 50
 
 ## Technology & Architecture Compliance
 
@@ -25,3 +25,6 @@ Verified via headless Playwright Chromium across all **6 required viewports** (`
 - **Broken Assets:** `0` broken visible images (`naturalWidth > 0`) on Showcase, all 10 live Flask apps, and all 10 `/demo/index.html` routes.
 - **Runtime Errors:** `0` `pageerror` exceptions, `0` CSP violations, `0` unintended HTTP `>= 400` responses.
 - **Remaining Limitation:** Better Design MCP reviews remain unavailable in this environment due to upstream free-tier monthly quota exhaustion (`300` calls exhausted until December 31); all UI results are documented directly from Playwright Chromium checks and screenshot reviews rather than claimed as Better Design-reviewed.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

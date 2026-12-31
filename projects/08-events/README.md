@@ -1,4 +1,4 @@
-# 08 — Atelier Pour · Events & Workshops
+﻿# 08 — Atelier Pour · Events & Workshops
 
 A workshop booking calendar for a **fictional** coffee education studio. Guests filter sessions, inspect details and reserve multiple seats with capacity-aware validation and cancellation.
 
@@ -93,3 +93,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

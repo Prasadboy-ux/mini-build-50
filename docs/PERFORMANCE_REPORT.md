@@ -32,3 +32,7 @@
 2. **Cache Differentiation (`backend_core/__init__.py` & `config.py`):** Applied `SEND_FILE_MAX_AGE_DEFAULT = 3600` (`static`), `max_age=3600` (`/media`), and strict `Cache-Control: no-store` on `/api/*` endpoints so dynamic auth/business data is never cached unintentionally.
 3. **Database Query Indexing (`01`, `03`, `04`, `05`, `06`, `07`, `09`):** Added SQL indexes on high-cardinality foreign keys and status/date lookup columns via reversible Alembic migrations.
 4. **Deferred Script Execution & Lazy Media:** Production Flask templates load `/static/app.js` with `defer`, preventing parser blocking before first paint (`FCP` under `400 ms` on all 10 Flask apps).
+
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

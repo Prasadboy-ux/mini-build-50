@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Memory Magic — 3D pastel card-flip memory puzzle with escalating grids, SVG kawaii artwork, streak combos, Magic Peek power-up, and high score persistence. Created & Developed by P. Prasad.">
+  <title>Memory Magic — MiniBuild_50 Volume 6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <a class="back-pill" href="../../index.html#/project/57-memory-magic">← Showcase</a>
+      <div class="brand-lockup">
+        <span class="project-num">#57</span>
+        <div>
+          <h1>Memory Magic</h1>
+          <p class="subtitle">3D Pastel Spellbook Match · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnPeek">🔮 Peek (<span id="peekCount">2</span>) <kbd>P</kbd></button>
+      <button type="button" class="pill-btn" id="btnStartPause">Start</button>
+      <button type="button" class="pill-btn" id="btnRestart">Restart</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main class="magic-shell">
+    <section class="hud-strip" aria-label="Memory game telemetry">
+      <div class="hud-card"><span class="hud-label">Stage</span><strong class="hud-val" id="hudLevel">1 / 4</strong></div>
+      <div class="hud-card"><span class="hud-label">Time Left</span><strong class="hud-val" id="hudTimer">55s</strong></div>
+      <div class="hud-card"><span class="hud-label">Moves</span><strong class="hud-val" id="hudMoves">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Combo</span><strong class="hud-val combo-val" id="hudCombo">×1</strong></div>
+      <div class="hud-card"><span class="hud-label">Score / Best</span><strong class="hud-val" id="hudScore">0 / 0</strong></div>
+    </section>
+
+    <section class="board-wrap" aria-label="Memory card board">
+      <div class="card-grid" id="cardGrid" role="grid" aria-label="Memory cards"></div>
+
+      <div class="overlay-card" id="startOverlay">
+        <div class="overlay-badge">Volume 6 · Game #57</div>
+        <h2>Memory Magic</h2>
+        <p>Flip pastel spellbook cards with smooth 3D transitions! Match adorable kawaii charms across 4 escalating stages before the hourglass runs out.</p>
+        <ul class="instruction-list">
+          <li><strong>Progression (4 Stages):</strong> Stage 1 (6 pairs) → Stage 2 (8 pairs) → Stage 3 (10 pairs) → Stage 4 (12 pairs) to Win!</li>
+          <li><strong>Magic Peek (<kbd>P</kbd>):</strong> Reveals all face-down cards briefly (2 charges per run). Back-to-back matches build Combo multipliers!</li>
+          <li><strong>Controls:</strong> Tap/click cards or navigate with <kbd>Arrow</kbd> keys + <kbd>Enter</kbd>/<kbd>Space</kbd> flip.</li>
+        </ul>
+        <button type="button" class="cta-btn" id="btnOverlayStart">Begin Enchantment</button>
+      </div>
+
+      <div class="overlay-card" id="pauseOverlay" hidden>
+        <div class="overlay-badge">Paused</div>
+        <h2>Hourglass Paused</h2>
+        <p>Catch your breath before flipping the next pair!</p>
+        <div class="overlay-actions">
+          <button type="button" class="cta-btn" id="btnResume">Resume Match</button>
+          <button type="button" class="pill-btn" id="btnPauseRestart">Restart Game</button>
+        </div>
+      </div>
+
+      <div class="overlay-card" id="endOverlay" hidden>
+        <div class="overlay-badge" id="endBadge">Stage Complete</div>
+        <h2 id="endTitle">Grand Memory Mage!</h2>
+        <p id="endBody">You cleared all 4 enchanted stages!</p>
+        <div class="end-stats" id="endStats"></div>
+        <div class="overlay-actions">
+          <button type="button" class="cta-btn" id="btnEndRestart">Play Again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>MiniBuild_50 · Volume 6 · Memory Magic</span>
+    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

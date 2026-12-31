@@ -3,8 +3,8 @@
 Run from the repository root:  py -3 tools/setup_core.py
 Existing application-specific files are never overwritten.
 """
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / "backend_core"
@@ -57,7 +57,7 @@ def main():
                          'if __name__ == "__main__":\n'
                          '    debug_enabled = os.environ.get("FLASK_DEBUG", "0") == "1"\n'
                          '    host = os.environ.get("HOST", "127.0.0.1")\n'
-                         f'    app.run(host=host, port=int(os.environ.get("PORT", {port})), debug=debug_enabled)\n')
+                         '    app.run(host=host, port=int(os.environ.get("PORT", "{port}")), debug=debug_enabled)\n')
         write_if_missing(proj / "wsgi.py",
                          f'"""{name} — Production WSGI entry point."""\n'
                          "from app import create_app\n"

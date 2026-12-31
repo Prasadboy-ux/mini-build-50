@@ -1,4 +1,4 @@
-# 03 — The Marble Room · Table Reservations
+﻿# 03 — The Marble Room · Table Reservations
 
 A refined table-booking desk for a **fictional** café dining room. Guests choose a date, time, party size and table on an interactive floor plan, then receive a confirmation ticket they can cancel.
 
@@ -93,3 +93,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

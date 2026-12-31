@@ -10,7 +10,14 @@ from sqlalchemy import text
 from .auth import roles_required
 from .domain_models import Event, Registration
 from .extensions import db
-from .security import ValidationError, api_error, json_body, rate_limit, validate
+from .security import (
+    ValidationError,
+    api_error,
+    csv_response,
+    json_body,
+    rate_limit,
+    validate,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -229,6 +236,32 @@ def admin_registrations():
         query = query.filter(Registration.event_id == eid)
     items = query.order_by(Registration.created_at.desc(), Registration.id.desc()).all()
     return {"registrations": [r.to_dict(include_event=True) for r in items]}
+
+
+@api_bp.get("/admin/registrations/export.csv")
+@roles_required("admin", "staff")
+def export_registrations_csv():
+    items = Registration.query.order_by(Registration.created_at.desc(), Registration.id.desc()).all()
+    rows = [
+        [
+            r.code,
+            r.event.code if r.event else "",
+            r.event.title if r.event else "",
+            r.event.event_date if r.event else "",
+            r.name,
+            r.email,
+            r.seats,
+            r.status,
+            "yes" if r.attended else "no",
+            r.dietary_notes,
+        ]
+        for r in items
+    ]
+    return csv_response(
+        ["Ticket Code", "Workshop Code", "Workshop", "Date", "Participant", "Email", "Seats", "Status", "Attended", "Dietary Notes"],
+        rows,
+        "atelier-pour-roster.csv",
+    )
 
 
 @api_bp.patch("/admin/registrations/<int:registration_id>/attendance")

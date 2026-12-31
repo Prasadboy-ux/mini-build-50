@@ -7,7 +7,14 @@ from flask_wtf.csrf import generate_csrf
 
 from .extensions import db
 from .models import User, utcnow
-from .security import api_error, json_body, log_security_event, mask_email, rate_limit, validate
+from .security import (
+    api_error,
+    json_body,
+    log_security_event,
+    mask_email,
+    rate_limit,
+    validate,
+)
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 

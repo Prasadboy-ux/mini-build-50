@@ -47,7 +47,7 @@ class Ingredient(db.Model):
     movements = db.relationship("StockMovement", back_populates="ingredient")
 
     def valuation_cents(self):
-        return int(round(self.current_qty * self.unit_cost_cents))
+        return round(self.current_qty * self.unit_cost_cents)
 
     def status_info(self):
         """Derive alert state strictly from on-hand quantity vs par level."""
@@ -160,5 +160,5 @@ class PurchaseItem(db.Model):
             "unit": self.ingredient.unit if self.ingredient else None,
             "quantity": round(float(self.quantity), 3),
             "unit_cost_cents": self.unit_cost_cents,
-            "line_cents": int(round(self.quantity * self.unit_cost_cents)),
+            "line_cents": round(self.quantity * self.unit_cost_cents),
         }

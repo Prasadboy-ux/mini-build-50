@@ -173,9 +173,12 @@
           return `<div class="stage-step ${cls}">${esc(s.replace('_', ' '))}</div>`;
         }).join('')}</div>`;
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
         <strong class="mono">${esc(q.code)}</strong>
-        <span class="stage-pill is-${esc(q.stage)}">${esc(q.stage.replace('_', ' '))}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn--sm" type="button" data-print-quote>Print / PDF Quote</button>
+          <span class="stage-pill is-${esc(q.stage)}">${esc(q.stage.replace('_', ' '))}</span>
+        </div>
       </div>
       ${railHtml}
       <p style="margin:0 0 8px"><strong>${esc(q.package?.name || '')}</strong> · ${q.guests} guests on ${esc(q.event_date)} · <strong>${cents(q.total_cents)}</strong></p>
@@ -195,7 +198,8 @@
       if (state.deskTab === 'quotes') {
         const data = await api('/api/admin/quotes');
         state.quotes = data.items || [];
-        pane.innerHTML = `<div class="table-wrap"><table>
+        pane.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><a class="btn btn--olive btn--sm" href="/api/admin/quotes/export.csv">Export Quotes CSV ↗</a></div>
+        <div class="table-wrap"><table>
           <thead><tr><th>Code</th><th>Client</th><th>Event</th><th>Total</th><th>Stage</th><th>Workflow</th></tr></thead>
           <tbody>${state.quotes.map((q) => `
             <tr>
@@ -322,6 +326,10 @@
     } catch (err) {
       setStatus($('#trackStatus'), err.message, 'error');
     }
+  });
+
+  $('#trackResult').addEventListener('click', (e) => {
+    if (e.target.closest('[data-print-quote]')) window.print();
   });
 
   $('#deskTabs').addEventListener('click', (e) => {

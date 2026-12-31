@@ -1,8 +1,8 @@
 """Backend test suite for Mill & Stock (Premium Edition)."""
 import csv
 import io
-import pytest
 
+import pytest
 from app import create_app
 from app.config import TestConfig
 from app.domain_seed import seed_domain

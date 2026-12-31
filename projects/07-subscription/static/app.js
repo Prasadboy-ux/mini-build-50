@@ -239,7 +239,8 @@
       } else if (state.opsTab === 'invoices') {
         const data = await api('/api/admin/invoices');
         state.adminInvoices = data.items || [];
-        pane.innerHTML = `<div class="table-wrap"><table>
+        pane.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><a class="btn btn--gold btn--sm" href="/api/admin/invoices/export.csv">Export Invoices CSV ↗</a></div>
+        <div class="table-wrap"><table>
           <thead><tr><th>Invoice</th><th>Subscription</th><th>Member</th><th>Period</th><th>Amount</th><th>Status</th></tr></thead>
           <tbody>${state.adminInvoices.map((i) => `
             <tr>

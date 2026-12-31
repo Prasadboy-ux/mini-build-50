@@ -1,6 +1,5 @@
 """Enterprise security, configuration, header and integrity tests."""
 import pytest
-
 from app import create_app
 from app.config import Config, ProductionConfig, TestConfig, validate_production_config
 from app.extensions import db
@@ -156,6 +155,7 @@ def test_csv_safe_neutralizes_spreadsheet_formulas():
 
 def test_anonymous_availability_redacts_guest_pii(sec_app, sec_client):
     from datetime import date
+
     from app.domain_seed import seed_domain
     from app.seed import ensure_users
 
@@ -182,3 +182,34 @@ def test_anonymous_availability_redacts_guest_pii(sec_app, sec_client):
     staff_first = staff.get_json()["bookings"][0]
     assert staff_first["customer_name"] != "Reserved guest"
     assert staff_first["customer_email"] is not None
+
+
+def test_reservations_csv_export_rbac_and_formula_safety(sec_app, sec_client):
+    from datetime import date
+
+    from app.domain_models import Customer, DiningTable, Reservation
+    from app.seed import ensure_users
+
+    with sec_app.app_context():
+        ensure_users()
+        tbl = DiningTable(number=9, seats=4, zone="Window", is_active=True)
+        cust = Customer(name="@SUM(1,1)", email="csv@example.com")
+        db.session.add_all([tbl, cust])
+        db.session.flush()
+        db.session.add(Reservation(
+            code="MBR-9001", customer_id=cust.id, table_id=tbl.id,
+            reservation_date=date.today().isoformat(), start_time="19:00",
+            party_size=2, status="confirmed", notes="-1+1",
+        ))
+        db.session.commit()
+
+    assert sec_client.get("/api/admin/reservations/export.csv").status_code == 401
+    sec_client.post("/api/auth/login", json={"email": "customer@minibuild.local", "password": "CustomerPass123!"})
+    assert sec_client.get("/api/admin/reservations/export.csv").status_code == 403
+    sec_client.post("/api/auth/logout")
+    sec_client.post("/api/auth/login", json={"email": "staff@minibuild.local", "password": "StaffPass123!"})
+    res = sec_client.get("/api/admin/reservations/export.csv")
+    assert res.status_code == 200
+    body = res.data.decode("utf-8")
+    assert "'@SUM(1,1)" in body
+    assert "'-1+1" in body

@@ -1,4 +1,4 @@
-# 06 — Mill & Stock · Inventory Management
+﻿# 06 — Mill & Stock · Inventory Management
 
 A back-of-house stock ledger for a **fictional** café. Tracks 24 ingredients against par levels, surfaces reorder alerts, records stock movements, lists approved suppliers and exports the ledger as CSV.
 
@@ -94,3 +94,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mini Farm Life — Cozy farming simulation with 4x4 soil grid, crop stages, villager harvest orders, barn upgrades, and persistent progression. Created & Developed by P. Prasad.">
+  <title>Mini Farm Life — MiniBuild_50 Volume 6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <a class="back-pill" href="../../index.html#/project/56-mini-farm-life">← Showcase</a>
+      <div class="brand-lockup">
+        <span class="project-num">#56</span>
+        <div>
+          <h1>Mini Farm Life</h1>
+          <p class="subtitle">Pastel Valley Farming Sim · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnStartPause">Start</button>
+      <button type="button" class="pill-btn" id="btnRestart">Restart</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main class="farm-shell">
+    <section class="hud-strip" aria-label="Farm status">
+      <div class="hud-card"><span class="hud-label">Farm Rank</span><strong class="hud-val" id="hudLevel">Lv 1 / 5</strong></div>
+      <div class="hud-card"><span class="hud-label">Coins</span><strong class="hud-val coin-val" id="hudCoins">80 🪙</strong></div>
+      <div class="hud-card"><span class="hud-label">Score</span><strong class="hud-val" id="hudScore">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Missed Orders</span><strong class="hud-val" id="hudMissed">0 / 3</strong></div>
+    </section>
+
+    <div class="farm-grid-layout">
+      <section class="meadow-card" aria-label="Farm field">
+        <div class="toolbar-row">
+          <div class="tool-group" role="group" aria-label="Farm tools">
+            <button type="button" class="tool-btn is-active" data-tool="plant">🌱 Plant <kbd>1</kbd></button>
+            <button type="button" class="tool-btn" data-tool="water">💧 Water <kbd>2</kbd></button>
+            <button type="button" class="tool-btn" data-tool="harvest">🧺 Harvest <kbd>3</kbd></button>
+            <button type="button" class="tool-btn" data-tool="fert">✨ Boost (<span id="fertCount">3</span>) <kbd>4</kbd></button>
+          </div>
+        </div>
+
+        <div class="seed-bar" id="seedBar" role="group" aria-label="Crop seeds"></div>
+
+        <div class="plot-stage" id="plotStage">
+          <div class="plot-grid" id="plotGrid" role="grid" aria-label="4 by 4 farm plots"></div>
+
+          <div class="overlay-card" id="startOverlay">
+            <div class="overlay-badge">Volume 6 · Game #56</div>
+            <h2>Welcome to Mini Farm Life</h2>
+            <p>Plant pastel crops, water sprouts so they blossom twice as fast, fulfill villager basket orders, and upgrade your cozy valley farm!</p>
+            <ul class="instruction-list">
+              <li><strong>Win Goal:</strong> Reach <strong>Farm Rank Lv 5</strong> (900 Score) by harvesting crops and delivering villager orders.</li>
+              <li><strong>Game Over:</strong> Let 3 Villager Orders expire unfulfilled and the harvest season ends!</li>
+              <li><strong>Controls:</strong> Click/tap plots (smart click harvests ripe crops even with Plant selected!), or use <kbd>Arrow</kbd> keys + <kbd>Enter</kbd>, <kbd>1–4</kbd> tools, <kbd>Space</kbd> Pause.</li>
+            </ul>
+            <button type="button" class="cta-btn" id="btnOverlayStart">Start Farming</button>
+          </div>
+
+          <div class="overlay-card" id="pauseOverlay" hidden>
+            <div class="overlay-badge">Paused</div>
+            <h2>Tea Break at the Barn</h2>
+            <p>Crops wait patiently while you rest.</p>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnResume">Resume Farm</button>
+              <button type="button" class="pill-btn" id="btnPauseRestart">New Season</button>
+            </div>
+          </div>
+
+          <div class="overlay-card" id="endOverlay" hidden>
+            <div class="overlay-badge" id="endBadge">Season Summary</div>
+            <h2 id="endTitle">Golden Harvest Master!</h2>
+            <p id="endBody">Your pastel valley farm flourished!</p>
+            <div class="end-stats" id="endStats"></div>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnEndRestart">Play New Season</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panels" aria-label="Market orders and barn shop">
+        <section class="panel-card">
+          <h2 class="panel-title">Villager Order Board</h2>
+          <div id="orderCard" class="order-box"></div>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title">Barn Basket</h2>
+          <div id="basketGrid" class="basket-grid"></div>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title">Farm Upgrades</h2>
+          <div id="upgradeList" class="upgrade-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>MiniBuild_50 · Volume 6 · Mini Farm Life</span>
+    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

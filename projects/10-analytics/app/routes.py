@@ -9,7 +9,14 @@ from flask import Blueprint, Response, request
 from .auth import roles_required
 from .domain_models import InventorySnapshot, Product, Sale, SaleLine
 from .extensions import db
-from .security import ValidationError, api_error, csv_safe, json_body, rate_limit, validate
+from .security import (
+    ValidationError,
+    api_error,
+    csv_safe,
+    json_body,
+    rate_limit,
+    validate,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -83,7 +90,7 @@ def _totals(start, end):
     return {
         "revenue_cents": revenue,
         "orders": orders,
-        "average_order_cents": int(round(revenue / orders)) if orders else 0,
+        "average_order_cents": round(revenue / orders) if orders else 0,
         "items_sold": int(items_sold),
         "discount_cents": int(row.discount_cents),
         "tax_cents": int(row.tax_cents),

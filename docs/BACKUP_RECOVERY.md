@@ -1,4 +1,4 @@
-# Backup & Recovery Guide — MiniBuild 50
+﻿# Backup & Recovery Guide — MiniBuild 50
 
 ## 1. Persistent Data Scope
 
@@ -62,3 +62,6 @@ cd projects/<slug>
 # Take a backup first, then downgrade one revision
 python -m flask --app wsgi db downgrade -1
 ```
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

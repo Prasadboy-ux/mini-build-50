@@ -101,3 +101,33 @@ python -m http.server 8000
 ```
 
 Opening the project's `index.html` directly also works because all image paths are relative to `../../assets/images/`.
+
+---
+
+## Volumes 2–5 Planned Roadmap (`11`–`50`)
+
+Entries `11`–`50` in `js/projects-data.js` map out future builds across **Operations & Productivity** (`11`–`20`), **FinTech & Data Engineering** (`21`–`30`), **Developer Tools & Automation** (`31`–`40`), and **AI Utilities & Enterprise SaaS** (`41`–`50`). All 40 carry explicit `status: "planned"` flags in the showcase so they are never misrepresented as completed applications.
+
+---
+
+## Volume 6 — Gaming & Cute Animation Studio (`51`–`60`, Completed)
+
+Ten standalone HTML5 + CSS3 + Vanilla ES6+ JavaScript pastel/kawaii games under `projects/`:
+
+| # | Slug | Title | Core Mechanics & Persistence |
+| :---: | :--- | :--- | :--- |
+| 51 | `51-pixel-pet-world` | **Pixel Pet World** | Canvas pixel sprite companion, care bars, mini-game, evolution & `localStorage` |
+| 52 | `52-kawaii-match-puzzle` | **Kawaii Match Puzzle** | 8×8 match-3 cascades, striped/bomb power gems, levels & high-score persistence |
+| 53 | `53-little-adventure-run` | **Little Adventure Run** | Canvas 2D endless runner, double-jump, slide dodge, magnets/shields & coins |
+| 54 | `54-tiny-aquarium` | **Tiny Aquarium** | Canvas AI steering fish, Feed/Clean/Bubbles/Pet tools, Pearl shop & lighting |
+| 55 | `55-kawaii-character-studio` | **Kawaii Character Studio** | 6-layer SVG chibi creator, timed Style Challenge, Lookbook & PNG card export |
+| 56 | `56-mini-farm-life` | **Mini Farm Life** | 4×4 farming sim, 5 crops, watering/boost tools, villager orders & Barn Shop |
+| 57 | `57-memory-magic` | **Memory Magic** | 3D CSS card flips across 4 grid stages (`4×3` to `6×4`), combos & Magic Peek |
+| 58 | `58-bubble-pop-galaxy` | **Bubble Pop Galaxy** | Canvas 2D hex-grid shooter, wall ricochets, BFS 3+ clear & gravity cascades |
+| 59 | `59-dream-room-designer` | **Dream Room Designer** | Draggable furniture studio, Day/Sunset/Fairy lights, Client Challenge & save slots |
+| 60 | `60-rhythm-star` | **Rhythm Star** | 4-lane (`D/F/J/K`) concert rhythm game synced to synthesized Web Audio tracks |
+
+---
+
+**Created & Developed by P. Prasad**  
+*"Designed, Built & Developed with passion by P. Prasad."*

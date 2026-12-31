@@ -2,7 +2,7 @@
 import secrets
 from datetime import date
 
-from .domain_models import AddOn, Package, Quote, STAGE_TRANSITIONS
+from .domain_models import STAGE_TRANSITIONS, AddOn, Package, Quote
 from .security import ValidationError, validate
 
 QUOTE_REQUEST_SCHEMA = {

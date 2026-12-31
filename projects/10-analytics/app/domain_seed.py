@@ -85,7 +85,7 @@ def seed_domain():
                 subtotal = sum(line[2] for line in lines)
                 discount = rng.choice([0, 0, 0, 25, 50, 100])
                 discount = min(discount, subtotal - 1)
-                tax = int(round((subtotal - discount) * 0.08))
+                tax = round((subtotal - discount) * 0.08)
                 total = subtotal - discount + tax
                 hour = rng.choices(hours, weights=weights, k=1)[0]
                 sale = Sale(

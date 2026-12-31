@@ -1,4 +1,4 @@
-# Deployment Guide — MiniBuild 50
+﻿# Deployment Guide — MiniBuild 50
 
 Each application (`01-cafe-brand` through `10-analytics`) is self-contained inside `projects/<slug>/` with its own `wsgi.py`, `requirements.txt`, `.env.example`, and `migrations/` directory.
 
@@ -64,3 +64,6 @@ Place Nginx, Caddy, or Traefik in front of WSGI to handle TLS termination and fo
 - Terminate HTTPS at port `443` and set `SESSION_COOKIE_SECURE=1` (enables HSTS automatically).
 - Optionally serve `projects/<slug>/static/` and `assets/images/` directly from the reverse proxy while routing `/` and `/api/*` to WSGI.
 - Monitor `/health` (liveness) and `/health/ready` (Executes SQL `SELECT 1`; returns HTTP `503` if database connectivity fails).
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

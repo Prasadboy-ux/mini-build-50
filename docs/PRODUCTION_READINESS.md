@@ -1,4 +1,4 @@
-# Production Readiness Assessment — MiniBuild 50
+﻿# Production Readiness Assessment — MiniBuild 50
 
 ## Executive Summary
 
@@ -28,3 +28,6 @@
 1. **WSGI Server Runtime (Uninstalled Locally):** Neither `gunicorn` (Linux) nor `waitress` (Windows) is installed in this local environment or pinned in minimal `requirements.txt`. Add `gunicorn>=22,<24` (Linux/containers) or `waitress>=3,<4` (Windows) before launching in production.
 2. **Horizontal Scaling:** Default SQLite (`sqlite:///instance/<slug>.db`) and in-memory `_BUCKETS` rate limiting work reliably for a single process/worker (`gunicorn -w 1 --threads 4`). Multi-process deployments should supply a PostgreSQL `DATABASE_URL` and reverse-proxy / Redis rate limiting.
 3. **Simulated Integrations:** Payment processing, invoices, e-mail notifications, and marketing telemetry remain intentional domain simulations and must not be connected to real payment keys without adding live payment gateway adapters.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

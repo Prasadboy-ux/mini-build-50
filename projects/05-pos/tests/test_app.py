@@ -4,7 +4,6 @@ import io
 from datetime import datetime, time, timedelta
 
 import pytest
-
 from app import create_app
 from app.config import TestConfig
 from app.core_models import utcnow

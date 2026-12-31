@@ -21,7 +21,14 @@ from .domain_models import (
     time_minutes,
 )
 from .extensions import db
-from .security import ValidationError, api_error, json_body, rate_limit, validate
+from .security import (
+    ValidationError,
+    api_error,
+    csv_response,
+    json_body,
+    rate_limit,
+    validate,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 CODE_PREFIX = "MBR-"
@@ -286,6 +293,37 @@ def admin_reservations():
         query = query.filter_by(reservation_date=day)
     items = query.order_by(Reservation.reservation_date, Reservation.start_time, Reservation.table_id).all()
     return {"date": day, "items": [r.to_dict() for r in items]}
+
+
+@api_bp.get("/admin/reservations/export.csv")
+@roles_required("admin", "staff")
+def export_reservations_csv():
+    raw = request.args.get("date")
+    day = _parse_query_date(raw, allow_past=True) if raw else None
+    query = Reservation.query
+    if day:
+        query = query.filter_by(reservation_date=day)
+    items = query.order_by(Reservation.reservation_date, Reservation.start_time, Reservation.table_id).all()
+    rows = [
+        [
+            r.code,
+            r.reservation_date,
+            r.start_time,
+            r.party_size,
+            f"Table {r.table.number:02d}" if r.table else "",
+            r.table.zone if r.table else "",
+            r.customer.name if r.customer else "",
+            r.customer.email if r.customer else "",
+            r.status,
+            r.notes,
+        ]
+        for r in items
+    ]
+    return csv_response(
+        ["Code", "Date", "Start Time", "Party Size", "Table", "Zone", "Guest", "Email", "Status", "Notes"],
+        rows,
+        f"marble-room-reservations-{day or 'all'}.csv",
+    )
 
 
 @api_bp.patch("/admin/reservations/<int:reservation_id>")

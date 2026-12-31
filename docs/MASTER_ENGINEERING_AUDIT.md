@@ -1,8 +1,8 @@
 # Master Engineering Audit — MiniBuild 50 Volume One
 
 **Repository:** `mini-build-50` (`Prasadboy-ux/mini-build-50`, branch `main`)  
-**Scope Audited:** Root Showcase (`index.html`, `404.html`, `css/`, `js/`), `backend_core/`, `tools/setup_core.py`, ten Flask + SQLite Premium applications (`01-cafe-brand` through `10-analytics`), and ten preserved Volume One static builds (`/demo/index.html`).  
-**Roadmap Honesty:** **10 of 50 planned builds implemented.**
+**Scope Audited:** Root Showcase (`index.html`, `404.html`, `css/`, `js/`), `backend_core/`, `tools/setup_core.py`, ten Flask + SQLite applications (`01-cafe-brand` through `10-analytics`), ten preserved Volume One static builds (`/demo/index.html`), and ten Volume 6 Gaming & Cute Animation Studio HTML5 games (`51-pixel-pet-world` through `60-rhythm-star`).  
+**Roadmap Honesty:** **20 of 60 catalog entries implemented** (`01`–`10` Volume 1 + `51`–`60` Volume 6); slots `11`–`50` (Volumes 2–5) are explicitly labeled **Planned**.
 
 ---
 
@@ -25,8 +25,9 @@
 
 | Metric | Initial Audit Baseline | Final Verification | Notes |
 | :--- | :--- | :--- | :--- |
-| **Backend Tests (`pytest`)** | `118 passed`, `0 failed` (`01`–`10`) | **`196 passed`, `0 failed`** (`01`–`10`) | Added `78` enterprise security/CSRF/CSP/PII/atomicity/CSV tests across all 10 apps with `0` warnings. |
-| **Browser Viewports** | 5 viewports (`1440`..`360`) | **6 viewports** (`1920`, `1440`, `1280`, `768`, `390`, `360`) | Zero horizontal overflow, zero broken visible images, zero console/page/HTTP errors. |
+| **Backend Tests (`pytest`)** | `118 passed`, `0 failed` (`01`–`10`) | **`203 passed`, `0 failed`** (`01`–`10`) | Added `78` security/integrity tests + `7` formula-safe CSV RBAC export tests (`01,02,03,04,07,08,09`). |
+| **Lint (`ruff`)** | Initial warnings across `tools/`, `backend_core/`, `projects/` | **`All checks passed!` (`0` errors)** | Clean across `backend_core`, `tools`, and all `projects/`. |
+| **Browser Viewports** | 5 viewports (`1440`..`360`) | **6 viewports** (`1920`, `1440`, `1280`, `768`, `390`, `360`) | `0` horizontal overflow, `0` broken visible images, `0` console/page/HTTP errors across Showcase, `01`–`10` Flask (`/`, `/demo/`), and `51`–`60` Volume 6 games. |
 | **Preserved `/demo/` Builds** | Served under Flask with `/assets/images/` 404 | **All 10 `/demo/index.html` load `200 OK`** | All preserved static assets served through strict allowlist. |
 
 ---
@@ -55,3 +56,7 @@
 1. Pin and install a production WSGI server (`gunicorn` on Linux or `waitress` on Windows) and configure Nginx/Caddy TLS termination with `SESSION_COOKIE_SECURE=1` and a 32+ character `MINIBUILD_SECRET_KEY`.
 2. Switch `DATABASE_URL` to PostgreSQL and replace the single-process rate-limiter dictionary with Redis/reverse-proxy rate limiting if running multiple worker processes.
 3. Run `pip-audit` / `bandit` and Lighthouse in an online CI pipeline with external network access.
+
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

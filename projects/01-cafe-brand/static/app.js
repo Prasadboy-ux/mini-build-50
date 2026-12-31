@@ -336,7 +336,8 @@
     const isAdmin = state.user && state.user.role === 'admin';
     if (tab === 'inquiries') {
       $('#inquiryBadge').textContent = String(state.inquiries.filter((i) => i.status === 'new').length);
-      pane.innerHTML = state.inquiries.length ? state.inquiries.map((i) => `
+      const exportBar = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><a class="btn-outline" href="/api/admin/inquiries/export.csv">Export Inquiries CSV ↗</a></div>`;
+      pane.innerHTML = exportBar + (state.inquiries.length ? state.inquiries.map((i) => `
         <article class="record-row">
           <div><h4>${esc(i.name)} · ${esc(i.topic)}</h4>
             <p>${esc(i.message)}</p>
@@ -344,7 +345,7 @@
           <select class="status-select" data-inquiry-id="${i.id}" aria-label="Status for ${esc(i.name)}">
             ${['new', 'contacted', 'archived'].map((s) => `<option value="${s}" ${i.status === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
-        </article>`).join('') : '<p class="empty-note">No inquiries yet.</p>';
+        </article>`).join('') : '<p class="empty-note">No inquiries yet.</p>');
       $$('.status-select', pane).forEach((sel) => sel.addEventListener('change', async () => {
         try {
           await api(`/api/admin/inquiries/${sel.dataset.inquiryId}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });

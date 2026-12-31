@@ -2,16 +2,26 @@
 
 This report documents the frontend UI/UX transformation and verification status across the root **Showcase**, all ten **Premium Edition (Python/Flask/SQLite)** builds, and the preserved **Volume One (Static)** builds (`01-cafe-brand` through `10-analytics`).
 
-> **Scope Honesty & Better Design Notice:** The repository currently implements **10 complete projects** out of the 50-slot roadmap; all UI labels, counters, filters, and custom 404 routes reflect this exact 10-build count without fabricated entries. Better Design MCP calls were blocked by monthly quota exhaustion (`300` calls until Dec 31), so UI/UX changes are verified directly via `pytest`, headless Chromium Playwright checks, and screenshot visual inspection rather than presented as Better Design-reviewed.
+> **Scope Honesty & Better Design Notice:** The repository currently implements **20 complete projects** across **Volume 1 (`01`–`10`, Flask + SQLite)** and **Volume 6 Gaming & Cute Animation Studio (`51`–`60`, HTML5/CSS3/Vanilla JS)**, while slots **`11`–`50` (Volumes 2–5)** are explicitly flagged as **Planned** roadmap entries without fabricated demos or links. Better Design MCP calls were blocked by monthly quota exhaustion (`300` calls exhausted), so UI/UX changes are verified directly via Ruff, `pytest`, headless Chromium Playwright checks, and screenshot visual inspection rather than presented as Better Design-reviewed.
 
 ---
 
 ## 1. Showcase Transformation (`index.html`, `404.html`, `css/`, `js/`)
 
-- **Design Tokens & Dark/Light Theme:** Added Dark Obsidian (`#110F0D`) and Warm Parchment Light (`#F7F3EC`) custom properties in [style.css](file:///d:/learning/mini-build-50/css/style.css), persisted under `minibuild_theme` in `localStorage`.
-- **Navigation & Structure:** Sticky header with `Home`, `Projects`, `Categories`, `About`, sliding desktop active indicator, responsive mobile drawer, quick `/` Search trigger (fixed synchronous focus with 0ms lag), back-to-top button, and custom `404` handling for both bad hash routes and standalone [404.html](file:///d:/learning/mini-build-50/404.html).
-- **Discovery & Views:** Category overview jump cards (`Brand`, `Commerce`, `Bookings`, `Growth`, `Operations`), category chips, live multi-term search with clear button, sorting (`num`, `brand`, `title`, `category`), persisted Grid/List view toggle, Clear Filters bar, and empty state reset.
-- **Detail Pages & Fixes:** Enforced global `[hidden] { display: none !important; }` (preventing hidden `.hero` and `#previewFrame` boxes from leaking into detail views), added interactive category/project breadcrumbs, seeded role account credentials reference, subtle CSS 3D card depth/tilt respecting `prefers-reduced-motion`, non-blocking scroll reveal entrance animations, and updated card/detail previews in [projects-data.js](file:///d:/learning/mini-build-50/js/projects-data.js).
+- **60-Slot Volumes Dashboard & Telemetry (`js/projects-data.js`, `js/main.js`):** Expanded catalog to all **6 Volumes** (`01–10` Vol 1 live, `11–50` Vol 2–5 planned SVG blueprint cards, `51–60` Vol 6 playable HTML5/Canvas/SVG games), added interactive telemetry bars, Volume/Status/Category filter pills, live multi-term search (`/`), sorting, persisted Grid/List layout, Catalog CSV export (`csvCell` formula-safe), and Print view support.
+- **Centralized Branding & Motion (`js/site-config.js`, `js/motion.js`):** Added `window.SITE_CONFIG` (P. Prasad identity, `https://github.com/Prasadboy-ux`, and clearly marked Email/LinkedIn/Website placeholders) wired to the About & Contact cards (`mailto:`, safe external links, Copy Email), plus GPU-composited Web Animations API stagger reveals respecting `prefers-reduced-motion`.
+- **Dark/Light Theme & Custom 404:** Obsidian Dark (`#110F0D`) and Warm Parchment Light (`#F7F3EC`) persisted under `minibuild_theme`, custom `#notFoundView` hash handler, standalone `404.html`, and consistent `"Designed, Built & Developed with passion by P. Prasad."` signatures across header, hero, detail pages, docs, READMEs, and footer.
+
+---
+
+## 1B. Volume 1 CSV/Print & Volume 6 Expansion (`51`–`60`)
+
+- **Shared `csv_response` Helper (`backend_core/security.py`):** Synced across `01`–`10`; added authenticated formula-safe CSV export routes (`01, 02, 03, 04, 07, 08, 09`), UI CSV/Print triggers + `@media print` styles, and 7 new enterprise CSV RBAC/formula-safety tests (`203 passed, 0 failed` total).
+- **Volume 6 Playable Studio (`projects/51`–`60`):** Built 10 original pastel/kawaii interactive HTML5/Canvas/SVG games (`Pixel Pet World`, `Kawaii Match Puzzle`, `Little Adventure Run`, `Tiny Aquarium`, `Kawaii Character Studio`, `Mini Farm Life`, `Memory Magic`, `Bubble Pop Galaxy`, `Dream Room Designer`, `Rhythm Star`) with `requestAnimationFrame` loops, synthesized Web Audio SFX + mute, Start/Pause/Restart, Win & Game-Over states, keyboard/touch controls, and `localStorage` score persistence.
+
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*
 
 ---
 

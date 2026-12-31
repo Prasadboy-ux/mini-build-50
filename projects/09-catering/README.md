@@ -1,4 +1,4 @@
-# 09 — Grand Table Catering · Quotation Builder
+﻿# 09 — Grand Table Catering · Quotation Builder
 
 A custom catering quotation tool for a **fictional** café hospitality service. Configures an event with package, guest count, service style and add-ons, then tracks simulated quotation requests through four stages.
 
@@ -93,3 +93,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

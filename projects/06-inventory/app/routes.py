@@ -347,7 +347,7 @@ def create_purchase():
     if not db.session.get(Supplier, purchase_data["supplier_id"]):
         return api_error(400, "validation_error", "Supplier not found.",
                          fields={"supplier_id": "Choose an existing supplier."})
-    total = sum(int(round(row["quantity"] * row["unit_cost_cents"])) for row in items_data)
+    total = sum(round(row["quantity"] * row["unit_cost_cents"]) for row in items_data)
     purchase = Purchase(**purchase_data, total_cents=total)
     for row in items_data:
         purchase.items.append(PurchaseItem(**row))

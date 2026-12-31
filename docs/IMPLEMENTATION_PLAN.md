@@ -1,4 +1,4 @@
-# Implementation Plan — MiniBuild 50 Premium Edition
+﻿# Implementation Plan — MiniBuild 50 Premium Edition
 
 ## Architecture
 
@@ -60,3 +60,6 @@ projects/<slug>/
 - **Backend (pytest):** authentication, registration, password hashing, session expiry config, CSRF rejection, login rate limiting, role authorization, CRUD, validation errors, database persistence, calculation/business logic and API error handling for every application.
 - **Frontend (Playwright):** 1440×900, 1024×768, 768×1024, 390×844, 360×800; zero horizontal overflow, broken assets, console errors or failed local requests; keyboard/accessibility spot checks; core user journeys against the live Flask server.
 - Results recorded only after execution; failures fixed before proceeding.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

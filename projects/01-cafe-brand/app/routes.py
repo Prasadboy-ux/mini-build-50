@@ -4,7 +4,7 @@ from flask import Blueprint
 from .auth import roles_required
 from .domain_models import GalleryItem, Inquiry, MenuHighlight, PageSection
 from .extensions import db
-from .security import api_error, json_body, rate_limit, validate
+from .security import api_error, csv_response, json_body, rate_limit, validate
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -75,6 +75,21 @@ def create_inquiry():
 @roles_required("admin", "staff")
 def admin_inquiries():
     return {"items": [i.to_dict() for i in Inquiry.query.order_by(Inquiry.created_at.desc())]}
+
+
+@api_bp.get("/admin/inquiries/export.csv")
+@roles_required("admin", "staff")
+def export_inquiries_csv():
+    items = Inquiry.query.order_by(Inquiry.created_at.desc()).all()
+    rows = [
+        [i.id, i.created_at.isoformat() + "Z", i.name, i.email, i.phone or "", i.topic, i.status, i.message]
+        for i in items
+    ]
+    return csv_response(
+        ["ID", "Created UTC", "Name", "Email", "Phone", "Topic", "Status", "Message"],
+        rows,
+        "aurelia-inquiries.csv",
+    )
 
 
 @api_bp.patch("/admin/inquiries/<int:inquiry_id>")

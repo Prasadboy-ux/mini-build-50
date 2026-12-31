@@ -1,4 +1,4 @@
-# 05 — Counter OS · Café Point of Sale
+﻿# 05 — Counter OS · Café Point of Sale
 
 A keyboard-friendly point-of-sale terminal for a **fictional** café flagship. Designed for a fast counter workflow: search or tap products, apply a discount, choose a payment method and issue a simulated receipt.
 
@@ -93,3 +93,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

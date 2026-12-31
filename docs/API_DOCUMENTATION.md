@@ -1,4 +1,4 @@
-# API Documentation — MiniBuild 50
+﻿# API Documentation — MiniBuild 50
 
 Every MiniBuild 50 Flask application exposes a standalone JSON API under `/api/*` plus shared infrastructure endpoints (`/` UI, `/health`, `/health/ready`, `/media/<filename>`, `/demo/<filename>`).
 
@@ -53,3 +53,6 @@ Every MiniBuild 50 Flask application exposes a standalone JSON API under `/api/*
 | `08-events` | `GET /api/events`, `POST /api/registrations` (lock + `BEGIN IMMEDIATE`), `GET /api/registrations/<code>?email=...`, `POST /api/registrations/<code>/cancel` (lock + email check + rollback) | Staff/Admin & Admin: event roster, attendance, and workshop CRUD (`/api/admin/events*`) |
 | `09-catering` | `GET /api/catalog` (`package`/`addon`), `POST /api/quotes/calculate`, `POST /api/quotes`, `GET /api/quotes/<code>` (redacts `customer` PII when anonymous) | Staff/Admin: `GET /api/admin/quotes`, `PATCH /api/admin/quotes/<id>/stage`<br>Admin: package & add-on CRUD |
 | `10-analytics` | `GET /api/analytics`, `GET /api/analytics/export.csv` (`csv_safe`, throttled), `GET /api/products` | Staff/Admin: `GET /api/inventory/indicators`, `GET/POST /api/admin/sales` (rollback protected)<br>Admin: analytics product CRUD |
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

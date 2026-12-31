@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tiny Aquarium — Interactive animated canvas aquarium simulator with AI fish, pearl economy, lighting themes, and Web Audio SFX. Created & Developed by P. Prasad.">
+  <title>Tiny Aquarium — MiniBuild_50 Volume 6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-bubbles" aria-hidden="true">
+    <span class="bg-orb orb-1"></span>
+    <span class="bg-orb orb-2"></span>
+    <span class="bg-orb orb-3"></span>
+  </div>
+
+  <header class="app-header">
+    <div class="header-left">
+      <a class="back-pill" href="../../index.html#/project/54-tiny-aquarium">← Showcase</a>
+      <div class="brand-lockup">
+        <span class="project-num">#54</span>
+        <div>
+          <h1>Tiny Aquarium</h1>
+          <p class="subtitle">Interactive Animated Ocean Sanctuary · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnStartPause" aria-pressed="false">Start</button>
+      <button type="button" class="pill-btn" id="btnRestart">Restart</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <section class="hud-strip" aria-label="Aquarium telemetry">
+      <div class="hud-card">
+        <span class="hud-label">Tank Rank</span>
+        <strong class="hud-val" id="hudLevel">Lv 1 / 5</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Score</span>
+        <strong class="hud-val" id="hudScore">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Best Score</span>
+        <strong class="hud-val" id="hudBest">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Pearls</span>
+        <strong class="hud-val pearl-val" id="hudPearls">60 🫧</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Fish</span>
+        <strong class="hud-val" id="hudFishCount">2 / 8</strong>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="tank-stage-panel" aria-label="Aquarium canvas stage">
+        <div class="stage-toolbar">
+          <div class="tool-group" role="group" aria-label="Aquarium tools">
+            <button type="button" class="tool-btn is-active" data-tool="feed" id="toolFeed">🍤 Feed <kbd>F</kbd></button>
+            <button type="button" class="tool-btn" data-tool="clean" id="toolClean">🧽 Clean <kbd>C</kbd></button>
+            <button type="button" class="tool-btn" data-tool="play" id="toolPlay">🫧 Bubbles <kbd>T</kbd></button>
+            <button type="button" class="tool-btn" data-tool="pet" id="toolPet">💖 Pet <kbd>P</kbd></button>
+          </div>
+          <div class="theme-group" role="group" aria-label="Tank lighting">
+            <button type="button" class="theme-btn is-active" data-theme="day">☀️ Day</button>
+            <button type="button" class="theme-btn" data-theme="sunset">🌅 Sunset</button>
+            <button type="button" class="theme-btn" data-theme="night">✨ Glow</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="aquariumCanvas" width="880" height="540" aria-label="Interactive fish tank canvas"></canvas>
+
+          <div class="stage-toast" id="stageToast" role="status" aria-live="polite" hidden></div>
+
+          <div class="overlay-card" id="startOverlay">
+            <div class="overlay-badge">Volume 6 · Game #54</div>
+            <h2>Welcome to Tiny Aquarium</h2>
+            <p>Raise happy pastel sea friends! Drop food pellets, scrub algae off the glass, toss playful bubble rings, and unlock rare species &amp; reef decor with Pearls.</p>
+            <ul class="instruction-list">
+              <li><strong>Win Goal:</strong> Reach <strong>Tank Rank Lv 5</strong> (1,200 Score &amp; at least 4 species) while keeping your fish thriving.</li>
+              <li><strong>Care Warning:</strong> Letting both Hunger and Cleanliness stay critically low causes an algae bloom Game Over!</li>
+              <li><strong>Controls:</strong> Tap/Click tank for the active tool, or press <kbd>F</kbd> Feed, <kbd>C</kbd> Clean, <kbd>T</kbd> Bubbles, <kbd>P</kbd> Pet, <kbd>Space</kbd> Pause.</li>
+            </ul>
+            <button type="button" class="cta-btn" id="btnOverlayStart">Dive In &amp; Start</button>
+          </div>
+
+          <div class="overlay-card" id="pauseOverlay" hidden>
+            <div class="overlay-badge">Paused</div>
+            <h2>Aquarium Resting</h2>
+            <p>Your fish are floating peacefully. Resume whenever you are ready to feed and decorate!</p>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnResume">Resume Tank</button>
+              <button type="button" class="pill-btn" id="btnPauseRestart">New Tank</button>
+            </div>
+          </div>
+
+          <div class="overlay-card" id="endOverlay" hidden>
+            <div class="overlay-badge" id="endBadge">Sanctuary Complete</div>
+            <h2 id="endTitle">Master Aquarist!</h2>
+            <p id="endBody">You built a sparkling underwater sanctuary.</p>
+            <div class="end-stats" id="endStats"></div>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnEndPrimary">Continue Free Swim</button>
+              <button type="button" class="pill-btn" id="btnEndRestart">Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-drop-bar">
+          <button type="button" class="quick-btn" id="btnQuickFeed">🍤 Quick Sprinkle (<kbd>F</kbd>)</button>
+          <button type="button" class="quick-btn" id="btnQuickClean">🧽 Auto-Wipe Glass (<kbd>C</kbd>)</button>
+          <button type="button" class="quick-btn" id="btnQuickBubble">🫧 Burst Bubble Ring (<kbd>T</kbd>)</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Tank wellness and pearl shop">
+        <section class="panel-card">
+          <h2 class="panel-title">Tank Wellness</h2>
+          <div class="meter-row">
+            <div class="meter-head"><span>🍤 Nourishment</span><span id="valHunger">85%</span></div>
+            <div class="meter-track"><div class="meter-fill fill-peach" id="barHunger"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head"><span>🧽 Glass Cleanliness</span><span id="valClean">95%</span></div>
+            <div class="meter-track"><div class="meter-fill fill-mint" id="barClean"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head"><span>💖 Sanctuary Joy</span><span id="valJoy">80%</span></div>
+            <div class="meter-track"><div class="meter-fill fill-pink" id="barJoy"></div></div>
+          </div>
+          <p class="mission-note" id="missionText">Goal: Reach Lv 5 (1,200 pts &amp; 4 species)</p>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title">Adopt Friends &amp; Decor</h2>
+          <div class="shop-list" id="shopList"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>MiniBuild_50 · Volume 6 · Tiny Aquarium</span>
+    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

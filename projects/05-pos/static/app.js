@@ -481,6 +481,7 @@
   $('#closingDateInput').addEventListener('change', () => loadClosing());
 
   $('#printReceiptBtn').addEventListener('click', () => window.print());
+  $('#printClosingBtn')?.addEventListener('click', () => window.print());
   $('#voidReceiptBtn').addEventListener('click', async () => {
     if (!state.activeReceipt) return;
     try {

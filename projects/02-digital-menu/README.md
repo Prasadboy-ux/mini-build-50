@@ -1,4 +1,4 @@
-# 02 — Verde Kitchen & Coffee · Digital Menu & Ordering
+﻿# 02 — Verde Kitchen & Coffee · Digital Menu & Ordering
 
 A standalone digital ordering experience for a **fictional** plant-forward café. Shoppers filter a 12-item menu, customize drinks, apply a promo code, complete a simulated checkout and review persistent order history.
 
@@ -95,3 +95,9 @@ Includes both functional domain unit suites (`tests/test_app.py`) and enterprise
 - All café branding, prices, transactions, and customer data are fictional demonstration fixtures.
 - Default SQLite database and in-process rate limiter assume a single WSGI worker (`--workers 1 --threads 4`); multi-worker deployments should switch `DATABASE_URL` to PostgreSQL and back rate limiting with Redis.
 - Payment settlement, invoicing, and e-mail dispatch are simulated locally.
+---
+
+## Developer Credit
+
+- **Created & Developed by P. Prasad**
+- *"Designed, Built & Developed with passion by P. Prasad."*

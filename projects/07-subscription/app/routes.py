@@ -8,7 +8,7 @@ from .auth import current_user, login_required, roles_required
 from .core_models import utcnow
 from .domain_models import CoffeeProduct, Invoice, Order, Plan, Subscription
 from .extensions import db
-from .security import api_error, json_body, validate
+from .security import api_error, csv_response, json_body, validate
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -250,6 +250,32 @@ def admin_invoices():
         data["plan_name"] = sub.plan.name if sub and sub.plan else None
         payload.append(data)
     return {"items": payload}
+
+
+@api_bp.get("/admin/invoices/export.csv")
+@roles_required("admin", "staff")
+def export_invoices_csv():
+    items = Invoice.query.order_by(Invoice.created_at.desc(), Invoice.id.desc()).all()
+    rows = []
+    for inv in items:
+        sub = inv.subscription
+        rows.append([
+            inv.invoice_no,
+            sub.code if sub else "",
+            sub.user.name if sub and sub.user else "",
+            sub.user.email if sub and sub.user else "",
+            sub.product.name if sub and sub.product else "",
+            sub.plan.name if sub and sub.plan else "",
+            inv.period_start,
+            inv.period_end,
+            f"{inv.amount_cents / 100:.2f}",
+            inv.status,
+        ])
+    return csv_response(
+        ["Invoice #", "Subscription", "Member", "Email", "Coffee", "Plan", "Period Start", "Period End", "Amount", "Status"],
+        rows,
+        "solstice-invoices.csv",
+    )
 
 
 # ---- Admin catalogue CRUD ----

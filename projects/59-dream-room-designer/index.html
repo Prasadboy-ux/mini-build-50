@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dream Room Designer — Interactive room decoration game with drag-and-drop SVG furniture, Daylight/Sunset/Fairy-Night lighting, Cozy Client Challenges, and localStorage room saves. Created & Developed by P. Prasad.">
+  <title>Dream Room Designer — MiniBuild_50 Volume 6</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <a class="back-pill" href="../../index.html#/project/59-dream-room-designer">← Showcase</a>
+      <div class="brand-lockup">
+        <span class="project-num">#59</span>
+        <div>
+          <h1>Dream Room Designer</h1>
+          <p class="subtitle">Cozy Interior Decorating Studio · <span class="dev-badge">Created &amp; Developed by P. Prasad</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnModeToggle">Mode: Client Challenge</button>
+      <button type="button" class="pill-btn" id="btnStartPause">Start</button>
+      <button type="button" class="pill-btn" id="btnRestart">Restart</button>
+      <button type="button" class="pill-btn" id="btnMute" aria-pressed="false">🔊 SFX On</button>
+      <button type="button" class="pill-btn icon-pill" id="btnHelp" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main class="room-shell">
+    <section class="hud-strip" aria-label="Room design telemetry">
+      <div class="hud-card"><span class="hud-label">Client</span><strong class="hud-val" id="hudLevel">1 / 4</strong></div>
+      <div class="hud-card"><span class="hud-label">Time</span><strong class="hud-val" id="hudTimer">65s</strong></div>
+      <div class="hud-card"><span class="hud-label">Budget Used</span><strong class="hud-val" id="hudBudget">0 / 450 🪙</strong></div>
+      <div class="hud-card"><span class="hud-label">Score</span><strong class="hud-val" id="hudScore">0</strong></div>
+      <div class="hud-card"><span class="hud-label">Best</span><strong class="hud-val" id="hudBest">0</strong></div>
+    </section>
+
+    <div class="designer-grid">
+      <section class="room-stage-card" aria-label="Interactive room stage">
+        <div class="brief-bar" id="briefBar">
+          <span class="brief-pill">Brief</span>
+          <strong id="briefTitle">Pastel Gamer Nook</strong>
+          <div class="brief-reqs" id="briefReqs"></div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div class="palette-group" aria-label="Wall themes">
+            <button type="button" class="mini-btn is-active" data-wall="blush">🌸 Blush</button>
+            <button type="button" class="mini-btn" data-wall="mint">🌿 Mint</button>
+            <button type="button" class="mini-btn" data-wall="lavender">💜 Lavender</button>
+            <button type="button" class="mini-btn" data-wall="cream">🍯 Latte</button>
+          </div>
+          <div class="palette-group" aria-label="Room lighting">
+            <button type="button" class="mini-btn is-active" data-light="day">☀️ Day</button>
+            <button type="button" class="mini-btn" data-light="sunset">🌅 Sunset</button>
+            <button type="button" class="mini-btn" data-light="fairy">✨ Fairy Night</button>
+          </div>
+        </div>
+
+        <div class="room-viewport" id="roomViewport">
+          <div class="room-canvas wall-blush light-day" id="roomCanvas" aria-label="Decorated room floor and walls">
+            <div class="room-wall">
+              <div class="room-window"><span class="win-sky"></span></div>
+              <div class="fairy-garland" aria-hidden="true"><span>✨</span><span>💡</span><span>✨</span><span>💡</span><span>✨</span></div>
+            </div>
+            <div class="room-floor"></div>
+            <div class="items-layer" id="itemsLayer"></div>
+            <div class="night-tint" aria-hidden="true"></div>
+          </div>
+
+          <div class="overlay-card" id="startOverlay">
+            <div class="overlay-badge">Volume 6 · Game #59</div>
+            <h2>Dream Room Designer</h2>
+            <p>Arrange cozy pastel furniture! Beat 4 timed <strong>Client Challenges</strong> within budget to earn Master Decorator rank, or switch to <strong>Sandbox</strong> anytime to save dream layouts.</p>
+            <ul class="instruction-list">
+              <li><strong>Place &amp; Arrange:</strong> Click furniture in the catalog to add it, then drag inside the room (or nudge with <kbd>Arrow</kbd> keys).</li>
+              <li><strong>Controls:</strong> <kbd>F</kbd> Flip selected item · <kbd>Delete</kbd> Remove item · <kbd>Enter</kbd> Submit Brief · <kbd>Space</kbd> Pause.</li>
+            </ul>
+            <button type="button" class="cta-btn" id="btnOverlayStart">Enter Studio</button>
+          </div>
+
+          <div class="overlay-card" id="pauseOverlay" hidden>
+            <div class="overlay-badge">Paused</div>
+            <h2>Blueprint Break</h2>
+            <p>Swatches and sketches are safely tucked on your desk.</p>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnResume">Resume Designing</button>
+              <button type="button" class="pill-btn" id="btnPauseRestart">Restart Run</button>
+            </div>
+          </div>
+
+          <div class="overlay-card" id="endOverlay" hidden>
+            <div class="overlay-badge" id="endBadge">Studio Result</div>
+            <h2 id="endTitle">Master Interior Stylist!</h2>
+            <p id="endBody">All 4 cozy rooms delighted every client!</p>
+            <div class="end-stats" id="endStats"></div>
+            <div class="overlay-actions">
+              <button type="button" class="cta-btn" id="btnEndRestart">New Challenge</button>
+              <button type="button" class="pill-btn" id="btnOpenSandbox">Sandbox Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer-bar">
+          <div class="item-controls">
+            <button type="button" class="mini-btn" id="btnFlipSel">🔁 Flip <kbd>F</kbd></button>
+            <button type="button" class="mini-btn" id="btnRemoveSel">🗑️ Remove <kbd>Del</kbd></button>
+            <button type="button" class="mini-btn" id="btnClearRoom">🧹 Clear</button>
+            <button type="button" class="mini-btn" id="btnSnapshot">📸 PNG</button>
+          </div>
+          <button type="button" class="cta-btn" id="btnSubmitRoom">✨ Deliver Room <kbd>Enter</kbd></button>
+        </div>
+      </section>
+
+      <aside class="catalog-card" aria-label="Furniture catalog and room saves">
+        <h2 class="panel-title">Furniture &amp; Decor Catalog</h2>
+        <div class="catalog-grid" id="catalogGrid"></div>
+
+        <div class="save-slots">
+          <h3 class="slot-title">Room Save Slots (localStorage)</h3>
+          <div class="slot-row" id="slotRow"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>MiniBuild_50 · Volume 6 · Dream Room Designer</span>
+    <strong>Designed, Built &amp; Developed with passion by P. Prasad.</strong>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

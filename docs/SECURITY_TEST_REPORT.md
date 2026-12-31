@@ -1,4 +1,4 @@
-# Security Test Report — MiniBuild 50
+﻿# Security Test Report — MiniBuild 50
 
 ## Test Scope & Environment
 
@@ -32,3 +32,6 @@
 - **Authorization & IDOR:** Anonymous requests to protected routes return `401`; `customer` role requests to staff/admin routes return `403`; `07-subscription` `PATCH` enforces `user_id` ownership (`403` cross-user); `08-events` lookup/cancel validates matching booking email.
 - **Injection & Headers:** All `SELECT`/`INSERT`/`UPDATE`/`DELETE` statements execute via SQLAlchemy ORM/Core bindings without raw string interpolation; CSV cells pass through `csv_safe()`; Playwright confirmed zero CSP console errors across Showcase, 10 Flask UIs, and `/demo/index.html` views.
 - **Live Chromium UI Security Spot-Checks:** Confirmed `02-digital-menu` `#trackResult` displays `"Guest"` with `@` absent (`no_email_leak: True`), `03-reservations` `#bookedList` displays `"Reserved guest"` (`redacted_reserved_guest: True`), and `04-loyalty` logout clears visible state and hides `#logoutBtn`.
+---
+
+**Created & Developed by P. Prasad** — *"Designed, Built & Developed with passion by P. Prasad."*

@@ -95,7 +95,7 @@ def seed_domain():
         purchase = Purchase(
             po_number=po_number, supplier_id=supplier_map[supplier_name].id,
             ordered_date=ordered_date, status=status, notes=notes,
-            total_cents=sum(int(round(qty * cents)) for _, qty, cents in lines),
+            total_cents=sum(round(qty * cents) for _, qty, cents in lines),
         )
         for sku, qty, cents in lines:
             purchase.items.append(PurchaseItem(
